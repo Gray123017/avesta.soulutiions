@@ -78,6 +78,53 @@ if (!$avPublic && is_file(__DIR__ . '/../employers-lib.php')) {
     }
 }
 
+// What this person told us last time, so a returning borrower is not made to
+// type their own name and NRC again. Read here, for the signed-in owner of
+// the record only, and deliberately narrow: who they are, not what they
+// borrowed. No amounts, no documents, no employer — the employer comes from
+// the register above, which is the fact, and an old loan is not a template
+// for a new one.
+$avMyLast = null;
+if (!$avPublic && ($me['id'] ?? '') !== '') {
+    try {
+        // Read straight from the guarded store. loadRecords() lives in
+        // api.php, which this page must not pull in: requiring it would run
+        // the whole API dispatcher on a page render.
+        $allRecords = avStoreRead(__DIR__ . '/../records_data.json');
+        $mineRecords = [];
+        foreach (is_array($allRecords) ? $allRecords : [] as $r) {
+            if (is_array($r) && ($r['_owner'] ?? '') === $me['id']) $mineRecords[] = $r;
+        }
+        if ($mineRecords) {
+            usort($mineRecords, static function ($a, $b) {
+                return strcmp((string) ($b['_created'] ?? ''), (string) ($a['_created'] ?? ''));
+            });
+            $last = $mineRecords[0];
+            $pick = static function ($k) use ($last) {
+                $v = trim((string) ($last[$k] ?? ''));
+                return $v === '' ? null : $v;
+            };
+            $avMyLast = array_filter([
+                'name'       => $pick('b_name'),
+                'id'         => $pick('b_id'),
+                'dob'        => $pick('b_dob'),
+                'phone'      => $pick('b_phone'),
+                'email'      => $pick('b_email'),
+                'address'    => $pick('b_address'),
+                'occupation' => $pick('b_occupation'),
+                // Shown, not prefilled: it tells them why we recognise them.
+                'employer'   => $pick('checkoff_employer'),
+                'when'       => $pick('_created'),
+            ], static function ($v) { return $v !== null; });
+            if ($avMyLast === []) $avMyLast = null;
+        }
+    } catch (Throwable $e) {
+        // Unreadable history is a convenience lost, never an application lost.
+        error_log('Avesta could not read previous applications: ' . $e->getMessage());
+        $avMyLast = null;
+    }
+}
+
 $avCategories = null;
 if (is_file(__DIR__ . '/../assets/avesta/categories.json')) {
     $avCategories = json_decode(
@@ -115,6 +162,7 @@ echo '<script>window.AV_SITE=' . json_encode($avSite)
    . ';window.AV_CATEGORIES=' . json_encode($avCategories, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
    . ';window.AV_EMPLOYERS=' . json_encode($avEmployers, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
    . ';window.AV_MY_EMPLOYER=' . json_encode($avMyEmployer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+   . ';window.AV_MY_LAST=' . json_encode($avMyLast, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
    . ';window.AV_USER=' . ($avPublic ? 'null' : json_encode([
     'name' => $me['name'], 'username' => $me['username'], 'role' => $me['role'],
 ], JSON_UNESCAPED_SLASHES)) . ';</script>';
@@ -5059,6 +5107,72 @@ function avCategoryRememberHomes() {
   });
 }
 
+/* ── a borrower we have met before ─────────────────────────────────────────
+   Somebody who has borrowed through an employer and is now applying on their
+   own should not have to type their own name and NRC again. AV_MY_LAST is
+   rendered by this page for the signed-in owner of that record and nobody
+   else, and carries who they are rather than what they borrowed: no amounts,
+   no documents, no employer. An old loan is not a template for a new one.
+
+   Only empty fields are filled, so a resumed draft always wins, and the
+   banner says plainly that the details came from last time and want
+   checking — a prefilled form that is silently wrong is worse than an empty
+   one. */
+function avLastApplication() {
+  var last = window.AV_MY_LAST;
+  return (last && typeof last === 'object' && (last.name || last.id)) ? last : null;
+}
+
+function avWelcomeBack() {
+  var last = avLastApplication();
+  var host = document.getElementById('applicant-category-section');
+  if (!last || !host || document.getElementById('welcome-back')) return;
+
+  var when = '';
+  if (last.when) {
+    var d = new Date(last.when);
+    if (!isNaN(d.getTime())) {
+      when = ' in ' + d.toLocaleDateString('en-GB', {month: 'long', year: 'numeric'});
+    }
+  }
+  var note = document.createElement('div');
+  note.id = 'welcome-back';
+  note.style.cssText = 'background:#eef5f1;border-left:3px solid var(--green);'
+    + 'padding:12px 14px;font-size:9pt;color:#2b4a3e;margin:0 0 16px;line-height:1.7';
+  var head = document.createElement('strong');
+  head.textContent = 'Welcome back'
+    + (last.name ? ', ' + String(last.name).split(' ')[0] : '') + '.';
+  note.appendChild(head);
+  note.appendChild(document.createTextNode(
+    ' You applied with us before' + when
+    + (last.employer ? ', through ' + last.employer : '')
+    + '. We will fill in what we already have once you choose below \u2014 '
+    + 'please check it is still right.'));
+  host.insertBefore(note, host.firstChild);
+}
+
+function avPrefillFromLast() {
+  var last = avLastApplication();
+  if (!last) return 0;
+  var map = {b_name: 'name', b_id: 'id', b_dob: 'dob', b_phone: 'phone',
+             b_email: 'email', b_address: 'address', b_occupation: 'occupation'};
+  var filled = 0;
+  Object.keys(map).forEach(function (field) {
+    var el = document.getElementById(field);
+    var value = last[map[field]];
+    // Never over-write: a resumed draft, or anything they have already typed,
+    // is more current than a record from months ago.
+    if (!el || !value || String(el.value || '').trim() !== '') return;
+    el.value = value;
+    el.dataset.avPrefilled = '1';
+    filled++;
+  });
+  if (filled && typeof updateFieldCounter === 'function') {
+    try { updateFieldCounter(); } catch (e) { /* counter is cosmetic */ }
+  }
+  return filled;
+}
+
 /* ── the apply gate ────────────────────────────────────────────────────────
    Gray asked for the question to be asked on its own, before anything is
    typed: "how do you want to apply?", then the form. The chooser was already
@@ -5105,6 +5219,7 @@ function avGateOpen() {
   if (p.nav) p.nav.style.display = '';
   p.rest.forEach(function (el) { el.style.display = ''; });
   document.body.dataset.applyGate = 'open';
+  avPrefillFromLast();
   // Put them at the top of the form they just unlocked, not halfway down it.
   var head = document.getElementById('applicant-category-section');
   if (head && head.scrollIntoView) head.scrollIntoView({block: 'start'});
@@ -6234,6 +6349,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // Only after the cards exist: one locks a card, the other hides
     // everything behind them until a card is picked.
     avLockUnavailableChannels();
+    avWelcomeBack();
     avGateClose();
   } catch (e) {
     console.warn('Applicant category chooser unavailable:', e);
