@@ -191,3 +191,84 @@ test('the gate is presentation only: without the script the form is simply all t
   assert.match(source, /function avGateClose\(\)/);
   assert.match(source, /function avGateOpen\(\)/);
 });
+
+/* ───────────────── a borrower we have met before ─────────────────
+ *
+ * Gray asked for a returning applicant's details to be filled in from their
+ * last application. AV_MY_LAST is rendered by the page for the signed-in
+ * owner of that record and carries who they are, not what they borrowed.
+ */
+
+const LAST = {
+  name: 'Chanda Mulenga', id: '123456/78/1', dob: '1990-04-12',
+  phone: '0971013108', email: 'chanda@example.com',
+  address: 'Plot 14, Kansenshi, Ndola', occupation: 'Teacher',
+  employer: 'Avanto Group Limited', when: '2026-06-02T09:14:00Z',
+};
+
+function bootReturning(last = LAST) {
+  const w = boot({enrolled: false});
+  w.AV_MY_LAST = last;
+  w.avWelcomeBack();
+  return w;
+}
+
+test('THE ONE THAT MATTERS: their details are filled in, and nothing they typed is overwritten', () => {
+  const w = bootReturning();
+  // They have already corrected their phone number on this visit.
+  w.document.getElementById('b_phone').value = '0966000111';
+
+  w.avGateOpen.call(w);                       // happens when they choose a channel
+  w.card = null;
+  assert.equal(w.document.getElementById('b_name').value, 'Chanda Mulenga');
+  assert.equal(w.document.getElementById('b_id').value, '123456/78/1');
+  assert.equal(w.document.getElementById('b_address').value, 'Plot 14, Kansenshi, Ndola');
+  assert.equal(w.document.getElementById('b_phone').value, '0966000111',
+    'a value already on the form is more current than a record from months ago');
+  w.happyDOM.close();
+});
+
+test('the banner says where the details came from', () => {
+  const w = bootReturning();
+  const note = w.document.getElementById('welcome-back');
+  assert.ok(note, 'a returning applicant should be greeted');
+  assert.match(note.textContent, /Welcome back, Chanda/);
+  assert.match(note.textContent, /June 2026/, 'it should say when they last applied');
+  assert.match(note.textContent, /Avanto Group Limited/, 'and who through');
+  assert.match(note.textContent, /check it is still right/i,
+    'a prefilled form that is silently wrong is worse than an empty one');
+  w.happyDOM.close();
+});
+
+test('a first-time applicant is not greeted and nothing is filled', () => {
+  const w = boot({enrolled: false});
+  w.AV_MY_LAST = null;
+  w.avWelcomeBack();
+  assert.equal(w.document.getElementById('welcome-back'), null);
+  w.avGateOpen.call(w);
+  assert.equal(w.document.getElementById('b_name').value, '');
+  w.happyDOM.close();
+});
+
+test('the loan itself is never carried over', () => {
+  /* Only identity is exposed. An old loan is not a template for a new one,
+   * and an amount filled in by us is an amount nobody chose. */
+  const page = readFileSync('app/index.php', 'utf8');
+  const block = page.slice(page.indexOf('$avMyLast = null;'), page.indexOf("';window.AV_MY_LAST="));
+  for (const forbidden of ['loan_amt', 'sel_dur', 'repay_method', 'doc_', 'security_', 'employer_id']) {
+    assert.ok(!block.includes("'" + forbidden),
+      `${forbidden} is being handed to the browser from a previous application`);
+  }
+  const map = page.slice(page.indexOf('function avPrefillFromLast()'),
+                         page.indexOf('function avPrefillFromLast()') + 900);
+  assert.doesNotMatch(map, /loan|amount|doc_|security/i,
+    'the prefill map reaches beyond who they are');
+});
+
+test('only the owner of the record is given it', () => {
+  const page = readFileSync('app/index.php', 'utf8');
+  const block = page.slice(page.indexOf('$avMyLast = null;'), page.indexOf("';window.AV_MY_LAST="));
+  assert.match(block, /\$r\['_owner'\] \?\? ''\) === \$me\['id'\]/,
+    'records must be filtered to the signed-in owner before anything is rendered');
+  assert.match(block, /!\$avPublic/, 'and never rendered for a visitor who is not signed in');
+});
