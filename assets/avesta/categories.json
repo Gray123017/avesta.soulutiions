@@ -1,42 +1,55 @@
 {
   "_comment": "The three ways someone can apply, and what each must provide. Published on purpose: an applicant should be able to see their own list before they start, not discover it halfway through. categories-lib.php enforces this server side; the form uses the same file so the two cannot drift.",
-  "version": "2026-11-03",
-
+  "version": "2026-11-29",
   "categories": {
     "company_employee": {
       "label": "My employer is signed up with Avesta",
       "short": "Through my employer",
       "summary": "Your repayments come off your salary before you are paid. Nothing to remember, nothing to transfer.",
-      "documents": ["doc_nrc_front", "doc_nrc_back", "doc_payslip"],
+      "documents": [
+        "doc_nrc_front",
+        "doc_nrc_back",
+        "doc_payslip"
+      ],
       "collateralRequired": false,
       "suggestedSecurityType": "checkoff",
       "_why": "The employer confirms employment and deducts at payroll, so no bank statement is needed to evidence income and no security is taken.",
-
       "_requireRegisteredEmployerNote": "The rollout handle for this channel, the same shape as requireCategory. False means an applicant may still type an employer's name that is not in the register, so the channel keeps working while the register is being filled in. Set it to true once every employer Avesta deducts with is registered; from then on an applicant must pick one, because a name typed into a box is a wish and a register entry is an agreement. Somebody already enrolled is bound to their own employer either way — this switch only governs strangers.",
-      "requireRegisteredEmployer": false
+      "requireRegisteredEmployer": false,
+      "requiresEnrolment": true,
+      "repaymentMethodRequired": false,
+      "_repaymentWhy": "The deduction is the method. Asking an enrolled employee to nominate cash or a mobile wallet, one screen after telling them it comes off their salary, is the bug this field exists to stop."
     },
-
     "employed": {
       "label": "I am formally employed",
       "short": "On my own",
       "summary": "You have a job and can show it, but your employer is not signed up with us. You repay us directly.",
-      "documents": ["doc_nrc_front", "doc_nrc_back", "doc_payslip", "doc_bank_statement"],
+      "documents": [
+        "doc_nrc_front",
+        "doc_nrc_back",
+        "doc_payslip",
+        "doc_bank_statement"
+      ],
       "collateralRequired": false,
       "suggestedSecurityType": null,
-      "_why": "Nobody is vouching for the salary, so the bank statement is what evidences it. Security is not taken against a salary we can see."
+      "_why": "Nobody is vouching for the salary, so the bank statement is what evidences it. Security is not taken against a salary we can see.",
+      "repaymentMethodRequired": true
     },
-
     "self_employed": {
       "label": "I work for myself",
       "short": "Secured",
       "summary": "No payslip to show. You qualify on what you can put up as security instead of on a salary.",
-      "documents": ["doc_nrc_front", "doc_nrc_back", "doc_bank_statement"],
+      "documents": [
+        "doc_nrc_front",
+        "doc_nrc_back",
+        "doc_bank_statement"
+      ],
       "collateralRequired": true,
       "suggestedSecurityType": "collateral",
-      "_why": "There is no payslip to ask for. The bank statement shows money moving; the security is what the loan actually rests on."
+      "_why": "There is no payslip to ask for. The bank statement shows money moving; the security is what the loan actually rests on.",
+      "repaymentMethodRequired": true
     }
   },
-
   "documentLabels": {
     "doc_nrc_front": "NRC, front",
     "doc_nrc_back": "NRC, back",
@@ -45,10 +58,21 @@
     "doc_employer_letter": "Employer confirmation letter",
     "doc_collateral1": "Security item: photo and proof of ownership"
   },
-
   "_collateralLabelNote": "Published so the form and the server say the same sentence. categories-lib.php reads it for its refusal message and the application form reads it for the checklist, so the applicant is told the same thing before and after submitting.",
   "collateralLabel": "At least one security item, with a description or a photograph",
-
   "_enforcement": "A submission that names a category must carry that category's documents, and at least one collateral item where collateralRequired is true. A submission with NO category is left alone: the form did not always ask, and refusing those would reject every application made before the chooser shipped. Once the chooser is live for everyone, set requireCategory to true and an application without one stops being accepted.",
-  "requireCategory": false
+  "requireCategory": false,
+  "_repaymentComment": "How somebody repays. Published here so the form's cards and the server's check cannot drift: anything the form offers must be in this list or the server will refuse it. Until 29 November 2026 nothing checked a repayment method at all — repay_method appeared nowhere in api.php — so an edited or replayed request could arrive with no way to collect on it.",
+  "repaymentMethods": [
+    "cash",
+    "mobile_airtel",
+    "mobile_mtn",
+    "zamtel",
+    "bank_zanaco",
+    "bank_fnb",
+    "bank_stanbic",
+    "bank_other"
+  ],
+  "_enrolmentComment": "The rollout handle for the employer channel, the same shape as requireCategory. True means only somebody the employer has already put on Avesta's register may apply that way. That channel asks for no bank statement and takes no security, on the understanding that the employer deducts at payroll, so a self-declared employee would get the lightest paperwork in the system with nobody vouching for the salary. Turn it off if the register is not populated yet: the channel then behaves exactly as it did before, and nothing else changes.",
+  "enforceEnrolmentForChannels": true
 }

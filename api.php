@@ -787,8 +787,26 @@ if ($method === 'POST' && ($action === 'submit' || $action === '')) {
     // An application with no category is accepted as before — the form did
     // not always ask, and refusing those would reject anything started before
     // the chooser shipped. categories.json closes that with requireCategory.
+    // Whether this applicant is actually on an employer's register. The
+    // employer channel is the one that asks for no bank statement and takes
+    // no security, so the answer has to come from the register rather than
+    // from the form: a tab in a browser can be edited, an enrolment cannot.
+    require_once __DIR__ . '/employers-lib.php';
+    $applicantUid = (string) ($_SESSION['uid'] ?? '');
+    $isEnrolled = false;
+    if ($applicantUid !== '') {
+        try {
+            $isEnrolled = av_employer_active_enrolment($applicantUid) !== null;
+        } catch (Throwable $e) {
+            // An unreadable register must not silently promote somebody into
+            // the lightest-paperwork channel.
+            error_log('Avesta employer register unreadable during submit: ' . $e->getMessage());
+            $isEnrolled = false;
+        }
+    }
+
     try {
-        $missing = av_category_missing($payload);
+        $missing = av_category_missing($payload, null, $isEnrolled);
         if ($missing !== []) {
             jsonOut([
                 'ok'      => false,

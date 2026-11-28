@@ -504,6 +504,9 @@ footer{background:var(--navy);border-top:1px solid rgba(217,142,59,.35);box-shad
 .wp-step.done + .wp-line{background:var(--gold)} .wp-step.active + .wp-line{background:var(--mgray)}
 .wiz-panel{display:none}
 .wiz-panel.active{display:block;animation:fadeIn .3s ease}
+.method-card.mc-locked{opacity:.62;cursor:not-allowed;background:#f6f6f4;border-style:dashed}
+.method-card.mc-locked:hover{border-color:var(--line)}
+.mc-why{display:block;width:100%;margin-top:8px;font-size:8pt;line-height:1.6;color:#7a6a46}
 .wiz-nav{background:var(--lgray);border-top:2px solid var(--gold);padding:14px 28px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .wiz-nav .left-grp,.wiz-nav .right-grp{display:flex;gap:10px;align-items:center}
 .field-counter{font-size:8.5pt;color:#888}
@@ -2690,6 +2693,14 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
             </div>
           </div>
           <p style="font-size:8.5pt;color:#666;margin-top:12px" id="late-illustration-note">Late-charge illustration. Your signed agreement confirms any actual late charges.</p>
+          <!-- Hidden for an applicant whose employer deducts at payroll: the
+               deduction is the method, and asking again one screen after
+               telling them so is the bug this wrapper exists to fix. -->
+          <p id="repay-payroll-note" style="display:none;background:#eef5f1;border-left:3px solid var(--green);padding:12px 14px;font-size:9pt;color:#2b4a3e;margin:18px 0 0">
+            <strong>Nothing to choose here.</strong> Your employer deducts the repayment from your
+            salary before you are paid, so there is no transfer to remember and no method to nominate.
+          </p>
+          <div id="repay-method-block">
           <div class="f-sub" style="margin-top:18px" data-req="1">How Borrower Will Make Repayments <span style="color:#c0392b">*</span></div>
           <div class="method-grid">
             <label class="method-card mc-light"><input type="radio" name="repay_method" value="cash" onchange="showRepayDetail(this)"><span class="mc-icon">💵</span><span class="mc-name">Cash</span><span class="mc-desc">Pay at our office</span></label>
@@ -2703,6 +2714,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
           </div>
           <div id="repay_detail" class="method-detail" style="display:none"></div>
           <div class="f-err" id="repay-err">Please select a repayment method above</div>
+          </div>
         </div>
         </div><!-- /wiz-3 -->
 
@@ -5047,6 +5059,108 @@ function avCategoryRememberHomes() {
   });
 }
 
+/* ── the apply gate ────────────────────────────────────────────────────────
+   Gray asked for the question to be asked on its own, before anything is
+   typed: "how do you want to apply?", then the form. The chooser was already
+   the first thing in step one, but it sat above the rest of the form rather
+   than in front of it, so somebody could start filling in details and only
+   then discover the channel decided what was needed.
+
+   This hides the progress bar, the remaining sections of step one and the
+   navigation until a channel is chosen. Nothing is removed from the
+   document, so every existing field, validator and test still finds what it
+   expects; the gate only controls what is on screen.
+
+   It is presentation. If this script fails the form is simply all visible at
+   once, which is exactly how it behaved before. */
+function avGateParts() {
+  var step1 = document.getElementById('wiz-1');
+  var rest = [];
+  if (step1) {
+    var kids = step1.children;
+    for (var i = 0; i < kids.length; i++) {
+      if (kids[i].id !== 'applicant-category-section') rest.push(kids[i]);
+    }
+  }
+  return {
+    progress: document.getElementById('wizard-progress'),
+    nav: document.querySelector('.wiz-nav'),
+    rest: rest
+  };
+}
+
+function avGateClose() {
+  var p = avGateParts();
+  if (!p.rest.length) return;                 // nothing to gate; leave it alone
+  if (p.progress) p.progress.style.display = 'none';
+  if (p.nav) p.nav.style.display = 'none';
+  p.rest.forEach(function (el) { el.style.display = 'none'; });
+  document.body.dataset.applyGate = 'closed';
+}
+
+function avGateOpen() {
+  if (document.body.dataset.applyGate !== 'closed') return;
+  var p = avGateParts();
+  if (p.progress) p.progress.style.display = '';
+  if (p.nav) p.nav.style.display = '';
+  p.rest.forEach(function (el) { el.style.display = ''; });
+  document.body.dataset.applyGate = 'open';
+  // Put them at the top of the form they just unlocked, not halfway down it.
+  var head = document.getElementById('applicant-category-section');
+  if (head && head.scrollIntoView) head.scrollIntoView({block: 'start'});
+}
+
+/** True when this person's employer has put them on Avesta's register. */
+function avIsEnrolled() {
+  var mine = window.AV_MY_EMPLOYER;
+  return !!(mine && mine.employer && mine.employer.id);
+}
+
+/* The employer channel asks for no bank statement and takes no security,
+   because the employer deducts at payroll. categories-lib.php refuses it from
+   anybody not on a register; this is the same rule said earlier and more
+   kindly, so nobody fills in a form they cannot submit. */
+function avLockUnavailableChannels() {
+  var cfg = avCategoryConfig();
+  if (!cfg || !cfg.enforceEnrolmentForChannels || avIsEnrolled()) return;
+  var keys = Object.keys(cfg.categories || {});
+  keys.forEach(function (key) {
+    if (!cfg.categories[key].requiresEnrolment) return;
+    var radio = document.querySelector('input[name="applicant_category"][value="' + key + '"]');
+    if (!radio) return;
+    radio.disabled = true;
+    var card = radio.closest('.method-card');
+    if (!card) return;
+    card.classList.add('mc-locked');
+    var why = document.createElement('span');
+    why.className = 'mc-why';
+    why.textContent = 'Your employer has to put you on their Avesta register first. '
+      + 'Ask your payroll office, or choose one of the other two.';
+    card.appendChild(why);
+  });
+}
+
+/* Repayments come off the salary, so the question does not apply. Hidden
+   rather than deleted: if they change their mind and pick another channel it
+   has to come back, with whatever they had already chosen still selected. */
+function avRepaymentVisibility(key) {
+  var cfg = avCategoryConfig();
+  var block = document.getElementById('repay-method-block');
+  var note = document.getElementById('repay-payroll-note');
+  if (!cfg || !block) return;
+  var c = cfg.categories[key];
+  var needed = !c || c.repaymentMethodRequired !== false;
+  block.style.display = needed ? '' : 'none';
+  if (note) note.style.display = needed ? 'none' : '';
+  if (!needed) {
+    // Nothing nominated, because nothing is being nominated.
+    var picked = document.querySelector('input[name="repay_method"]:checked');
+    if (picked) picked.checked = false;
+    var detail = document.getElementById('repay_detail');
+    if (detail) { detail.style.display = 'none'; detail.textContent = ''; }
+  }
+}
+
 function avCategoryRender() {
   var cfg = avCategoryConfig();
   var grid = document.getElementById('category-grid');
@@ -5095,6 +5209,8 @@ function avCategoryRender() {
 }
 
 function avCategoryChoose(key) {
+  avRepaymentVisibility(key);
+  avGateOpen();
   var cfg = avCategoryConfig();
   if (!cfg || !cfg.categories[key]) return;
   var c = cfg.categories[key];
@@ -6115,6 +6231,10 @@ document.addEventListener('DOMContentLoaded', function() {
   // signature pads are: a broken chooser must not take the application with it.
   try {
     avCategoryRender();
+    // Only after the cards exist: one locks a card, the other hides
+    // everything behind them until a card is picked.
+    avLockUnavailableChannels();
+    avGateClose();
   } catch (e) {
     console.warn('Applicant category chooser unavailable:', e);
   }

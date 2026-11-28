@@ -143,7 +143,16 @@ function av_collateral_text_present(string $text): bool {
  * nothing is missing. A payload with no category returns nothing missing
  * while requireCategory is false — see the note at the top of this file.
  */
-function av_category_missing(array $payload, ?array $cfg = null): array {
+/**
+ * What is still missing before this application can be accepted.
+ *
+ * $enrolled says whether the applicant is on an employer's register with
+ * Avesta. Null means the caller does not know and is not asking — the two
+ * argument form is used from places that have no user in hand, and must keep
+ * behaving exactly as it did. Only an explicit false refuses the employer
+ * channel, and only while enforceEnrolmentForChannels is on.
+ */
+function av_category_missing(array $payload, ?array $cfg = null, ?bool $enrolled = null): array {
     $cfg = $cfg ?? av_categories_load();
 
     $key = trim((string) ($payload['applicant_category'] ?? ''));
@@ -164,6 +173,30 @@ function av_category_missing(array $payload, ?array $cfg = null): array {
             $missing[] = av_document_label($field, $cfg);
         }
     }
+    /* The employer channel asks for no bank statement and takes no security,
+       because the employer confirms the job and deducts at payroll. That only
+       holds if the employer really has them on the register — so a claim to
+       be on it, from somebody who is not, is refused here rather than at the
+       document list. */
+    if (!empty($category['requiresEnrolment'])
+        && !empty($cfg['enforceEnrolmentForChannels'])
+        && $enrolled === false) {
+        $missing[] = $cfg['enrolmentRequiredLabel']
+            ?? 'Your employer has to put you on their Avesta register before you can apply this way. '
+             . 'Ask your payroll office, or choose one of the other ways to apply.';
+    }
+
+    /* Somebody has to be able to collect. Until this existed nothing checked
+       it anywhere on the server. */
+    if (!empty($category['repaymentMethodRequired'])) {
+        $method = trim((string) ($payload['repay_method'] ?? ''));
+        $allowed = $cfg['repaymentMethods'] ?? [];
+        if ($method === '' || (is_array($allowed) && $allowed !== [] && !in_array($method, $allowed, true))) {
+            $missing[] = $cfg['repaymentMethodLabel']
+                ?? 'How you will repay us';
+        }
+    }
+
     if (!empty($category['collateralRequired']) && !av_collateral_present($payload)) {
         // Published, so the checklist on the form and this refusal are the same
         // sentence. Being told one thing before submitting and another after is

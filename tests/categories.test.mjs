@@ -19,7 +19,11 @@ function missing(payload) {
   catch { throw new Error('categories-lib.php did not return JSON:\n' + out); }
 }
 
-const NRC = { doc_nrc_front_base64: 'x', doc_nrc_back_base64: 'x' };
+/* A valid repayment method rides along: from 29 November the server
+   requires one for the channels that repay directly, and every test below
+   is about documents or security rather than about that rule. The rule
+   itself is covered in tests/applicant-paths.test.mjs. */
+const NRC = { doc_nrc_front_base64: 'x', doc_nrc_back_base64: 'x', repay_method: 'cash' };
 
 test('the three published ways in are the three we designed', () => {
   assert.deepEqual(Object.keys(cfg.categories).sort(),
@@ -86,7 +90,8 @@ test('security listed in the form the form actually sends it counts', () => {
 
 test('every missing item is named, not just the first', () => {
   const m = missing({ applicant_category: 'employed' });
-  assert.deepEqual(m, ['NRC, front', 'NRC, back', 'Your latest payslip', 'Bank statement, 3 months']);
+  assert.deepEqual(m, ['NRC, front', 'NRC, back', 'Your latest payslip', 'Bank statement, 3 months',
+                       'How you will repay us']);
 });
 
 test('a category we do not offer is refused', () => {
