@@ -1225,14 +1225,117 @@ if ($action === 'createUser') {
     if ($method !== 'POST') jsonOut(['ok' => false, 'error' => 'POST required'], 405);
     $b = json_decode((string) file_get_contents('php://input'), true) ?: $_POST;
     $requestedRole = (string) ($b['role'] ?? 'staff');
-    if ($requestedRole === 'super_admin' && ($me['role'] ?? '') !== 'super_admin') {
-        av_audit('api.forbidden_super_admin_create', (string) ($b['username'] ?? ''));
-        jsonOut(['ok' => false, 'error' => 'Only a Super Admin can create a Super Admin account.'], 403);
+
+    /* Handing out administrator rights is a super admin's decision.
+     *
+     * This used to guard 'super_admin' alone. requireRole(['admin']) above
+     * reads as "admin or above", so any admin could create another admin —
+     * and that new admin could create more. An account meant to work the
+     * loan book could grant the same power to anybody, and the only trace
+     * was a user.created line that looked like every other one.
+     *
+     * Staff and borrower accounts are still ordinary admin work; this takes
+     * nothing away from the day job. */
+    if (in_array($requestedRole, ['admin', 'super_admin'], true)
+        && ($me['role'] ?? '') !== 'super_admin') {
+        av_audit('api.forbidden_privileged_create', (string) ($b['username'] ?? ''),
+            ['role' => $requestedRole, 'by' => $me['username'] ?? '']);
+        jsonOut(['ok' => false,
+            'error' => 'Only a Super Admin can create an administrator account.'], 403);
     }
     $r = av_create_user((string) ($b['username'] ?? ''), (string) ($b['password'] ?? ''),
                         (string) ($b['name'] ?? ''), $requestedRole, (string) ($b['email'] ?? ''));
     if ($r['ok']) av_audit('user.created', $r['user']['username'], ['role' => $r['user']['role']]);
     jsonOut($r, $r['ok'] ? 200 : 400);
+}
+
+if ($action === 'setUserRole') {
+    /* Change an existing account's role — "give admin access to another
+     * person", which until now could not be done from the portal at all.
+     * The only way to make somebody an admin was to create a second account
+     * for them, leaving the old one behind.
+     *
+     * Super admin only, and strictly: requireRole(['super_admin']) admits
+     * nobody else, because its "or above" clause and its list are the same
+     * role here. */
+    $me = requireRole(['super_admin']);
+    if ($method !== 'POST') jsonOut(['ok' => false, 'error' => 'POST required'], 405);
+    $b    = json_decode((string) file_get_contents('php://input'), true) ?: $_POST;
+    $id   = (string) ($b['id'] ?? '');
+    $role = (string) ($b['role'] ?? '');
+
+    /* Refused, not coerced. av_create_user() quietly rewrites an unknown
+     * role to 'borrower', which is a reasonable default when someone is
+     * signing up and a dangerous one here: a typo in a promotion would
+     * silently demote the person instead of failing. */
+    $allowed = ['super_admin', 'admin', 'staff', 'borrower', 'employer'];
+    if (!in_array($role, $allowed, true)) {
+        jsonOut(['ok' => false,
+            'error' => 'Unknown role. Choose one of: ' . implode(', ', $allowed) . '.'], 400);
+    }
+
+    $target = av_require_manage_target($me, $id);
+
+    // Demoting yourself is how an organisation locks itself out of its own
+    // portal in one click, with the confirmation dialog already dismissed.
+    if ($id === ($me['id'] ?? '')) {
+        jsonOut(['ok' => false,
+            'error' => 'You cannot change your own role. Ask another Super Admin.'], 400);
+    }
+
+    // An employer login sees one company's payroll and nothing else, so it is
+    // meaningless without a company attached.
+    if ($role === 'employer' && trim((string) ($target['employer_id'] ?? '')) === '') {
+        jsonOut(['ok' => false,
+            'error' => 'An employer login must be tied to an employer first.'], 400);
+    }
+
+    $was = (string) ($target['role'] ?? '');
+    if ($was === $role) jsonOut(['ok' => true, 'user' => $target, 'unchanged' => true]);
+
+    $users = av_load_users();
+    foreach ($users as &$u) {
+        if (($u['id'] ?? '') !== $id) continue;
+        $u['role'] = $role;
+
+        /* The session has to go with it.
+         *
+         * av_user() builds the caller's role from $_SESSION, not from this
+         * file, so an account that is demoted here keeps administrator
+         * rights until it happens to log out — backwards for the one action
+         * somebody takes in a hurry. Rotating auth_version makes av_user()
+         * wipe that session on its very next request, so the change applies
+         * immediately and the person signs in again under the new role. */
+        $u['auth_version'] = bin2hex(random_bytes(16));
+        break;
+    }
+    unset($u);
+
+    // Never leave the system with no way in.
+    $liveAdmins = 0;
+    foreach ($users as $u) {
+        if (in_array(($u['role'] ?? ''), ['admin', 'super_admin'], true) && !empty($u['active'])) {
+            $liveAdmins++;
+        }
+    }
+    if ($liveAdmins === 0) {
+        jsonOut(['ok' => false, 'error' => 'That would leave no active administrator.'], 400);
+    }
+
+    av_save_users($users);
+
+    /* Granting administrator rights is the most consequential thing anybody
+     * can do in this portal, so both roles are named. "role_changed" on its
+     * own does not say what to, and a log you cannot read afterwards is not
+     * a log. */
+    av_audit('user.role_changed', $target['username'] ?? $id,
+        ['from' => $was, 'to' => $role, 'by' => $me['username'] ?? '']);
+
+    $fresh = null;
+    foreach (av_load_users() as $u) {
+        if (($u['id'] ?? '') === $id) { unset($u['pass_hash'], $u['auth_version']); $fresh = $u; break; }
+    }
+    jsonOut(['ok' => true, 'user' => $fresh]);
 }
 
 if ($action === 'setUserActive') {
