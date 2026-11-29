@@ -27,16 +27,22 @@ function section(start, end) {
   return source.slice(a, b);
 }
 
-/** The chooser, the rest of step one, the progress bar, the nav and step three. */
+/** The chooser, then the dialog holding the progress bar, step one, step
+ *  three and the nav — the same nesting the page has since 29 November, when
+ *  the application moved from unrolling under the question to opening over
+ *  it. Assembled from the real markup, so a rename in the page breaks these. */
 function boot({enrolled = false} = {}) {
   const w = new Window({settings: {
     enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true}});
 
   w.document.body.innerHTML =
-    section('<!-- PROGRESS BAR -->', '<div class="form-body">')
+    section('<div class="f-section" id="applicant-category-section">', '<dialog id="apply-dialog"')
+    + section('<dialog id="apply-dialog"', '<!-- PROGRESS BAR -->')
+    + section('<!-- PROGRESS BAR -->', '<div class="form-body">')
     + section('<div class="wiz-panel active" id="wiz-1">', '<!-- ═══ STEP 2')
     + section('<!-- ═══ STEP 3', '<!-- ═══ STEP 4')
-    + '<div class="wiz-nav"><button id="wiz-back">Back</button><button id="wiz-next">Next</button></div>';
+    + '<div class="wiz-nav"><button id="wiz-back">Back</button><button id="wiz-next">Next</button></div>'
+    + '</dialog>';
 
   w.AV_CATEGORIES = cfg;
   w.AV_MY_EMPLOYER = enrolled
@@ -57,35 +63,81 @@ const shown = (w, id) => {
   const el = w.document.getElementById(id);
   return !!el && el.style.display !== 'none';
 };
+/** Is there a form to fill in? It is a dialog now, so this is the question. */
+const formOpen = (w) => !!w.document.getElementById('apply-dialog').open;
 
 /* ───────────────── the question comes first ───────────────── */
 
 test('THE ONE THAT MATTERS: nothing to fill in until a way of applying is chosen', () => {
   const w = boot();
   assert.ok(shown(w, 'applicant-category-section'), 'the question itself must be visible');
-  assert.ok(!shown(w, 'wizard-progress'),
-    'the progress bar implies the form has started; it has not');
-  const step1 = w.document.getElementById('wiz-1');
-  const others = [...step1.children].filter(el => el.id !== 'applicant-category-section');
-  assert.ok(others.length > 0, 'expected step one to have more in it than the chooser');
-  for (const el of others) {
-    assert.equal(el.style.display, 'none',
-      'this was on screen before a channel was chosen: ' + (el.id || el.className));
+  assert.equal(formOpen(w), false, 'there is no form to fill in until one is chosen');
+
+  /* The chooser is not inside the panel it opens. If it were, closing the
+     panel would take the question away with it and leave nothing to click. */
+  const dialog = w.document.getElementById('apply-dialog');
+  assert.equal(dialog.contains(w.document.getElementById('applicant-category-section')), false);
+
+  // And the form is in there, not left on the page behind it.
+  for (const id of ['wizard-progress', 'wiz-1']) {
+    assert.ok(dialog.contains(w.document.getElementById(id)),
+      id + ' belongs inside the panel, not on the page behind it');
   }
-  assert.equal(w.document.querySelector('.wiz-nav').style.display, 'none',
+  assert.ok(dialog.contains(w.document.querySelector('.wiz-nav')),
     'the Next button must not be there to press yet');
   w.happyDOM.close();
 });
 
-test('choosing one opens the form', () => {
+test('choosing one opens that path, and only that path', () => {
   const w = boot();
   card(w, 'self_employed').click();
-  assert.ok(shown(w, 'wizard-progress'), 'the progress bar should appear once they have chosen');
-  const step1 = w.document.getElementById('wiz-1');
-  for (const el of [...step1.children]) {
-    assert.notEqual(el.style.display, 'none', 'still hidden after choosing: ' + (el.id || el.className));
-  }
-  assert.notEqual(w.document.querySelector('.wiz-nav').style.display, 'none');
+  assert.equal(formOpen(w), true, 'the panel should open once they have chosen');
+
+  /* One panel, one application. Gray was explicit that picking a path must
+     not put all three forms on screen at once. */
+  assert.equal(w.document.querySelectorAll('dialog[open]').length, 1);
+  assert.equal(w.document.querySelectorAll('#wiz-1').length, 1,
+    'the wizard is moved into the panel, never copied — two copies of a loan '
+    + 'form would be two sources of truth for one application');
+
+  // The panel says which of the three they picked, since the chooser is
+  // behind it now and cannot remind them.
+  assert.equal(w.document.getElementById('apply-dialog-title').textContent,
+    cfg.categories.self_employed.label);
+  w.happyDOM.close();
+});
+
+test('closing keeps the draft and hands focus back to the card they chose', () => {
+  const w = boot();
+  let saves = 0;
+  w.eval('window.__saves = 0; saveProgress = function(){ window.__saves++; };');
+  card(w, 'self_employed').click();
+  assert.equal(formOpen(w), true);
+
+  w.document.getElementById('apply-dialog').close();   // this is what Escape does
+
+  assert.equal(formOpen(w), false);
+  assert.ok(w.__saves > 0,
+    'a field being typed into has not fired change yet, so closing must save');
+  /* By value, never by node: assert.equal on two DOM nodes builds its
+     failure diff by walking the node graph and takes the process out with no
+     message at all. The comment further up this file says so; I did it
+     anyway and lost ten minutes to a silent 24-second failure. */
+  assert.equal(w.document.activeElement && w.document.activeElement.value, 'self_employed',
+    'focus belongs back on the card, not at the top of the document');
+  w.happyDOM.close();
+});
+
+test('re-opening returns to the same single application', () => {
+  const w = boot();
+  card(w, 'self_employed').click();
+  w.document.getElementById('apply-dialog').close();
+  card(w, 'employed').click();
+
+  assert.equal(formOpen(w), true);
+  assert.equal(w.document.querySelectorAll('#wiz-1').length, 1, 'still one form');
+  assert.equal(w.document.getElementById('apply-dialog-title').textContent,
+    cfg.categories.employed.label, 'and it is relabelled for the new path');
   w.happyDOM.close();
 });
 
