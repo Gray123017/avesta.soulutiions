@@ -550,6 +550,13 @@ function av_employer_required_by_config(?array $categories = null): bool {
  * from the session.
  */
 function av_employer_staff_view(string $employerId, string $period, array $records): array {
+    /* av_deduction_schedule() and av_period_bounds() live in remittance-lib,
+       which requires THIS file — so a file-level require here would be a
+       cycle. Required at call time instead: by then nothing is mid-load, and
+       the dependency is written down rather than left to whichever caller
+       happens to have loaded both. */
+    require_once __DIR__ . '/remittance-lib.php';
+
     $employer = av_employer_find($employerId);
     $empty = ['employer' => null, 'period' => $period, 'branches' => [], 'staff' => [],
               'totals' => ['staff' => 0, 'with_loans' => 0,
@@ -561,11 +568,20 @@ function av_employer_staff_view(string $employerId, string $period, array $recor
     // employer sees and the number Avesta asks for as the same number.
     $schedule = av_deduction_schedule($employerId, $period, $records);
     $dueByLoan = [];
-    foreach ($schedule['lines'] as $l) $dueByLoan[$l['loan_key']] = (int) $l['expected_ngwee'];
+    /* The schedule does not only work out a figure — it refuses to invent one
+       for a loan with no repayment dates on it, and says why. Dropping that
+       and keeping only the number turned "we cannot tell you what to collect"
+       into "nothing to collect", which is the opposite. */
+    $flagByLoan = [];
+    foreach ($schedule['lines'] as $l) {
+        $dueByLoan[$l['loan_key']] = (int) $l['expected_ngwee'];
+        $flagByLoan[$l['loan_key']] = ['needs_attention' => !empty($l['needs_attention']),
+                                       'problem'         => (string) ($l['problem'] ?? '')];
+    }
 
     $today = date('Y-m-d');
     $staff = [];
-    $totOut = 0; $totDue = 0; $withLoans = 0;
+    $totOut = 0; $totDue = 0; $withLoans = 0; $needsAttention = 0;
 
     foreach ($employer['employees'] as $person) {
         $owner = (string) ($person['user_id'] ?? '');
@@ -603,7 +619,10 @@ function av_employer_staff_view(string $employerId, string $period, array $recor
                 // borrower, so no penalty figure travels with it.
                 'overdue'               => $due !== null && $due < $today,
                 'started'               => $start,
+                'needs_attention'       => $flagByLoan[$r['_key'] ?? '']['needs_attention'] ?? false,
+                'problem'               => $flagByLoan[$r['_key'] ?? '']['problem'] ?? '',
             ];
+            if (!empty($loans[count($loans) - 1]['needs_attention'])) $needsAttention++;
             $totOut += $outstanding;
             $totDue += $dueByLoan[$r['_key'] ?? ''] ?? 0;
         }
@@ -633,5 +652,75 @@ function av_employer_staff_view(string $employerId, string $period, array $recor
         'staff'    => $staff,
         'totals'   => ['staff' => count($staff), 'with_loans' => $withLoans,
                        'outstanding_ngwee' => $totOut, 'due_this_month_ngwee' => $totDue],
+        'needs_attention' => $needsAttention,
     ];
+}
+
+/**
+ * Everyone signed under a company, for the staff portal.
+ *
+ * "A company applying" is a company that has an agreement with Avesta for the
+ * employees on its register to borrow, repaid over a stipulated period of
+ * about a month. Staff need that as a list of its own: who is on which
+ * register, what each of them owes, and what Avesta should be asking each
+ * payroll office for this period.
+ *
+ * It is assembled from av_employer_staff_view() and nothing else, one call
+ * per employer. That function is also what builds the employer's own portal,
+ * so the figure Avesta quotes down the phone and the figure the payroll
+ * office is looking at are the same figure, computed once. A second
+ * implementation here would be a second answer to "what do we owe", and the
+ * two would drift the first time either changed.
+ *
+ * Sorted by what is due this period, biggest first: the list exists to answer
+ * "who do I ring first", and alphabetical order answers a different question.
+ * Companies with nobody enrolled are kept, because a company that signed an
+ * agreement and never sent its register is exactly the one to chase.
+ */
+function av_company_book(string $period, array $records): array {
+    /* av_deduction_schedule() and av_period_bounds() live in remittance-lib,
+       which requires THIS file — so a file-level require here would be a
+       cycle. Required at call time instead: by then nothing is mid-load, and
+       the dependency is written down rather than left to whichever caller
+       happens to have loaded both. */
+    require_once __DIR__ . '/remittance-lib.php';
+
+    if (av_period_bounds($period) === null) $period = date('Y-m');
+
+    $employers = [];
+    $totals = ['employers' => 0, 'staff' => 0, 'with_loans' => 0,
+               'outstanding_ngwee' => 0, 'due_this_month_ngwee' => 0,
+               'overdue_loans' => 0, 'needs_attention' => 0];
+
+    foreach (av_employers_all() as $employer) {
+        $view = av_employer_staff_view((string) ($employer['id'] ?? ''), $period, $records);
+        if ($view['employer'] === null) continue;
+
+        $overdue = 0;
+        foreach ($view['staff'] as $person) {
+            foreach ($person['loans'] as $loan) {
+                if (!empty($loan['overdue'])) $overdue++;
+            }
+        }
+        $view['overdue_loans'] = $overdue;
+
+        $employers[] = $view;
+        $totals['employers']++;
+        $totals['staff']               += $view['totals']['staff'];
+        $totals['with_loans']          += $view['totals']['with_loans'];
+        $totals['outstanding_ngwee']   += $view['totals']['outstanding_ngwee'];
+        $totals['due_this_month_ngwee'] += $view['totals']['due_this_month_ngwee'];
+        $totals['overdue_loans']       += $overdue;
+        $totals['needs_attention']     += (int) ($view['needs_attention'] ?? 0);
+    }
+
+    usort($employers, function ($a, $b) {
+        $d = $b['totals']['due_this_month_ngwee'] <=> $a['totals']['due_this_month_ngwee'];
+        if ($d !== 0) return $d;
+        $d = $b['totals']['outstanding_ngwee'] <=> $a['totals']['outstanding_ngwee'];
+        if ($d !== 0) return $d;
+        return strcasecmp((string) $a['employer']['name'], (string) $b['employer']['name']);
+    });
+
+    return ['period' => $period, 'employers' => $employers, 'totals' => $totals];
 }

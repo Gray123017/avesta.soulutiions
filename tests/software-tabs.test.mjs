@@ -164,12 +164,49 @@ test('Portal tables gain one keyboard-scrollable container, including newly adde
   const w = new Window({settings:{enableJavaScriptEvaluation:true,suppressInsecureJavaScriptEnvironmentWarning:true}});
   w.document.write('<main><table id="first"><tr><td>Record</td></tr></table><div class="table-container"><table id="existing"></table></div></main>');
   w.eval(readFileSync('assets/avesta/device-layout.js','utf8'));
-  assert.equal(w.document.querySelector('#first').parentElement.tabIndex,0);
-  assert.equal(w.document.querySelectorAll('.device-table-scroll').length,1);
-  const table=w.document.createElement('table');w.document.querySelector('main').append(table);
-  await new Promise(resolve=>setTimeout(resolve,30));
-  assert.equal(table.parentElement.getAttribute('role'),'region');
-  assert.equal(w.document.querySelectorAll('.device-table-scroll').length,2);
-  assert.equal(w.document.querySelectorAll('.device-table-scroll .device-table-scroll').length,0);
+
+  /* Focusable is the part that matters: a box that scrolls and cannot be
+   * focused has no keyboard route to the columns past its edge. Every
+   * container gets that, including one the page supplied itself — the admin
+   * portal's own .table-container wrappers were scrollable and unfocusable
+   * for exactly as long as this script skipped them. */
+  assert.equal(w.document.querySelector('#first').parentElement.tabIndex, 0);
+  assert.equal(w.document.querySelector('#existing').parentElement.tabIndex, 0,
+    'a wrapper the page supplied needs the same treatment as one made here');
+  assert.equal(w.document.querySelectorAll('.device-table-scroll').length, 1,
+    'and is adopted rather than wrapped again');
+
+  const table = w.document.createElement('table');
+  w.document.querySelector('main').append(table);
+  await new Promise(resolve => setTimeout(resolve, 30));
+  assert.equal(w.document.querySelectorAll('.device-table-scroll').length, 2);
+  assert.equal(w.document.querySelectorAll('.device-table-scroll .device-table-scroll').length, 0);
+
+  /* Landmarks are named or they are not landmarks. Four regions all called
+   * "Data table" is its own failure — a screen reader lists four identical
+   * entries and the person cannot tell which is which — so a container with
+   * no heading to borrow a name from stays focusable and claims no role.
+   * Whatever regions do exist must have distinct names. */
+  const labels = [...w.document.querySelectorAll('[role="region"]')]
+    .map((r) => r.getAttribute('aria-label'));
+  assert.equal(new Set(labels).size, labels.length,
+    'two landmarks sharing a label: ' + JSON.stringify(labels));
+  await w.happyDOM.close();
+});
+
+test('a table under a heading borrows it, so its scroll region has a name of its own', async () => {
+  const w = new Window({settings:{enableJavaScriptEvaluation:true,suppressInsecureJavaScriptEnvironmentWarning:true}});
+  w.document.write(
+    '<main>'
+    + '<div class="card"><h2>Kabwe Mining</h2><div class="table-container"><table id="a"><tr><td>1</td></tr></table></div></div>'
+    + '<div class="card"><h2>Ndola Clinic</h2><div class="table-container"><table id="b"><tr><td>2</td></tr></table></div></div>'
+    + '</main>');
+  w.eval(readFileSync('assets/avesta/device-layout.js','utf8'));
+
+  const nameOf = (id) => w.document.querySelector('#' + id).parentElement.getAttribute('aria-label');
+  assert.match(nameOf('a'), /Kabwe Mining/);
+  assert.match(nameOf('b'), /Ndola Clinic/);
+  assert.notEqual(nameOf('a'), nameOf('b'),
+    'this is the point: two company tables on one page have to be tellable apart');
   await w.happyDOM.close();
 });

@@ -13,6 +13,7 @@
  * anybody else's staff.
  */
 require __DIR__ . '/auth.php';
+require_once __DIR__ . '/asset-version.php';
 
 header('Cache-Control: no-store, private');
 header('X-Content-Type-Options: nosniff');
@@ -26,7 +27,9 @@ $employerId = av_employer_of($me);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/assets/avesta/device-base.css">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
 <title>Payroll — Avesta Enterprises</title>
 <style>
   :root{--green:#163e33;--gold:#d98e3b;--cream:#f7f3ec;--ink:#0f2e24;--red:#b4232a}

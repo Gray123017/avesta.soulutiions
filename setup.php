@@ -4,6 +4,7 @@
  * Refuses to do anything once any user exists, so it cannot be used twice.
  */
 require_once __DIR__ . '/auth.php';
+require_once __DIR__ . '/asset-version.php';
 av_session_start();
 
 $users = av_load_users();
@@ -30,7 +31,9 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
 ?><!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="/assets/avesta/device-base.css">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
 <meta name="robots" content="noindex,nofollow">
 <title>Set up Avesta</title>
 <style>

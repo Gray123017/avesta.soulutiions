@@ -253,6 +253,29 @@ test('the new store is backed up, denied by the web server and kept out of Git',
 
   const ignored = readFileSync('.gitignore', 'utf8');
   assert.match(ignored, /^\/employers\.(php|json)$/m, 'employers store is not gitignored');
-  assert.ok(!existsSync('employers.php') || false,
-    'a real employer register must never sit in the working tree');
+
+  /* The property is that Git never carries this file, NOT that the file is
+   * absent. A live register obviously exists on the server, and anyone running
+   * the portal locally has one the moment they add an employer — the earlier
+   * form of this assertion (!existsSync) therefore failed on every real
+   * installation, including production, and said nothing about the risk it was
+   * written for.
+   *
+   * The risk is specific: this repository is public and GitHub is outside
+   * Zambia, so an employer register reaching a commit is a Data Protection Act
+   * 2021 residency breach that cannot be taken back. `git ls-files` is that
+   * question asked directly. */
+  const tracked = execFileSync('git', ['ls-files', '--', 'employers.php', 'employers.json'],
+    { encoding: 'utf8' }).trim();
+  assert.equal(tracked, '',
+    'Git is tracking an employer register — this repository is public and hosted '
+    + 'outside Zambia:\n  ' + tracked.split('\n').join('\n  '));
+
+  // And the ignore rule has to be the reason, not luck: an untracked file that
+  // nothing ignores is one `git add -A` away from being committed.
+  if (existsSync('employers.php')) {
+    const why = spawnSync('git', ['check-ignore', '-q', 'employers.php']);
+    assert.equal(why.status, 0,
+      'employers.php sits in the working tree and Git does not ignore it');
+  }
 });

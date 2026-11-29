@@ -1990,6 +1990,24 @@ if ($action === 'accounts') {
 //   staff     enrols people and marks leavers, which is the daily work
 //   anyone    the picker: active employers and their branches, nothing else
 //   yourself  your own enrolment, so the application form fills itself in
+/* Everyone signed under a company, grouped by the company. Its own action
+   rather than one of the employer* family below, because it is about all of
+   them at once; the block below is only entered for actions naming a single
+   employer, which is why this sat unreachable until it was moved out.
+
+   Built from the same function as each employer's own portal, so the figure
+   Avesta quotes down the phone is the figure the payroll office is looking
+   at — not a second sum that can drift from it. */
+if ($action === 'companyBook') {
+    require_once __DIR__ . '/employers-lib.php';
+    require_once __DIR__ . '/remittance-lib.php';
+    requireRole(['admin', 'staff']);
+    $period = trim((string) ($_GET['period'] ?? ''));
+    if ($period === '' || av_period_bounds($period) === null) $period = date('Y-m');
+    av_audit('company_book.viewed', '', ['period' => $period]);
+    jsonOut(['ok' => true] + av_company_book($period, loadRecords()));
+}
+
 if (strncmp($action, 'employer', 8) === 0 || $action === 'myEmployer') {
     require_once __DIR__ . '/employers-lib.php';
 
@@ -2037,6 +2055,7 @@ if (strncmp($action, 'employer', 8) === 0 || $action === 'myEmployer') {
         av_audit('employers.list');
         jsonOut(['ok' => true, 'employers' => av_employers_all()]);
     }
+
 
     $b = json_decode((string) file_get_contents('php://input'), true) ?: $_POST;
     $employerId = trim((string) ($b['employer_id'] ?? ''));

@@ -62,6 +62,8 @@ $esc = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8')
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
 <meta name="robots" content="noindex,nofollow"><title>Account recovery · Avesta Enterprises</title>
 <link rel="icon" href="/icons/icon-192.png">
 <style>

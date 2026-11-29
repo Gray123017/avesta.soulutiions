@@ -115,6 +115,8 @@ $hasUsers = count(av_load_users()) > 0;
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
 <meta name="robots" content="noindex,nofollow">
 <title>Sign in — Avesta Enterprises</title>
 <style>
