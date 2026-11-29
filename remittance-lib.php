@@ -126,11 +126,31 @@ function av_ngwee(string|int|float|null $amount): int {
 
 /** How far apart this plan's instalments are, or null if it is not one we know. */
 function av_plan_step(string $plan): ?array {
+    /* What actually arrives here is the LABEL of the pill the applicant
+       chose, emoji and all — a money emoji then "Lump Sum at End", not
+       "Lump Sum" — because the form stores getCheckboxes(), which reads a
+       label's text. Matching the bare words meant none of the four options
+       the form offers was ever recognised, av_loan_due_dates() returned null
+       for every application, and every employer's deduction schedule read
+       "this loan does not record when it is due". Nothing was ever collected
+       by payroll.
+
+       So: strip everything that is not a letter, and look for the words. Any
+       phrasing of the same plan reads the same way, and anything genuinely
+       unrecognised is still refused rather than guessed at — inventing a
+       cadence takes money off a real person's wages on a date nobody agreed
+       to, which is the one thing this function must never do. */
     $p = strtolower(trim($plan));
-    if ($p === 'weekly')     return ['days', 7];
-    if ($p === 'bi-weekly' || $p === 'biweekly' || $p === 'fortnightly') return ['days', 14];
-    if ($p === 'monthly')    return ['months', 1];
-    if ($p === 'lump sum' || $p === 'lumpsum' || $p === 'lump') return ['once', 0];
+    $p = preg_replace('/[^a-z]+/u', ' ', $p);
+    $p = trim(preg_replace('/\s+/', ' ', (string) $p));
+    if ($p === '') return null;
+
+    // Order matters: "bi weekly" contains "weekly".
+    if (str_contains($p, 'fortnight') || str_contains($p, 'bi weekly')
+        || str_contains($p, 'biweekly')) return ['days', 14];
+    if (str_contains($p, 'week'))  return ['days', 7];
+    if (str_contains($p, 'month')) return ['months', 1];
+    if (str_contains($p, 'lump'))  return ['once', 0];
     return null;
 }
 
@@ -146,7 +166,13 @@ function av_loan_due_dates(array $record): ?array {
     $total = av_record_total_ngwee($record);
     $count = (int) ($record['installments'] ?? $record['num_inst'] ?? 0);
     $first = trim((string) ($record['first_payment'] ?? ''));
-    $plan  = (string) ($record['repay_plan'] ?? $record['repayment_plan'] ?? '');
+    /* repay_schedule is what the application form writes, and has written
+       since it shipped; repay_plan and repayment_plan were read here and
+       never written by anything at all. An array is tolerated because the
+       pills are checkboxes, even though the form lets only one be chosen. */
+    $plan = $record['repay_schedule'] ?? $record['repay_plan'] ?? $record['repayment_plan'] ?? '';
+    if (is_array($plan)) $plan = implode(' ', array_map('strval', $plan));
+    $plan = (string) $plan;
 
     if ($total <= 0 || $count < 1 || $first === '') return null;
 

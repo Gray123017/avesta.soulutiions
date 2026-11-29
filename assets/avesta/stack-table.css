@@ -1,0 +1,225 @@
+/* Data tables on a phone: every cell visible, nothing to swipe for.
+ *
+ * Until 29 November a wide table was dealt with by letting it scroll sideways
+ * inside its container. That keeps the markup simple and loses the point: on a
+ * 320px screen the calculator's repayment schedule was 440px wide in a 229px
+ * box, so "Estimated date" and "Amount" sat off the right-hand edge with no
+ * sign they were there. The amount — the one number somebody opens that page
+ * to read — was the furthest out of sight.
+ *
+ * It was not even the content doing it. `table{min-width:440px}` in styles.css
+ * and `.table-container table{min-width:720px}` in responsive.css FORCED every
+ * table past the width of every phone sold. Three columns of short strings
+ * would have fitted at 320px on their own.
+ *
+ * So below 640px a data table stops being a grid and becomes one block per
+ * row, each cell carrying its column name. Nothing is clipped, nothing is
+ * abbreviated, and there is nothing to scroll horizontally. The grid comes
+ * back at tablet width and up, where it fits.
+ *
+ * Only tables that can name their columns are stacked: device-layout.js adds
+ * .av-stack and the data-label attributes, and leaves a table with no header
+ * row alone, because a stacked row without labels is less readable than a
+ * scrolling grid, not more.
+ *
+ * Changing display on <table> parts drops the implicit table semantics in
+ * every current engine, which is why device-layout.js also writes explicit
+ * role="table"/"row"/"cell". Without those a screen reader loses the structure
+ * at exactly the width where the labels matter most.
+ */
+
+@media screen and (max-width: 640px) {
+
+  /* The forced widths above are the whole bug. They are overridden here rather
+   * than deleted at source because the desktop grid genuinely wants a floor —
+   * it just must not be a floor taller than the viewport. */
+  .av-stack,
+  .table-container .av-stack,
+  .table-wrap .av-stack,
+  .device-table-scroll .av-stack {
+    min-width: 0;
+    width: 100%;
+    display: block;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .92rem;
+  }
+
+  /* A stacked table has nothing to scroll, so its container must not advertise
+   * a scrollbar or hold a stale scroll offset.
+   *
+   * Keyed on a class device-layout.js puts on the container, not :has(), which
+   * older Android WebViews do not support — and this rule is the one that must
+   * not silently fail, or the phone keeps a scrollbar under a table that no
+   * longer scrolls. Nothing is lost by requiring JS: the labels these rules
+   * depend on come from the same script. */
+  .av-stack-host {
+    overflow-x: visible;
+    max-width: 100%;
+  }
+
+  /* The header row is where the labels came from; it is redundant once each
+   * cell carries its own. Kept in the box rather than display:none so the
+   * explicit roles stay intact, and clipped the way .sr-only is. */
+  .av-stack > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .av-stack > tbody,
+  .av-stack > tfoot { display: block; width: 100%; }
+
+  .av-stack > tbody > tr,
+  .av-stack > tfoot > tr {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 4px 0;
+    border: 1px solid rgba(22, 62, 51, .16);
+    border-radius: 11px;
+    background: #fff;
+  }
+
+  .av-stack > tbody > tr:last-child { margin-bottom: 0; }
+
+  /* Flex, not grid, and the reason is the decoration cells carry.
+   *
+   * A grid cell puts ::before, the value and ::after in three grid areas, so
+   * the rates table's "cheapest per week" ✓ — a ::after on td.best — landed on
+   * a line of its own, centred, detached from the number it marks. In a flex
+   * row the value and its ✓ are adjacent items and stay together, and pushing
+   * the label with margin-right:auto gives the label-left / value-right shape
+   * without either one being a fixed width. */
+  .av-stack > tbody > tr > td,
+  .av-stack > tfoot > tr > td,
+  .av-stack > tbody > tr > th,
+  .av-stack > tfoot > tr > th {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    width: auto;
+    min-width: 0;
+    padding: 9px 13px;
+    border: 0;
+    border-bottom: 1px solid rgba(22, 62, 51, .09);
+
+    /* The reason words were breaking apart. th carries white-space:nowrap in
+     * both stylesheets, and several cells carry it inline; a stacked cell has
+     * a narrow column and must be free to wrap. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .av-stack > tbody > tr > :last-child,
+  .av-stack > tfoot > tr > :last-child { border-bottom: 0; }
+
+  /* The column name, taken from the header row.
+   *
+   * margin-right:auto is what produces the layout: the label keeps the left
+   * edge and everything after it is pushed to the right, so the value and any
+   * marker travel together. text-align is set explicitly because several
+   * tables right-align their numeric columns (.rate-table does, from
+   * :nth-child(n+2)) and the label would inherit that and sit ragged. */
+  .av-stack > tbody > tr > [data-label]::before,
+  .av-stack > tfoot > tr > [data-label]::before {
+    content: attr(data-label);
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 62%;
+    margin-right: auto;
+    text-align: left;
+    font-size: .74rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #5c6b64;
+    overflow-wrap: anywhere;
+  }
+
+  /* A cell spanning the row — "no records yet", a totals line — has no single
+   * column to be named after, so it runs full width with no label. */
+  .av-stack > tbody > tr > [colspan]:not([colspan="1"]),
+  .av-stack > tfoot > tr > [colspan]:not([colspan="1"]) {
+    display: block;
+    text-align: center;
+    padding: 14px 13px;
+  }
+
+  /* An empty cell would otherwise render as a label with nothing beside it. */
+  .av-stack > tbody > tr > td:empty { display: none; }
+
+  /* Controls inside a cell get the full width of the value column rather than
+   * being squeezed into whatever is left. */
+  .av-stack > tbody > tr > td > .btn,
+  .av-stack > tbody > tr > td > button,
+  .av-stack > tbody > tr > td > select,
+  .av-stack > tbody > tr > td > input { max-width: 100%; }
+
+  /* Several cells hold a row of buttons; stacked, they need room to wrap. */
+  .av-stack > tbody > tr > td.actions,
+  .av-stack > tbody > tr > td[data-actions] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 11px 13px;
+  }
+  .av-stack > tbody > tr > td.actions::before,
+  .av-stack > tbody > tr > td[data-actions]::before { flex: 1 0 100%; }
+}
+
+/* Strips of links and tabs that hide their own overflow.
+ *
+ * Same failure as the tables, different element. Each of these is a flex row
+ * with overflow-x:auto and nowrap children, so on a phone it silently cuts
+ * off everything past the right edge and gives no sign there is more. The
+ * measurements at 320px:
+ *
+ *   .subnav .wrap    501px of links in 277px — "Currency converter" and
+ *                    "Apply now" off screen. Applying is what the page is for.
+ *   .subnav-inner    same again on loans.php — "Apply", "About", "Contact".
+ *   .service-tabs    "Data & websites" ended at 481px and "Security &
+ *                    training" at 655px, on a 320px screen.
+ *
+ * They wrap on a phone now. It costs a row or two of height and buys a
+ * visitor who can see every section the site has. legal.php's own nav.tabs is
+ * fixed in that file's <style>, which loads after this one.
+ */
+@media screen and (max-width: 640px) {
+  .subnav .wrap,
+  .subnav-inner,
+  .service-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px 18px;
+  }
+
+  .subnav .wrap a,
+  .subnav-inner > * {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    /* A usable touch target without a 44px-tall row for every line: the link
+       keeps its text height and takes the rest from the gap around it. */
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* These are pills with their own 44px height; they only need to wrap. */
+  .service-tabs { padding-bottom: 4px; }
+  .service-tabs [role="tab"] { padding: 0 14px; }
+}
+
+/* Tables are read, not swiped, on paper. */
+@media print {
+  .av-stack { min-width: 0 !important; }
+  .table-container, .table-wrap, .device-table-scroll { overflow: visible !important; }
+}

@@ -174,6 +174,7 @@ echo '<script>window.AV_SITE=' . json_encode($avSite)
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
 <title><?= htmlspecialchars($avSeo['title']) ?></title>
 <meta name="description" content="<?= htmlspecialchars($avSeo['desc']) ?>">
 <meta name="keywords" content="<?= htmlspecialchars($avSeo['keys']) ?>">

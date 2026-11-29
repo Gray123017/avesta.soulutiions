@@ -57,9 +57,23 @@ test('THE ONE THAT MATTERS: every download link on the page really downloads',
   const dead = [];
   for (const href of links) {
     const res = await fetch(base + href, {redirect: 'manual'});
-    const size = Number(res.headers.get('content-length') || 0);
-    if (res.status !== 200) dead.push(`${href} → ${res.status}`);
-    else if (size < 1024) dead.push(`${href} → 200 but only ${size} bytes`);
+
+    /* The body is read rather than left on the floor, for two reasons.
+     *
+     * An unread response body keeps its stream open, so when this test ends
+     * and the server is torn down the pending reads fail with
+     * "assert(!this.paused)" as asynchronous activity after the test — which
+     * is reported against whichever test happens to be running next.
+     *
+     * And Content-Length is a claim. Reading the bytes is the thing the test
+     * is actually for: a truncated file still advertises its full length. */
+    const bytes = res.status === 200 ? (await res.arrayBuffer()).byteLength : 0;
+    if (res.status !== 200) {
+      await res.body?.cancel().catch(() => {});
+      dead.push(`${href} → ${res.status}`);
+    } else if (bytes < 1024) {
+      dead.push(`${href} → 200 but only ${bytes} bytes`);
+    }
   }
   assert.deepEqual(dead, [],
     'a Download button that 404s is worse than no button:\n  ' + dead.join('\n  '));

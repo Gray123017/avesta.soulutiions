@@ -46,6 +46,8 @@ header('X-Content-Type-Options: nosniff');
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
 <?php av_share_head('legal', false, [
   'title' => $titles[$page] . ' — ' . TRADING_NAME,
   'og'    => $titles[$page] . ' — ' . TRADING_NAME,
@@ -85,6 +87,15 @@ nav.tabs div{max-width:780px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;
 nav.tabs a{flex:0 0 auto;padding:14px 15px 12px;font-size:13px;font-weight:600;color:var(--muted);
   text-decoration:none;border-bottom:3px solid transparent;white-space:nowrap}
 nav.tabs a.on{color:var(--navy);font-weight:800;border-bottom-color:var(--gold)}
+/* On a phone this row was 399px wide inside 320px, so "Terms & Conditions"
+   and "Complaints" were off the edge of a strip that gives no sign it
+   scrolls — the two documents a borrower is most likely to be looking for.
+   It wraps instead. Lives here rather than in stack-table.css because this
+   <style> block loads after that file and would otherwise win the tie. */
+@media screen and (max-width:640px){
+  nav.tabs div{flex-wrap:wrap;overflow-x:visible;gap:0 4px;padding:0 10px}
+  nav.tabs a{padding:10px 8px 8px}
+}
 main{max-width:780px;margin:0 auto;padding:28px 20px 10px}
 .updated{font-size:12px;color:var(--muted);margin-bottom:22px}
 h2{font-size:20px;font-weight:800;color:var(--navy);margin:0 0 6px;letter-spacing:-.3px}

@@ -22,6 +22,7 @@ echo '<script>window.AV_USER=' . json_encode([
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
 <title>Avesta Enterprises — Admin Portal</title>
 <style>
 :root{
@@ -63,13 +64,16 @@ button:not(:disabled):active{transform:scale(.97)}
 .lock-btn:hover{color:var(--gold)}
 
 /* ── MAIN ── */
-.main{margin-left:var(--sidebar);min-height:100vh;display:flex;flex-direction:column}
+/* No sidebar to sit beside any more. */
+.main{margin-left:0;min-height:100vh;display:flex;flex-direction:column}
 .topbar{background:rgba(255,255,255,.97);backdrop-filter:blur(8px);padding:0 16px 0 28px;height:60px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(0,0,0,.07);box-shadow:0 2px 8px rgba(0,0,0,.06);position:sticky;top:0;z-index:170;overflow:visible}
-.topbar-title{font-size:13pt;font-weight:700;color:var(--navy)}
+/* An <h1> now — the portal had no level-one heading at all. The size
+   is the bar's, not the browser's. */
+.topbar-title{margin:0;font-size:13pt;font-weight:700;color:var(--navy)}
 .topbar-right{display:flex;align-items:center;gap:14px}
 .topbar-search{padding:8px 14px;border:1.5px solid var(--mgray);border-radius:20px;font-size:9pt;outline:none;width:220px;transition:border-color .2s}
 .topbar-search:focus{border-color:var(--gold)}
-.topbar-date{color:#888;font-size:8.5pt}
+.topbar-date{color:#646464;font-size:8.5pt}
 .content{flex:1;padding:28px;overflow-y:auto}
 
 /* ── PAGES ── */
@@ -84,8 +88,8 @@ button:not(:disabled):active{transform:scale(.97)}
 .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
 .stat-card::after{content:attr(data-icon);position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32pt;opacity:.08}
 .sc-value{font-size:26pt;font-weight:700;color:var(--navy);line-height:1}
-.sc-label{font-size:8pt;color:#888;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
-.sc-sub{font-size:8pt;color:#aaa;margin-top:4px}
+.sc-label{font-size:8pt;color:#646464;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
+.sc-sub{font-size:8pt;color:#6a6a6a;margin-top:4px}
 .stat-card.green{border-top-color:var(--green)}.stat-card.green .sc-value{color:var(--green)}
 .stat-card.red{border-top-color:var(--red)}.stat-card.red .sc-value{color:var(--red)}
 .stat-card.orange{border-top-color:var(--orange)}.stat-card.orange .sc-value{color:var(--orange)}
@@ -98,14 +102,16 @@ button:not(:disabled):active{transform:scale(.97)}
 .card-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .btn{padding:8px 16px;border-radius:8px;font-size:8.5pt;font-weight:700;cursor:pointer;border:none;font-family:Arial,sans-serif;transition:all .2s cubic-bezier(.22,.61,.36,1);display:inline-flex;align-items:center;gap:5px}
 .btn-primary{background:var(--navy);color:white}.btn-primary:hover{background:var(--gold);color:var(--navy)}
-.btn-gold{background:var(--gold);color:var(--navy);box-shadow:0 2px 10px rgba(217,142,59,.3)}.btn-gold:hover{background:var(--gold2);box-shadow:0 4px 14px rgba(217,142,59,.4);transform:translateY(-1px)}
-.btn-ghost{background:transparent;border:1.5px solid var(--mgray);color:#666}.btn-ghost:hover{border-color:#999}
+/* Navy on the brand gold measures 4.45:1 — just under the AA floor. A
+   half-step lighter takes it to 5.37 and still reads as the gold button. */
+.btn-gold{background:#E3A157;color:var(--navy);box-shadow:0 2px 10px rgba(217,142,59,.3)}.btn-gold:hover{background:var(--gold2);box-shadow:0 4px 14px rgba(217,142,59,.4);transform:translateY(-1px)}
+.btn-ghost{background:transparent;border:1.5px solid var(--mgray);color:#666}.btn-ghost:hover{border-color:#6a6a6a}
 .btn-danger{background:var(--red);color:white}.btn-danger:hover{background:#a93226}
 .btn-sm{padding:5px 10px;font-size:7.5pt}
 .filter-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:14px 20px;background:#fafafa;border-bottom:1px solid #f0f0f0}
 .filter-select{padding:7px 10px;border:1.5px solid var(--mgray);border-radius:6px;font-size:8.5pt;outline:none;background:white}
 .filter-select:focus{border-color:var(--gold)}
-.filter-label{font-size:8pt;color:#888;white-space:nowrap}
+.filter-label{font-size:8pt;color:#646464;white-space:nowrap}
 table{width:100%;border-collapse:collapse;font-size:8.5pt}
 th{background:#f8f8f8;color:var(--navy);padding:10px 14px;text-align:left;font-size:7.5pt;text-transform:uppercase;letter-spacing:.5px;font-weight:700;white-space:nowrap;border-bottom:2px solid var(--mgray)}
 td{padding:11px 14px;border-bottom:1px solid #f5f5f5;vertical-align:middle;color:#444}
@@ -129,9 +135,9 @@ tr:last-child td{border-bottom:none}
 .status-sel:focus{border-color:var(--gold)}
 
 /* ── EMPTY STATE ── */
-.empty-state{text-align:center;padding:60px 20px;color:#bbb}
+.empty-state{text-align:center;padding:60px 20px;color:#6a6a6a}
 .empty-icon{font-size:48pt;margin-bottom:12px}
-.empty-title{font-size:12pt;color:#999;margin-bottom:6px;font-weight:600}
+.empty-title{font-size:12pt;color:#6a6a6a;margin-bottom:6px;font-weight:600}
 .empty-sub{font-size:9pt}
 
 /* ── DETAIL MODAL ── */
@@ -146,7 +152,7 @@ tr:last-child td{border-bottom:none}
 .modal-section{margin-bottom:22px}
 .modal-section-title{font-size:9pt;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid #f0f0f0;padding-bottom:6px;margin-bottom:12px}
 .detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 20px}
-.detail-item label{font-size:7pt;color:#aaa;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px}
+.detail-item label{font-size:7pt;color:#6a6a6a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px}
 .detail-item span{font-size:9.5pt;color:#333;font-weight:600;word-break:break-word}
 .doc-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:10px;margin-top:8px}
 .doc-tile{border:2px dashed #ddd;border-radius:8px;padding:14px 8px;text-align:center;cursor:pointer;transition:all .2s;background:#fafafa}
@@ -164,7 +170,10 @@ tr:last-child td{border-bottom:none}
 #doc-viewer.open{display:flex}
 .dv-wrap{background:white;border-radius:12px;max-width:92vw;max-height:90vh;overflow:hidden;position:relative;min-width:320px;display:flex;flex-direction:column}
 .dv-header{background:var(--navy);padding:12px 18px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-shrink:0}
-.dv-title{color:white;font-weight:700;font-size:9.5pt;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Wraps rather than truncating. This is the document viewer's header, so the
+   text is a filename — "NRC_front_…" tells you nothing about which applicant's
+   scan is open, which is the one thing the header exists to say. */
+.dv-title{color:white;font-weight:700;font-size:9.5pt;flex:1;min-width:0;white-space:normal;overflow-wrap:anywhere}
 .dv-body{overflow:auto;text-align:center;padding:16px;flex:1}
 
 /* ── CHARTS / MINI BARS ── */
@@ -184,7 +193,7 @@ tr:last-child td{border-bottom:none}
 /* ── MODAL SECTION ENHANCEMENTS ── */
 .modal-section-title{font-size:8.5pt;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:1px;border-bottom:2px solid var(--gold);padding-bottom:6px;margin-bottom:12px}
 .detail-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px 20px}
-.detail-item label{font-size:7pt;color:#aaa;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px}
+.detail-item label{font-size:7pt;color:#6a6a6a;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:2px}
 .detail-item span{font-size:9.5pt;color:#333;font-weight:600;word-break:break-word;line-height:1.4}
 .rv-divider-admin{grid-column:1/-1;font-size:8pt;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.8px;padding:8px 0 4px;border-top:1px dashed #e0e0e0;margin-top:4px}
 
@@ -211,11 +220,23 @@ tr:last-child td{border-bottom:none}
 @media(max-width:768px){
   .topbar{height:auto;min-height:60px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:10px 12px}
   .topbar>div:first-child{min-width:0}
-  .topbar-title{font-size:11pt;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .topbar-right{grid-column:1/-1;width:100%;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  /* Was a one-line ellipsis, which clipped the longer page names on a phone —
+     the title is how you know which page you are on, so it wraps instead. */
+  .topbar-title{font-size:11pt;white-space:normal;overflow-wrap:anywhere;line-height:1.25}
+  /* Three controls on this row now, not two: the actions menu joined the
+     search and the notifications button when the sidebar became a tab strip.
+     Left at two columns, the menu wrapped onto a row of its own and the
+     header grew to four rows deep before the tabs even started. */
+  .topbar-right{grid-column:1/-1;width:100%;display:grid;
+    grid-template-columns:minmax(0,1fr) auto auto;gap:8px;align-items:center}
   .topbar-search{width:100%;min-width:0;min-height:42px;font-size:16px}
   #wa-btn{min-width:44px;min-height:42px}
-  .topbar-date{grid-column:1/-1;width:100%;font-size:7.5pt}
+  /* The date is the one thing here nobody came for, and on a phone the
+     header has to earn its height. */
+  .topbar-date{display:none}
+  /* Just the monogram: the words beside it are the page they are already on. */
+  .tb-names{display:none}
+  .tb-more-btn{min-width:44px;min-height:42px}
   .content{padding:16px 12px}
   #wa-panel{position:fixed!important;top:12px!important;right:12px!important;left:12px!important;width:auto!important;max-height:calc(100dvh - 24px);z-index:1100!important;border-radius:14px!important}
 }
@@ -235,7 +256,7 @@ tr:last-child td{border-bottom:none}
 .nav-section{padding:16px 18px 6px;font-size:7pt;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.2px;font-weight:700}
 /* ── Currency converter (page-fx) ── */
 .afx-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
-.afx-f label{display:block;font-size:8pt;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
+.afx-f label{display:block;font-size:8pt;color:#646464;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:6px}
 .afx-f input,.afx-f select{width:100%;padding:10px 12px;border:1.5px solid #ddd;border-radius:7px;font-size:10pt;color:var(--navy);background:#fff;outline:none;font-family:inherit}
 .afx-f input{font-weight:700;font-size:12pt}
 .afx-f input:focus,.afx-f select:focus{border-color:var(--gold)}
@@ -246,14 +267,14 @@ tr:last-child td{border-bottom:none}
 .afx-out-lbl{font-size:8pt;font-weight:700;letter-spacing:.7px;text-transform:uppercase;opacity:.6}
 .afx-out-val{font-size:19pt;font-weight:800;color:var(--gold2);letter-spacing:-.4px;overflow-wrap:anywhere}
 .afx-out-pair{margin-top:8px;padding-top:9px;border-top:1px solid rgba(255,255,255,.13);font-size:8.5pt;opacity:.75}
-.afx-board-head{margin-top:24px;margin-bottom:9px;font-size:8pt;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
+.afx-board-head{margin-top:24px;margin-bottom:9px;font-size:8pt;color:#646464;font-weight:700;text-transform:uppercase;letter-spacing:.6px}
 .afx-board{width:100%;border-collapse:collapse;font-size:9pt}
 .afx-board th{text-align:left;padding:8px 10px;background:var(--lgray);color:var(--navy);font-size:7.5pt;text-transform:uppercase;letter-spacing:.5px;border-bottom:1.5px solid #e5e0d6}
 .afx-board td{padding:9px 10px;border-bottom:1px solid #f0f0f0;color:#444}
 .afx-board .num{text-align:right;font-variant-numeric:tabular-nums}
 .afx-board tr:hover td{background:#fcfaf6}
 .afx-board .cc{font-weight:700;color:var(--navy)}
-.afx-board .cn{color:#999;font-size:8pt}
+.afx-board .cn{color:#6a6a6a;font-size:8pt}
 .afx-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#ccc;margin-right:7px;vertical-align:middle}
 .afx-dot.good{background:var(--green)}.afx-dot.bad{background:var(--red)}.afx-dot.warn{background:var(--gold)}
 @keyframes afxPulse{0%,100%{opacity:.3}50%{opacity:1}}
@@ -274,12 +295,16 @@ tr:last-child td{border-bottom:none}
   --av-navy-soft:#1E5244;
   --av-navy-wash:#EDF2F0;
   --av-gold:#D98E3B;
-  --av-gold-deep:#A9661F;
+  --/* #A9661F measured 3.47:1 on the pale gold pill it labels. */
+  av-gold-deep:#854E12;
   --av-gold-wash:#FDF3E4;
   --av-cream:#F7F3EC;
   --av-paper:#FFFFFF;
   --av-rule:#E4DED3;
-  --av-muted:#66766F;
+  --/* #66766F measured 4.33:1 on the cream cards, under the 4.5 floor at
+     the 7.5pt these labels use. One shade down clears it at 5.48 and
+     is indistinguishable at that size. */
+  av-muted:#566660;
 
   /* ── Semantic ── */
   --av-ok:#1B7A4F;      --av-ok-wash:#E8F5EE;
@@ -724,9 +749,11 @@ window.avFetchJson = async function (url, opts, ms) {
   padding:18px;background:var(--av-paper,#fff);border-top:3px solid var(--av-gold,#D98E3B)}
 .boz-head{display:flex;gap:12px;align-items:flex-start;margin-bottom:14px}
 .boz-badge{flex:0 0 auto;font-size:7.5pt;font-weight:800;letter-spacing:.9px;text-transform:uppercase;
-  background:var(--av-navy,#163E33);color:var(--av-gold,#D98E3B);padding:5px 10px;border-radius:999px}
+  /* Brand gold on navy is 4.45:1, just under the floor; the lighter gold is
+     6.15 and reads the same at this size. */
+  background:var(--av-navy,#163E33);color:#E9B06A;padding:5px 10px;border-radius:999px}
 .boz-head strong{display:block;font-size:11pt;color:var(--av-navy,#163E33);margin-bottom:3px}
-.boz-head p{margin:0;font-size:8.5pt;color:var(--av-muted,#66766F);line-height:1.55}
+.boz-head p{margin:0;font-size:8.5pt;color:var(--av-muted,#566660);line-height:1.55}
 .boz-current{font-size:9pt;padding:10px 12px;border-radius:8px;margin-bottom:14px;
   background:var(--av-cream,#F7F3EC);color:var(--av-navy,#163E33)}
 .boz-current.stale{background:var(--av-warn-wash,#FDF4E3);color:var(--av-warn,#946219)}
@@ -734,27 +761,27 @@ window.avFetchJson = async function (url, opts, ms) {
 .boz-grid{display:grid;gap:12px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:680px){.boz-grid{grid-template-columns:repeat(4,1fr)}}
 .boz-grid label{display:block;font-size:7.5pt;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
-  color:var(--av-muted,#66766F);margin-bottom:5px}
+  color:var(--av-muted,#566660);margin-bottom:5px}
 .boz-grid input{width:100%;padding:9px 11px;border:1.5px solid var(--av-line,#E3DED4);border-radius:7px;
   font-size:10.5pt;font-weight:600;color:var(--av-navy,#163E33);background:#fff;font-family:inherit}
 .boz-grid input:focus{outline:none;border-color:var(--av-gold,#D98E3B);
   box-shadow:0 0 0 3px rgba(217,142,59,.16)}
 .boz-foot{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:14px}
-.boz-save{background:var(--av-navy,#163E33);color:var(--av-gold,#D98E3B);border:none;border-radius:8px;
+.boz-save{background:var(--av-navy,#163E33);color:#E9B06A;border:none;border-radius:8px;
   padding:11px 20px;font-size:9pt;font-weight:700;letter-spacing:.4px;cursor:pointer;font-family:inherit}
 .boz-save:hover:not(:disabled){background:#1F5344}
 .boz-save:disabled{opacity:.55;cursor:default}
 .boz-link{font-size:8.5pt;font-weight:600;color:var(--av-gold-deep,#96591A);text-decoration:none}
 .boz-link:hover{text-decoration:underline}
-.boz-mid{font-size:8.5pt;color:var(--av-muted,#66766F);margin-left:auto}
+.boz-mid{font-size:8.5pt;color:var(--av-muted,#566660);margin-left:auto}
 </style>
 <style>
 /* === LOAN BOOK ========================================================= */
 .book{background:var(--av-paper,#fff);border:1px solid var(--av-line,#E3DED4);
   border-radius:12px;padding:18px;margin:20px 0;border-top:3px solid var(--av-gold,#D98E3B)}
 .book-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:16px}
-.book-head h3{font-size:12pt;color:var(--av-navy,#163E33);margin:0 0 2px}
-.book-head p{margin:0;font-size:8.5pt;color:var(--av-muted,#66766F)}
+.book-head h2,.book-head h3{font-size:12pt;color:var(--av-navy,#163E33);margin:0 0 2px}
+.book-head p{margin:0;font-size:8.5pt;color:var(--av-muted,#566660)}
 .book-refresh{font-size:8pt;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
   color:var(--av-navy,#163E33);background:var(--av-cream,#F7F3EC);
   border:1.5px solid var(--av-line,#E3DED4);border-radius:7px;padding:8px 13px;
@@ -767,21 +794,96 @@ window.avFetchJson = async function (url, opts, ms) {
 .bk.danger{border-left-color:var(--av-danger,#C0392B);background:var(--av-danger-wash,#FBEAE8)}
 .bk.warn{border-left-color:var(--av-warn,#946219);background:var(--av-warn-wash,#FDF4E3)}
 .bk-lbl{font-size:7.5pt;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
-  color:var(--av-muted,#66766F)}
+  color:var(--av-muted,#566660)}
 .bk-val{font-size:15pt;font-weight:800;color:var(--av-navy,#163E33);letter-spacing:-.4px;
   font-variant-numeric:tabular-nums}
 .bk.danger .bk-val{color:var(--av-danger,#C0392B)}
 .bk.warn .bk-val{color:var(--av-warn,#946219)}
-.bk-sub{font-size:8pt;color:var(--av-muted,#66766F)}
+.bk-sub{font-size:8pt;color:var(--av-muted,#566660)}
 .book-bar{height:8px;border-radius:99px;background:var(--av-cream,#F7F3EC);
   overflow:hidden;margin-top:16px;border:1px solid var(--av-line,#E3DED4)}
 .book-bar-fill{height:100%;width:0;border-radius:99px;
   background:linear-gradient(90deg,var(--av-gold,#D98E3B),var(--av-ok,#1E7A4C));
   transition:width .5s cubic-bezier(.2,.8,.2,1)}
-.book-note{margin:8px 0 0;font-size:8.5pt;color:var(--av-muted,#66766F)}
+.book-note{margin:8px 0 0;font-size:8.5pt;color:var(--av-muted,#566660)}
 @media(prefers-reduced-motion:reduce){.book-bar-fill{transition:none}}
 </style>
 <style>
+
+/* A column heading that is there for a screen reader and not for the eye.
+   An empty <th> leaves the column unannounceable. */
+.th-quiet{font-size:0;color:transparent}
+
+/* === TAB STRIP ========================================================
+   Was a 21-item sidebar down the left. Gray asked for tabs across the top;
+   the strip holds the pages only, and scrolls sideways on a narrow screen
+   rather than wrapping to three rows or shrinking the labels to nothing. */
+.tabstrip{position:sticky;top:60px;z-index:160;background:var(--navy2);
+  border-bottom:3px solid var(--gold)}
+.tabstrip-inner{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;
+  padding:0 12px;-webkit-overflow-scrolling:touch}
+.tabstrip-inner::-webkit-scrollbar{display:none}
+.tabstrip .nav-item{
+  display:inline-flex;align-items:center;gap:7px;white-space:nowrap;
+  flex:0 0 auto;min-height:44px;padding:11px 15px;
+  color:#cfdcd6;font-size:9pt;font-weight:600;text-decoration:none;cursor:pointer;
+  border:0;border-bottom:3px solid transparent;margin-bottom:-3px;
+  background:transparent;
+}
+.tabstrip .nav-item:hover{color:#fff;background:rgba(255,255,255,.06)}
+.tabstrip .nav-item.active{color:var(--gold);border-bottom-color:var(--gold);background:rgba(217,142,59,.1)}
+.tabstrip .nav-item:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.tabstrip .nav-icon{font-size:11pt;line-height:1}
+.tabstrip .nav-badge{background:#c0392b;color:#fff;border-radius:999px;
+  padding:1px 7px;font-size:7.5pt;font-weight:800;line-height:1.6}
+
+/* The brand moves out of the sidebar head and into the top bar. */
+.tb-brand{display:flex;align-items:center;gap:9px;flex:0 0 auto}
+/* Navy on brand gold measures 4.45:1 — just under the 4.5 floor. The
+   lighter gold takes the same two letters to 6.15:1. */
+.tb-ae{width:34px;height:34px;border-radius:8px;background:#E9B06A;color:var(--navy);
+  display:grid;place-items:center;font-weight:800;font-size:10pt;letter-spacing:.5px}
+.tb-names{min-width:0}
+.tb-name{font-size:9pt;font-weight:800;color:var(--navy);line-height:1.15;white-space:nowrap}
+.tb-tag{font-size:7pt;color:#5c6b64;text-transform:uppercase;letter-spacing:.1em;white-space:nowrap}
+
+/* The actions that were sidebar items. */
+.tb-more{position:relative;flex:0 0 auto}
+.tb-more-btn{min-width:38px;min-height:38px;border:1.5px solid #ddd;border-radius:8px;
+  background:none;cursor:pointer;font-size:14pt;line-height:1;color:var(--navy)}
+.tb-more-btn:hover{background:#f5f5f5}
+.tb-more-menu[hidden]{display:none}   /* a class display: beats [hidden] */
+.tb-more-menu{position:absolute;right:0;top:46px;min-width:214px;background:#fff;
+  border:1px solid #e3e3e3;border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.18);
+  padding:6px;z-index:300;display:flex;flex-direction:column}
+.tb-more-menu button,.tb-more-menu a{
+  display:block;width:100%;text-align:left;border:0;background:none;cursor:pointer;
+  padding:9px 11px;border-radius:7px;font:inherit;font-size:9pt;color:var(--navy);
+  text-decoration:none;min-height:36px}
+.tb-more-menu button:hover,.tb-more-menu a:hover{background:#f3f6f4}
+.tb-more-menu hr{border:0;border-top:1px solid #eee;margin:5px 2px}
+.tb-more-menu .tb-signout{color:#b4232a;font-weight:700}
+
+/* === STATUS CHIPS ======================================================
+   The old "By Status" sidebar group, beside the table it filters. */
+.status-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.status-chips .chip{
+  display:inline-flex;align-items:center;gap:6px;min-height:34px;
+  padding:7px 13px;border:1.5px solid var(--mgray,#e2e2e2);border-radius:999px;
+  background:#fff;color:var(--navy);font:inherit;font-size:8.5pt;font-weight:650;
+  cursor:pointer;white-space:nowrap}
+.status-chips .chip:hover{border-color:var(--gold);background:#fffaf2}
+.status-chips .chip:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.status-chips .chip.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.status-chips .nav-badge{background:#c0392b;color:#fff;border-radius:999px;
+  padding:1px 6px;font-size:7pt;font-weight:800}
+
+@media(max-width:760px){
+  .tb-names{display:none}
+  .tabstrip{top:56px}
+  .tabstrip .nav-item{padding:11px 12px;font-size:8.5pt}
+}
+
 /* === ACCOUNTS ========================================================== */
 .acct-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:16px}
 .acct-stats{display:grid;gap:10px;grid-template-columns:repeat(2,1fr);margin-bottom:18px}
@@ -789,6 +891,27 @@ window.avFetchJson = async function (url, opts, ms) {
    The portal has its own stylesheet; .f-grid and .f-group belong to the
    public site and mean nothing here, which left these rows unstyled. Same
    idiom as the currency converter's .afx-f above. */
+/* ── Under a company ───────────────────────────────────────────────────
+   The stat cards had no rules of their own anywhere in this file — the
+   accounts page has been rendering .acct-stat unstyled since it shipped.
+   One definition here, used by both. */
+.acct-stat{background:var(--paper,#fff);border:1px solid var(--mgray,#e6e6e6);
+  border-radius:10px;padding:12px 14px;min-width:0}
+.acct-stat b{display:block;font-size:13pt;font-weight:800;color:var(--navy);
+  letter-spacing:-.3px;overflow-wrap:anywhere}
+.acct-stat span{display:block;margin-top:2px;font-size:7.5pt;color:#5c6b64;
+  text-transform:uppercase;letter-spacing:.07em}
+/* Seven columns do not fit a phone, so the register scrolls in its own box
+   rather than taking the page sideways with it. device-layout.js makes the
+   container keyboard-reachable; this only gives it somewhere to scroll. */
+#page-company .table-container{overflow-x:auto;-webkit-overflow-scrolling:touch;margin-top:4px}
+#page-company tr.co-problem td{background:#fff8ee;color:#6b4a16;font-size:8pt;
+  border-bottom:1px solid #f0e2cb;padding-top:7px;padding-bottom:9px}
+#page-company .card{padding:18px 20px}
+/* "Refresh" was wrapping to "Refr esh": the head is a flex row and the
+   button had nothing stopping it being squeezed to nothing. */
+#page-company .acct-head .btn{white-space:nowrap;flex:0 0 auto}
+#page-company h3{color:var(--navy)}
 #page-employers .card{padding:18px 20px}
 #page-payroll .card{padding:18px 20px}
 #page-payouts .card{padding:18px 20px}
@@ -799,11 +922,11 @@ window.avFetchJson = async function (url, opts, ms) {
 #page-payroll h4{margin:0 0 6px;font-size:8.5pt;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
 #page-payroll ul{margin:6px 0 0;padding-left:20px;line-height:1.9;font-size:9.5pt}
 .emp-row{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));margin:12px 0}
-.emp-f label{display:block;font-size:7.5pt;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
+.emp-f label{display:block;font-size:7.5pt;color:#646464;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:5px}
 .emp-f input,.emp-f select{width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:7px;font-size:9.5pt;color:var(--navy);background:#fff;outline:none;font-family:inherit}
 .emp-f input:focus,.emp-f select:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(217,142,59,.12)}
 #page-employers h3{color:var(--navy);margin-bottom:4px}
-#page-employers h4{margin:18px 0 4px;font-size:8pt;color:#888;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+#page-employers h4{margin:18px 0 4px;font-size:8pt;color:#646464;text-transform:uppercase;letter-spacing:.6px;font-weight:700}
 #page-employers ul{margin:6px 0 12px;padding-left:20px;line-height:1.9;font-size:9.5pt}
 #page-employers .table-container{margin-top:4px}
 @media(min-width:760px){.acct-stats{grid-template-columns:repeat(5,1fr)}}
@@ -812,19 +935,21 @@ window.avFetchJson = async function (url, opts, ms) {
 .acct-stat b{display:block;font-size:15pt;font-weight:800;color:var(--av-navy,#163E33);
   font-variant-numeric:tabular-nums}
 .acct-stat span{font-size:7.5pt;font-weight:700;letter-spacing:.7px;text-transform:uppercase;
-  color:var(--av-muted,#66766F)}
+  color:var(--av-muted,#566660)}
 .acct-resets{background:var(--av-warn-wash,#FDF4E3);border:1px solid rgba(148,98,25,.35);
   border-radius:11px;padding:16px 18px;margin-bottom:18px}
 .acct-resets h3{font-size:11pt;color:var(--av-warn,#946219);margin:0 0 4px}
-.acct-resets > p{font-size:9pt;color:var(--av-muted,#66766F);margin:0 0 12px;line-height:1.55}
+.acct-resets > p{font-size:9pt;color:var(--av-muted,#566660);margin:0 0 12px;line-height:1.55}
 .acct-reset-row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;
   background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:9.5pt}
 .acct-reset-row b{color:var(--av-navy,#163E33)}
-.acct-reset-row .when{font-size:8.5pt;color:var(--av-muted,#66766F)}
+.acct-reset-row .when{font-size:8.5pt;color:var(--av-muted,#566660)}
 .acct-pill{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.4px;
   text-transform:uppercase;padding:3px 8px;border-radius:999px}
 .acct-pill.super_admin{background:rgba(22,62,51,.14);color:var(--av-navy,#163E33);border:1px solid rgba(22,62,51,.22)}
-.acct-pill.admin{background:rgba(217,142,59,.18);color:var(--av-gold-deep,#96591A)}
+./* #96591A on the pale gold pill is 4.27:1; the pill tint is what makes it
+   tight, so the ink goes one step darker rather than the tint lighter. */
+.acct-pill.admin{background:rgba(217,142,59,.18);color:#7A470F}
 .acct-pill.staff{background:rgba(91,155,255,.18);color:#1F5FA8}
 .acct-pill.borrower{background:rgba(30,122,76,.14);color:#1E7A4C}
 .acct-pill.off{background:var(--av-danger-wash,#FBEAE8);color:var(--av-danger,#C0392B)}
@@ -844,105 +969,45 @@ window.avFetchJson = async function (url, opts, ms) {
 <div id="app">
 
   <!-- SIDEBAR -->
-  <aside class="sidebar" id="sidebar">
-    <div class="sidebar-header">
-      <div class="sb-logo">
-        <div class="sb-ae">AE</div>
-        <div>
-          <div class="sb-name">Avesta Enterprises</div>
-          <div class="sb-tag">Admin Portal</div>
-        </div>
-      </div>
-      <div class="sb-admin-badge">🔐 Admin</div>
-    </div>
-    <nav class="sidebar-nav">
-      <div class="nav-section">Main</div>
-      <a class="nav-item active" onclick="showPage('dashboard')" href="javascript:void(0)">
-        <span class="nav-icon">📊</span> Dashboard
-      </a>
-      <a class="nav-item" onclick="showPage('applications')" href="javascript:void(0)">
-        <span class="nav-icon">📋</span> All Applications
-        <span class="nav-badge" id="nav-new-count">0</span>
-      </a>
-      <div class="nav-section">By Status</div>
-      <a class="nav-item" onclick="showPage('applications');filterByStatus('New Application')" href="javascript:void(0)">
-        <span class="nav-icon">🆕</span> New Applications <span id="nb-new" class="nav-badge" style="display:none"></span>
-      </a>
-      <a class="nav-item" onclick="showPage('applications');filterByStatus('Under Review')" href="javascript:void(0)">
-        <span class="nav-icon">🔍</span> Under Review <span id="nb-review" class="nav-badge" style="background:#e67e22;display:none"></span>
-      </a>
-      <a class="nav-item" onclick="showPage('applications');filterByStatus('Approved')" href="javascript:void(0)">
-        <span class="nav-icon">✅</span> Approved <span id="nb-approved" class="nav-badge" style="background:#198754;display:none"></span>
-      </a>
-      <a class="nav-item" onclick="showPage('applications');filterByStatus('Disbursed')" href="javascript:void(0)">
-        <span class="nav-icon">💰</span> Disbursed <span id="nb-disbursed" class="nav-badge" style="background:#2980b9;display:none"></span>
-      </a>
-      <a class="nav-item" onclick="showPage('applications');filterByStatus('Repaid')" href="javascript:void(0)">
-        <span class="nav-icon">🏁</span> Repaid <span id="nb-repaid" class="nav-badge" style="background:#0e6b3c;display:none"></span>
-      </a>
-      <a class="nav-item" onclick="showPage('applications');filterByStatus('Rejected')" href="javascript:void(0)">
-        <span class="nav-icon">❌</span> Rejected <span id="nb-rejected" class="nav-badge" style="background:#c0392b;display:none"></span>
-      </a>
-      <div class="nav-section">Tools</div>
-      <a class="nav-item" onclick="fetchRemoteRecords(false)" href="javascript:void(0)">
-        <span class="nav-icon">🔄</span> Sync Now
-      </a>
-      <a class="nav-item" onclick="showPage('fx')" href="javascript:void(0)">
-        <span class="nav-icon">💱</span> Currency Rates
-      </a>
-      <a class="nav-item admin-only" onclick="openBackupModal()" href="javascript:void(0)">
-        <span class="nav-icon">📦</span> Backup / Restore
-      </a>
-      <a class="nav-item" onclick="exportCSV()" href="javascript:void(0)">
-        <span class="nav-icon">📤</span> Export CSV
-      </a>
-      <a class="nav-item" onclick="window.print()" href="javascript:void(0)">
-        <span class="nav-icon">🖨️</span> Print Report
-      </a>
-      <div class="nav-section" id="nav-accounts-section" hidden>People</div>
-      <a class="nav-item" id="nav-accounts" hidden onclick="showPage('accounts')" href="javascript:void(0)">
-        <span class="nav-icon">&#128100;</span> Accounts
-      </a>
-      <a class="nav-item" id="nav-employers" hidden onclick="showPage('employers')" href="javascript:void(0)">
-        <span class="nav-icon">&#127970;</span> Employers
-      </a>
-      <a class="nav-item" id="nav-payroll" hidden onclick="showPage('payroll')" href="javascript:void(0)">
-        <span class="nav-icon">&#128181;</span> Payroll deductions
-      </a>
-      <a class="nav-item" id="nav-payouts" hidden onclick="showPage('payouts')" href="javascript:void(0)">
-        <span class="nav-icon">&#128184;</span> Payouts
-        <span id="nb-payouts" class="nav-badge" style="background:#d98e3b;display:none"></span>
-      </a>
-      <a class="nav-item" id="nav-watchdog" hidden onclick="showPage('watchdog')" href="javascript:void(0)">
-        <span class="nav-icon">&#128065;&#65039;</span> What needs a look
-        <span id="nb-watchdog" class="nav-badge" style="background:#c0392b;display:none"></span>
-      </a>
-      <div class="nav-section">Settings</div>
-      <a class="nav-item" href="/recovery.php?setup=1"><span class="nav-icon">✉️</span> Recovery email</a>
-      <a class="nav-item" href="/login.php?change=1"><span class="nav-icon">🔑</span> Change password</a>
-      <a class="nav-item admin-only" onclick="showPage('settings')" href="javascript:void(0)">
-        <span class="nav-icon">⚙️</span> Sync Settings
-      </a>
-    </nav>
-    <div class="sidebar-footer">
-      <button class="lock-btn" onclick="doLogout()">🔒 Lock &amp; Sign Out</button>
-    </div>
-  </aside>
 
   <!-- MAIN -->
   <div class="main">
 
+    <?php /* <header>, so the brand, the page title and the actions sit in a
+         banner landmark instead of outside every region. */ ?>
     <!-- TOP BAR -->
-    <div class="topbar">
+    <header class="topbar">
       <div style="display:flex;align-items:center;gap:10px">
-      <button id="sidebar-toggle" onclick="toggleSidebar()" style="display:none;align-items:center;justify-content:center;background:var(--navy);border:none;cursor:pointer;padding:8px 10px;border-radius:8px;color:var(--gold);font-size:16pt;line-height:1;min-width:42px;min-height:42px;flex-shrink:0" title="Open menu" aria-label="Open sidebar menu" aria-controls="sidebar" aria-expanded="false">☰</button>
-      <div class="topbar-title" id="topbar-title">Dashboard</div>
+      <div class="tb-brand">
+        <div class="tb-ae">AE</div>
+        <div class="tb-names">
+          <div class="tb-name">Avesta Enterprises</div>
+          <div class="tb-tag" id="tb-role">Admin Portal</div>
+        </div>
+      </div>
+      <h1 class="topbar-title" id="topbar-title">Dashboard</h1>
       <span id="live-dot" title="Live sync active" style="width:8px;height:8px;background:#25D366;border-radius:50%;display:inline-block;box-shadow:0 0 0 2px rgba(37,211,102,.3);animation:pulse-dot 2s infinite"></span>
     </div>
       <div class="topbar-right">
         <input type="text" class="topbar-search" placeholder="🔍 Search applicants…" id="global-search" oninput="globalSearch()">
         <button onclick="toggleWaPanel()" title="WhatsApp Notifications" style="background:none;border:1.5px solid #ddd;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:11pt;color:#25D366" id="wa-btn">📱</button>
         <span class="topbar-date" id="topbar-date"></span>
+        <?php /* The six action items from the old sidebar. A menu rather than
+             six more buttons in a row that is already tight on a laptop. */ ?>
+        <div class="tb-more">
+          <button type="button" id="tb-more-btn" class="tb-more-btn" aria-haspopup="true"
+                  aria-expanded="false" aria-controls="tb-more-menu" title="More actions">⋯</button>
+          <div class="tb-more-menu" id="tb-more-menu" hidden role="menu" aria-labelledby="tb-more-btn">
+            <button type="button" role="menuitem" onclick="fetchRemoteRecords(false)">🔄 Sync now</button>
+            <button type="button" role="menuitem" onclick="exportCSV()">📤 Export CSV</button>
+            <button type="button" role="menuitem" onclick="window.print()">🖨️ Print report</button>
+            <button type="button" role="menuitem" class="admin-only" onclick="openBackupModal()">📦 Backup / restore</button>
+            <hr>
+            <a role="menuitem" href="/recovery.php?setup=1">✉️ Recovery email</a>
+            <a role="menuitem" href="/login.php?change=1">🔑 Change password</a>
+            <button type="button" role="menuitem" class="tb-signout" onclick="doLogout()">🔒 Lock &amp; sign out</button>
+          </div>
+        </div>
       </div>
       <!-- Notification Settings Panel -->
       <div id="wa-panel" style="display:none;position:absolute;top:64px;right:24px;background:white;border-radius:12px;box-shadow:0 8px 32px rgba(0,0,0,.2);width:340px;z-index:200;border:1.5px solid #e0e0e0;overflow:hidden">
@@ -952,8 +1017,8 @@ window.avFetchJson = async function (url, opts, ms) {
         </div>
         <div style="display:flex;border-bottom:2px solid #f0f0f0">
           <button onclick="showNotifyTab('wa')" id="ntab-wa" style="flex:1;padding:10px;border:none;background:white;font-size:8pt;font-weight:700;color:#163E33;border-bottom:2px solid #163E33;cursor:pointer;margin-bottom:-2px">📱 WhatsApp</button>
-          <button onclick="showNotifyTab('email')" id="ntab-email" style="flex:1;padding:10px;border:none;background:white;font-size:8pt;font-weight:600;color:#888;cursor:pointer">📧 Email</button>
-          <button onclick="showNotifyTab('browser')" id="ntab-browser" style="flex:1;padding:10px;border:none;background:white;font-size:8pt;font-weight:600;color:#888;cursor:pointer">🖥 Browser</button>
+          <button onclick="showNotifyTab('email')" id="ntab-email" style="flex:1;padding:10px;border:none;background:white;font-size:8pt;font-weight:600;color:#646464;cursor:pointer">📧 Email</button>
+          <button onclick="showNotifyTab('browser')" id="ntab-browser" style="flex:1;padding:10px;border:none;background:white;font-size:8pt;font-weight:600;color:#646464;cursor:pointer">🖥 Browser</button>
         </div>
         <div id="ntab-content-wa" style="padding:16px 18px">
           <div id="wa-status" style="font-size:8pt;margin-bottom:12px;padding:8px 10px;border-radius:6px;background:#f5f5f5;color:#666">⚠️ Not configured yet</div>
@@ -965,13 +1030,13 @@ window.avFetchJson = async function (url, opts, ms) {
             4. Paste your number + key below and Save
           </div>
           <button onclick="openWaFallback()" style="width:100%;background:#25D366;color:white;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer;margin-bottom:12px">🌐 Manage Numbers on TextMeBot</button>
-          <label style="font-size:7pt;color:#888;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="wa-number-input">Your WhatsApp Number</label>
+          <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="wa-number-input">Your WhatsApp Number</label>
           <input id="wa-number-input" type="tel" placeholder="260971013108" value="260971013108" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:10px;outline:none">
-          <label style="font-size:7pt;color:#888;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="wa-key-input">TextMeBot API Key</label>
+          <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="wa-key-input">TextMeBot API Key</label>
           <input id="wa-key-input" type="text" placeholder="Enter API key after deployment" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:12px;outline:none">
           <div style="display:flex;gap:8px">
             <button onclick="saveWaSettings()" style="flex:1;background:#163E33;color:white;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">💾 Save</button>
-            <button onclick="testWa()" style="flex:1;background:#D98E3B;color:#163E33;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Test</button>
+            <button onclick="testWa()" style="flex:1;background:#E3A157;color:#163E33;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Test</button>
           </div>
         </div>
         <!-- Sent by the server when the application is stored, so an
@@ -985,15 +1050,15 @@ window.avFetchJson = async function (url, opts, ms) {
             carries the name, amount and reference and nothing else; everything about the
             applicant stays behind a sign-in.
           </div>
-          <label style="font-size:7pt;color:#888;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="notify-email-input">Send alerts to</label>
+          <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="notify-email-input">Send alerts to</label>
           <input id="notify-email-input" type="text" placeholder="you@gmail.com, desk@avesta.solutions" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:6px;outline:none">
-          <div style="font-size:7.5pt;color:#888;margin-bottom:10px">Separate several addresses with commas.</div>
+          <div style="font-size:7.5pt;color:#646464;margin-bottom:10px">Separate several addresses with commas.</div>
           <label style="display:flex;gap:8px;align-items:center;font-size:8.5pt;margin-bottom:12px;cursor:pointer">
             <input type="checkbox" id="notify-email-on"> <span>Email me when a new application arrives</span>
           </label>
           <button onclick="saveServerNotify()" style="width:100%;background:#163E33;color:white;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer;margin-bottom:8px">💾 Save</button>
-          <button onclick="testServerNotify()" style="width:100%;background:#D98E3B;color:#163E33;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Send a test now</button>
-          <div id="email-notify-status" style="margin-top:10px;font-size:8pt;color:#888"></div>
+          <button onclick="testServerNotify()" style="width:100%;background:#E3A157;color:#163E33;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Send a test now</button>
+          <div id="email-notify-status" style="margin-top:10px;font-size:8pt;color:#646464"></div>
 
           <!-- How the server signs in to send. Without this, nothing is sent at
                all: not these alerts and not the borrower sign-in codes. -->
@@ -1007,13 +1072,13 @@ window.avFetchJson = async function (url, opts, ms) {
               on the server only, is never sent back to this page, and is kept out of backups
               and out of the code repository.
             </div>
-            <label style="font-size:7pt;color:#888;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="mail-pass-input">Mailbox password for info@avesta.solutions</label>
+            <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="mail-pass-input">Mailbox password for info@avesta.solutions</label>
             <input id="mail-pass-input" type="password" autocomplete="new-password" placeholder="Enter to save on the server" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:10px;outline:none">
             <div style="display:flex;gap:8px">
               <button onclick="saveMailPassword()" style="flex:1;background:#163E33;color:white;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">💾 Save password</button>
-              <button onclick="testMailTransport()" style="flex:1;background:#D98E3B;color:#163E33;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">✉️ Test delivery</button>
+              <button onclick="testMailTransport()" style="flex:1;background:#E3A157;color:#163E33;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">✉️ Test delivery</button>
             </div>
-            <div id="mail-pass-status" style="margin-top:10px;font-size:8pt;color:#888"></div>
+            <div id="mail-pass-status" style="margin-top:10px;font-size:8pt;color:#646464"></div>
           </div>
         </div>
         <div id="ntab-content-browser" style="display:none;padding:16px 18px">
@@ -1022,16 +1087,108 @@ window.avFetchJson = async function (url, opts, ms) {
           </div>
           <div id="browser-notif-status" style="font-size:8pt;color:#666;margin-bottom:12px;padding:8px;background:#f5f5f5;border-radius:6px">Checking status...</div>
           <button onclick="enableBrowserNotif()" style="width:100%;background:#163E33;color:white;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer;margin-bottom:8px">🔔 Enable Browser Notifications</button>
-          <button onclick="testBrowserNotif()" style="width:100%;background:#D98E3B;color:#163E33;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Send Test Notification</button>
+          <button onclick="testBrowserNotif()" style="width:100%;background:#E3A157;color:#163E33;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Send Test Notification</button>
         </div>
       </div>
 
-    </div>
+    </header>
 
+  <?php /* From the call: "let there be a tab for each information that can be
+         clicked… let it not be vertically aligned. I feel let it be in tab
+         format."
+
+         So the sidebar is a strip of tabs across the top. Of the twenty-one
+         things that used to be stacked down the left, nine were pages, six
+         were status filters on the Applications page and six were actions —
+         which is why the strip is not twenty-one tabs long. The filters moved
+         into Applications as chips, where the thing they filter is; the
+         actions moved into the menu at the top right. Nothing was dropped.
+
+         Every tab keeps the class, the id and the onclick it had as a sidebar
+         item, so showPage(), the role gates that unhide particular entries and
+         the unread badges all go on working untouched. */ ?>
+    <nav class="tabstrip" id="tabstrip" aria-label="Portal sections">
+      <div class="tabstrip-inner" id="tabstrip-inner">
+        <a class="nav-item active" onclick="showPage('dashboard')" href="javascript:void(0)">
+          <span class="nav-icon">📊</span> Dashboard
+        </a>
+        <a class="nav-item" onclick="showPage('applications')" href="javascript:void(0)">
+          <span class="nav-icon">📋</span> Applications
+          <span class="nav-badge" id="nav-new-count">0</span>
+        </a>
+        <a class="nav-item" id="nav-company" hidden onclick="showPage('company')" href="javascript:void(0)">
+          <span class="nav-icon">&#129309;</span> Under a company
+          <span id="nb-company" class="nav-badge" style="background:#c0392b;display:none"></span>
+        </a>
+        <a class="nav-item" id="nav-employers" hidden onclick="showPage('employers')" href="javascript:void(0)">
+          <span class="nav-icon">&#127970;</span> Employers
+        </a>
+        <a class="nav-item" id="nav-payroll" hidden onclick="showPage('payroll')" href="javascript:void(0)">
+          <span class="nav-icon">&#128181;</span> Payroll
+        </a>
+        <a class="nav-item" id="nav-payouts" hidden onclick="showPage('payouts')" href="javascript:void(0)">
+          <span class="nav-icon">&#128184;</span> Payouts
+          <span id="nb-payouts" class="nav-badge" style="background:#d98e3b;display:none"></span>
+        </a>
+        <a class="nav-item" id="nav-watchdog" hidden onclick="showPage('watchdog')" href="javascript:void(0)">
+          <span class="nav-icon">&#128065;&#65039;</span> Needs a look
+          <span id="nb-watchdog" class="nav-badge" style="background:#c0392b;display:none"></span>
+        </a>
+        <a class="nav-item" id="nav-accounts" hidden onclick="showPage('accounts')" href="javascript:void(0)">
+          <span class="nav-icon">&#128100;</span> Accounts
+        </a>
+        <a class="nav-item" onclick="showPage('fx')" href="javascript:void(0)">
+          <span class="nav-icon">💱</span> Currency
+        </a>
+        <a class="nav-item admin-only" onclick="showPage('settings')" href="javascript:void(0)">
+          <span class="nav-icon">⚙️</span> Settings
+        </a>
+      </div>
+    </nav>
+
+    <?php /* <main>, not a div: there was no main landmark on this portal at
+         all, so there was nothing for a screen-reader user to skip to and
+         every section counted as content outside any region. */ ?>
     <!-- CONTENT -->
-    <div class="content">
+    <main class="content" id="content">
 
       <!-- ── DASHBOARD PAGE ── -->
+      <!-- ═══ UNDER A COMPANY ═════════════════════════════════════════ -->
+      <?php /* The people signed under a company agreement, grouped by the
+           company. "A company applying" means a company that has an agreement
+           with Avesta for the employees on its register to borrow, repaid
+           over a stipulated period of about a month.
+
+           Staff needed this as a list of its own: who is on which register,
+           what each owes, and what to ask each payroll office for. Every
+           figure comes from av_company_book(), which is built on the same
+           function as the employer's own portal — so what Avesta says down
+           the phone and what the payroll office is looking at are the same
+           number, worked out once. */ ?>
+      <div class="page" id="page-company">
+        <div class="acct-head">
+          <div>
+            <h2 class="page-title">Under a company</h2>
+            <p class="page-sub">Everyone borrowing against an employer agreement, grouped by
+               the company. The companies owing most this month come first, because the
+               list is for deciding who to ring. Figures are the same ones each employer
+               sees in their own portal.</p>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" id="co-refresh">Refresh</button>
+        </div>
+
+        <div class="card" style="margin-bottom:18px">
+          <div class="emp-row">
+            <div class="emp-f"><label for="co-period">Month</label>
+              <input id="co-period" type="month"></div>
+          </div>
+          <div id="co-note" aria-live="polite"></div>
+        </div>
+
+        <div class="acct-stats" id="co-stats"></div>
+        <div id="co-list"></div>
+      </div>
+
       <!-- ═══ ACCOUNTS (admins only) ══════════════════════════════════════ -->
       <div class="page" id="page-accounts">
         <div class="acct-head">
@@ -1265,7 +1422,9 @@ window.avFetchJson = async function (url, opts, ms) {
         <div class="book">
           <div class="book-head">
             <div>
-              <h3>Loan book</h3>
+              <?php /* h2: the page's h1 is the title in the bar, and an h3 here
+                   jumps a level. The size comes from .book-head, not the level. */ ?>
+              <h2>Loan book</h2>
               <p id="book-sub">Working it out&hellip;</p>
             </div>
             <button type="button" class="book-refresh" id="book-refresh">Refresh</button>
@@ -1332,7 +1491,7 @@ window.avFetchJson = async function (url, opts, ms) {
             <span style="font-size:14pt">📱</span>
             <div style="flex:1">
               <div style="font-size:9pt;font-weight:700;color:#163E33">Auto-notify borrowers on status change</div>
-              <div style="font-size:8pt;color:#888;margin-top:2px">Requires TextMeBot in Notification Settings (WhatsApp tab)</div>
+              <div style="font-size:8pt;color:#646464;margin-top:2px">Requires TextMeBot in Notification Settings (WhatsApp tab)</div>
             </div>
             <label style="display:flex;align-items:center;gap:6px;cursor:pointer">
               <input type="checkbox" id="borrower-notif-enabled" aria-label="Notify borrowers automatically" onchange="saveBorrowerNotifPref()"
@@ -1340,13 +1499,33 @@ window.avFetchJson = async function (url, opts, ms) {
               <span style="font-size:9pt;font-weight:700;color:#163E33">Enabled</span>
             </label>
           </div>
-          <div id="borrower-notif-status" style="font-size:8pt;color:#888;margin-top:10px;text-align:center"></div>
+          <div id="borrower-notif-status" style="font-size:8pt;color:#646464;margin-top:10px;text-align:center"></div>
         </div>
       </div>
       </div>
 
       <!-- ── APPLICATIONS PAGE ── -->
       <div class="page" id="page-applications">
+        <?php /* The six "By Status" entries from the old sidebar, moved to sit
+             beside the thing they filter rather than in the navigation. Same
+             filterByStatus() call, so each does exactly what it did; the
+             counts are the same badge elements, kept by id so the code that
+             updates them is untouched. */ ?>
+        <div class="status-chips" role="group" aria-label="Filter by status">
+          <button type="button" class="chip" onclick="filterByStatus('')">All</button>
+          <button type="button" class="chip" onclick="filterByStatus('New Application')">
+            🆕 New <span id="nb-new" class="nav-badge" style="display:none"></span></button>
+          <button type="button" class="chip" onclick="filterByStatus('Under Review')">
+            🔍 Under review <span id="nb-review" class="nav-badge" style="background:#e67e22;display:none"></span></button>
+          <button type="button" class="chip" onclick="filterByStatus('Approved')">
+            ✅ Approved <span id="nb-approved" class="nav-badge" style="background:#198754;display:none"></span></button>
+          <button type="button" class="chip" onclick="filterByStatus('Disbursed')">
+            💰 Disbursed <span id="nb-disbursed" class="nav-badge" style="background:#2980b9;display:none"></span></button>
+          <button type="button" class="chip" onclick="filterByStatus('Repaid')">
+            🏁 Repaid <span id="nb-repaid" class="nav-badge" style="background:#0e6b3c;display:none"></span></button>
+          <button type="button" class="chip" onclick="filterByStatus('Rejected')">
+            ❌ Rejected <span id="nb-rejected" class="nav-badge" style="background:#c0392b;display:none"></span></button>
+        </div>
         <div class="card">
           <div class="card-header">
             <div class="card-title">All Loan Applications</div>
@@ -1354,7 +1533,7 @@ window.avFetchJson = async function (url, opts, ms) {
               <button class="btn btn-primary btn-sm admin-only" onclick="openBackupModal()">📦 Backup / Restore</button>
               <button class="btn btn-gold btn-sm" onclick="exportCSV()">📤 Export CSV</button>
               <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear Filters</button>
-              <span id="app-count" style="font-size:8.5pt;color:#888"></span>
+              <span id="app-count" style="font-size:8.5pt;color:#646464"></span>
             </div>
           </div>
           <div class="filter-row">
@@ -1416,12 +1595,12 @@ window.avFetchJson = async function (url, opts, ms) {
             <div class="card-title">💱 Currency Converter</div>
             <div class="card-actions">
               <button id="afx-refresh" onclick="afxSync()"
-                style="background:#D98E3B;color:#163E33;border:none;padding:8px 16px;border-radius:6px;font-size:8.5pt;font-weight:700;cursor:pointer">🔄 Refresh Rates</button>
+                style="background:#E3A157;color:#163E33;border:none;padding:8px 16px;border-radius:6px;font-size:8.5pt;font-weight:700;cursor:pointer">🔄 Refresh Rates</button>
             </div>
           </div>
           <div style="padding:22px 24px 24px">
 
-            <div id="afx-status" style="font-size:8.5pt;color:#888;margin-bottom:18px">
+            <div id="afx-status" style="font-size:8.5pt;color:#646464;margin-bottom:18px">
               <span class="afx-dot"></span>Loading rates…
             </div>
 
@@ -1455,7 +1634,7 @@ window.avFetchJson = async function (url, opts, ms) {
                 <tr><th>Currency</th><th class="num">1 unit = ZMW</th><th class="num">K1,000 =</th></tr>
               </thead>
               <tbody id="afx_board">
-                <tr><td colspan="3" style="text-align:center;color:#aaa;padding:18px">Loading…</td></tr>
+                <tr><td colspan="3" style="text-align:center;color:#6a6a6a;padding:18px">Loading…</td></tr>
               </tbody>
             </table>
 
@@ -1498,7 +1677,7 @@ window.avFetchJson = async function (url, opts, ms) {
               </div>
             </div>
 
-            <p style="font-size:8pt;color:#999;line-height:1.7;margin-top:14px">
+            <p style="font-size:8pt;color:#6a6a6a;line-height:1.7;margin-top:14px">
               Rates are cached server-side in <code>rates_cache.json</code> and refresh hourly.
               For figures that go onto a loan agreement or statement, use the
               <code>fxConvert()</code> helper in <code>api.php</code> and store the rate used
@@ -1523,17 +1702,17 @@ window.avFetchJson = async function (url, opts, ms) {
               4. Status changes and deletes sync back to the server file instantly.
             </div>
 
-            <label style="font-size:8pt;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px" for="script-url-input">API Endpoint</label>
+            <label style="font-size:8pt;color:#646464;font-weight:700;text-transform:uppercase;letter-spacing:.5px;display:block;margin-bottom:6px" for="script-url-input">API Endpoint</label>
             <input id="script-url-input" type="text" placeholder="api.php"
               style="width:100%;padding:11px 13px;border:1.5px solid #ddd;border-radius:7px;font-size:9pt;outline:none;margin-bottom:14px"
               onfocus="this.style.borderColor='#D98E3B'" onblur="this.style.borderColor='#ddd'">
-            <p style="font-size:7.5pt;color:#aaa;margin:-10px 0 14px;line-height:1.6">Leave as <code>api.php</code> unless you moved the file to a different path. Only change this if your admin portal is hosted on a different domain than <code>api.php</code>.</p>
+            <p style="font-size:7.5pt;color:#6a6a6a;margin:-10px 0 14px;line-height:1.6">Leave as <code>api.php</code> unless you moved the file to a different path. Only change this if your admin portal is hosted on a different domain than <code>api.php</code>.</p>
 
             <div style="display:flex;gap:10px;margin-bottom:20px">
               <button onclick="saveScriptUrl()" style="background:#163E33;color:white;border:none;padding:10px 22px;border-radius:7px;font-size:9pt;font-weight:700;cursor:pointer">💾 Save & Sync</button>
-              <button onclick="fetchRemoteRecords(false)" style="background:#D98E3B;color:#163E33;border:none;padding:10px 22px;border-radius:7px;font-size:9pt;font-weight:700;cursor:pointer">🔄 Test Connection</button>
+              <button onclick="fetchRemoteRecords(false)" style="background:#E3A157;color:#163E33;border:none;padding:10px 22px;border-radius:7px;font-size:9pt;font-weight:700;cursor:pointer">🔄 Test Connection</button>
             </div>
-            <div id="script-url-status" style="font-size:8.5pt;color:#888;margin-bottom:24px"></div>
+            <div id="script-url-status" style="font-size:8.5pt;color:#646464;margin-bottom:24px"></div>
 
             <div style="border-top:1px solid #f0f0f0;padding-top:20px">
               <div style="font-weight:700;color:#163E33;font-size:10pt;margin-bottom:10px">📋 Setup Checklist</div>
@@ -1547,7 +1726,7 @@ window.avFetchJson = async function (url, opts, ms) {
           </div>
         </div>
       </div>
-    </div><!-- /content -->
+    </main><!-- /content -->
   </div><!-- /main -->
 </div><!-- /app -->
 
@@ -1649,47 +1828,67 @@ function doLogin() {
 }
 document.addEventListener('DOMContentLoaded', doLogin);
 
-function toggleSidebar(force_close) {
-  const sb = document.querySelector('.sidebar');
-  const ov = document.getElementById('sidebar-overlay');
-  if (!sb || !ov) return;
-  const btn = document.getElementById('sidebar-toggle');
-  const isOpen = sb.classList.contains('open');
-  if (force_close || isOpen) {
-    sb.classList.remove('open');
-    if (btn) btn.setAttribute('aria-expanded', 'false');
-    ov.style.display = 'none';
-    ov.setAttribute('aria-hidden', 'true');
-    document.body.style.overflow = '';
-  } else {
-    toggleWaPanel(true);
-    sb.classList.add('open');
-    if (btn) btn.setAttribute('aria-expanded', 'true');
-    ov.style.display = 'block';
-    ov.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
-  }
-}
+/* The sidebar and its off-canvas drawer are gone: the navigation is a strip
+   of tabs that scrolls sideways, so there is nothing to slide in, no overlay
+   to dim behind it and no body scroll to lock. Kept as a no-op because
+   several places still call it — the Escape handler among them — and a
+   missing function there would take the rest of that handler with it. */
+function toggleSidebar() {}
 
-function updateSidebarToggle() {
-  const btn = document.getElementById('sidebar-toggle');
-  if (!btn) return;
-  const isMobile = window.innerWidth <= 768;
-  btn.style.display = isMobile ? 'inline-flex' : 'none';
-  if (!isMobile) toggleSidebar(true);
-}
-
-// Init sidebar behaviour after DOM is ready
-document.addEventListener('DOMContentLoaded', function() {
-  window.addEventListener('resize', updateSidebarToggle);
-  updateSidebarToggle();
-  // Close sidebar when any nav item is tapped on mobile
-  document.querySelectorAll('.nav-item').forEach(function(el) {
-    el.addEventListener('click', function() {
-      if (window.innerWidth <= 768) toggleSidebar(true);
+/* Tapping a tab scrolls it into view, so a tab half off the edge of a phone
+   does not stay half off the edge after you have chosen it. */
+document.addEventListener('DOMContentLoaded', function () {
+  document.querySelectorAll('.tabstrip .nav-item').forEach(function (el) {
+    el.addEventListener('click', function () {
+      try { el.scrollIntoView({block: 'nearest', inline: 'nearest'}); } catch (e) {}
     });
   });
+
+  /* The actions menu. Closes on Escape, on a click outside and after a
+     choice, and hands focus back to the button it came from. */
+  var btn = document.getElementById('tb-more-btn');
+  var menu = document.getElementById('tb-more-menu');
+  if (!btn || !menu) return;
+
+  function setOpen(open) {
+    menu.hidden = !open;
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  }
+  btn.addEventListener('click', function (e) {
+    e.stopPropagation();
+    setOpen(menu.hidden);
+    if (!menu.hidden) {
+      var first = menu.querySelector('[role="menuitem"]:not([hidden])');
+      if (first) first.focus();
+    }
+  });
+  menu.addEventListener('click', function (e) {
+    if (e.target.closest('[role="menuitem"]')) setOpen(false);
+  });
+  document.addEventListener('click', function (e) {
+    if (!menu.hidden && !menu.contains(e.target) && e.target !== btn) setOpen(false);
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && !menu.hidden) { setOpen(false); btn.focus(); }
+  });
 });
+
+/* Which status chip is on. filterByStatus() is the portal's own function and
+   is called from several places, so the highlight hangs off a wrapper rather
+   than being threaded through it. */
+(function () {
+  var original = window.filterByStatus;
+  if (typeof original !== 'function') return;
+  window.filterByStatus = function (status) {
+    var r = original.apply(this, arguments);
+    document.querySelectorAll('.status-chips .chip').forEach(function (chip) {
+      var oc = chip.getAttribute('onclick') || '';
+      var mine = oc.indexOf("filterByStatus('" + (status || '') + "')") !== -1;
+      chip.classList.toggle('active', mine);
+    });
+    return r;
+  };
+})();
 
 function doLogout() {
   stopIdleWatch();
@@ -1874,12 +2073,16 @@ function showSyncBanner(state, msg) {
   if (!el) {
     el = document.createElement('div');
     el.id = 'sync-banner';
-    el.style.cssText = 'position:fixed;top:60px;left:260px;right:0;z-index:40;padding:6px 20px;font-size:8pt;font-weight:600;text-align:center;transition:opacity .5s;display:flex;align-items:center;justify-content:center;gap:8px';
+    el.setAttribute('role', 'status');
+    el.setAttribute('aria-live', 'polite');
+    /* left:260px was the width of the sidebar; with the tab strip there is
+       nothing to clear, and it sits under the strip rather than the bar. */
+    el.style.cssText = 'position:fixed;top:104px;left:0;right:0;z-index:40;padding:6px 20px;font-size:8pt;font-weight:600;text-align:center;transition:opacity .5s;display:flex;align-items:center;justify-content:center;gap:8px';
     document.body.appendChild(el);
   }
   clearTimeout(el._t);
   if (state === 'syncing') {
-    el.style.background = '#163E33'; el.style.color = '#D98E3B'; el.style.opacity = '1';
+    el.style.background = '#163E33'; el.style.color = '#E9B06A'; el.style.opacity = '1';
     el.innerHTML = '<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Syncing with server…';
   } else if (state === 'ok') {
     el.style.background = '#d4edda'; el.style.color = '#155724'; el.style.opacity = '1';
@@ -1963,6 +2166,8 @@ function showToast(msg, color) {
   if (!t) {
     t = document.createElement('div');
     t.id = 'admin-toast';
+    t.setAttribute('role', 'status');
+    t.setAttribute('aria-live', 'polite');
     t.style.cssText = 'position:fixed;bottom:24px;right:24px;z-index:99999;padding:14px 20px;border-radius:10px;font-size:9.5pt;font-weight:700;color:white;box-shadow:0 6px 24px rgba(0,0,0,.25);transition:opacity .4s;max-width:320px;line-height:1.5';
     document.body.appendChild(t);
   }
@@ -1984,7 +2189,8 @@ function showPage(id) {
   document.getElementById('page-' + id).classList.add('active');
   const titles = {dashboard:'Dashboard', applications:'All Applications', settings:'Settings — Sync',
                   fx:'Currency Rates', watchdog:'What needs a look', payouts:'Payouts',
-                  payroll:'Payroll deductions', employers:'Employers', accounts:'Accounts'};
+                  payroll:'Payroll deductions', employers:'Employers', accounts:'Accounts',
+                  company:'Under a company'};
   document.getElementById('topbar-title').textContent = titles[id] || id;
   // Mark the matching nav item active
   document.querySelectorAll('.nav-item').forEach(n => {
@@ -2065,7 +2271,7 @@ function renderDashboard() {
       <span class="mini-bar-label">${k}</span>
       <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${Math.round(v/maxDur*100)}%"></div></div>
       <span class="mini-bar-val">${v}</span>
-    </div>`).join('') || '<div style="color:#bbb;font-size:9pt;padding:8px 0">No data yet</div>';
+    </div>`).join('') || '<div style="color:#6a6a6a;font-size:9pt;padding:8px 0">No data yet</div>';
 
   // Methods chart
   const methods = {};
@@ -2080,7 +2286,7 @@ function renderDashboard() {
       <span class="mini-bar-label">${k}</span>
       <div class="mini-bar-track"><div class="mini-bar-fill" style="width:${Math.round(v/maxM*100)}%"></div></div>
       <span class="mini-bar-val">${v}</span>
-    </div>`).join('') || '<div style="color:#bbb;font-size:9pt;padding:8px 0">No data yet</div>';
+    </div>`).join('') || '<div style="color:#6a6a6a;font-size:9pt;padding:8px 0">No data yet</div>';
 
   // Recent list
   const recent = allRecords.slice(0,6);
@@ -2089,7 +2295,7 @@ function renderDashboard() {
       <div style="display:flex;align-items:center;justify-content:space-between;gap:10px">
         <div>
           <div style="font-weight:700;color:var(--navy);font-size:9.5pt">${r.full_name}</div>
-          <div style="font-size:8pt;color:#888;margin-top:2px">${r.loan_duration||'—'} · ${r.submitted_at||'—'}</div>
+          <div style="font-size:8pt;color:#646464;margin-top:2px">${r.loan_duration||'—'} · ${r.submitted_at||'—'}</div>
         </div>
         <div style="display:flex;align-items:center;gap:8px;flex-shrink:0">
           <span style="font-weight:700;color:var(--navy);font-size:9pt">${fmt(r.loan_amount)}</span>
@@ -2203,15 +2409,24 @@ function renderTable() {
   }
   empty.style.display = 'none';
 
+  /* The loan term cell below used to be .slice(0, 10) with nowrap. The value
+     is built in the applicant portal as the week count, the word Weeks, and
+     the rate in brackets — about 22 characters — so ten of them stopped
+     inside the rate and every row read "2 Weeks (2". It prints in full now
+     and is free to wrap; on a phone the stacked layout gives it its own line.
+
+     Note for anyone editing the template literal that follows: it is a
+     backtick string, so a comment inside it must not contain a backtick.
+     One did, which closed the string and broke the whole script. */
   tbody.innerHTML = filteredRecords.map((r, i) => {
     const docCount = Object.keys(DOC_LABELS).filter(k => (r[k+'_base64'] && r[k+'_base64'].length > 0) || r[k+'_url']).length;
     const status = r.status || 'New Application';
     return `<tr>
-      <td style="color:#aaa;font-size:8pt">${i+1}</td>
-      <td><div class="td-name">${escHtml(r.full_name)}</div><div style="font-size:7.5pt;color:#888">${escHtml(r.phone||r.national_id||'—')}</div></td>
+      <td style="color:#6a6a6a;font-size:8pt">${i+1}</td>
+      <td><div class="td-name">${escHtml(r.full_name)}</div><div style="font-size:7.5pt;color:#646464">${escHtml(r.phone||r.national_id||'—')}</div></td>
       <td class="td-amount">${fmt(r.loan_amount)}</td>
       <td class="td-amount">${r.total_repayment && r.total_repayment !== '—' ? fmt(r.total_repayment) : '—'}</td>
-      <td style="font-size:8.5pt;white-space:nowrap">${escHtml((r.loan_duration||'—').slice(0,10))}</td>
+      <td style="font-size:8.5pt">${escHtml(r.loan_duration || '—')}</td>
       <td style="text-align:center">
         ${docCount > 0 ? `<span style="background:#eafaf1;color:#198754;font-size:7.5pt;font-weight:700;padding:3px 8px;border-radius:20px">📎 ${docCount}</span>` : '<span style="color:#ddd;font-size:8pt">—</span>'}
       </td>
@@ -2340,22 +2555,22 @@ function openModal(key) {
 
   // Status control
   html += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 16px;background:#f8f8f8;border-radius:8px;flex-wrap:wrap">
-    <span style="font-size:8.5pt;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Status:</span>
+    <span style="font-size:8.5pt;color:#646464;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Status:</span>
     <select class="status-sel" style="font-size:9.5pt;padding:6px 12px" onchange="updateStatus('${r._key}',this.value);renderDashboard();renderTable()">
       ${['New Application','Under Review','Approved','Disbursed','Repaid','Rejected'].map(s=>
         `<option value="${s}" ${(r.status||'New Application')===s?'selected':''}>${s}</option>`).join('')}
     </select>
-    <span style="margin-left:auto;font-size:8pt;color:#aaa">Submitted: ${escHtml(r.submitted_at||'—')}</span>
+    <span style="margin-left:auto;font-size:8pt;color:#6a6a6a">Submitted: ${escHtml(r.submitted_at||'—')}</span>
   </div>`;
 
   // ── STATUS BAR ────────────────────────────────────────────────────────────
   html += `<div style="display:flex;align-items:center;gap:12px;margin-bottom:20px;padding:14px 16px;background:#f8f8f8;border-radius:8px;border-left:4px solid var(--gold);flex-wrap:wrap">
-    <span style="font-size:8pt;color:#888;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Status:</span>
+    <span style="font-size:8pt;color:#646464;font-weight:700;text-transform:uppercase;letter-spacing:.5px">Status:</span>
     <select class="status-sel" style="font-size:9.5pt;padding:6px 12px;font-weight:700" onchange="updateStatus('${r._key}',this.value);renderDashboard();renderTable()">
       ${['New Application','Under Review','Approved','Disbursed','Repaid','Rejected'].map(s=>
         `<option value="${s}" ${(r.status||'New Application')===s?'selected':''}>${s}</option>`).join('')}
     </select>
-    <span style="margin-left:auto;font-size:8pt;color:#aaa">Ref: <strong style="color:var(--navy)">${escHtml((r._key||'').replace('avesta_submission_','AE-').slice(0,16))}</strong> &nbsp;|&nbsp; Submitted: ${escHtml(r.submitted_at||'—')}</span>
+    <span style="margin-left:auto;font-size:8pt;color:#6a6a6a">Ref: <strong style="color:var(--navy)">${escHtml((r._key||'').replace('avesta_submission_','AE-').slice(0,16))}</strong> &nbsp;|&nbsp; Submitted: ${escHtml(r.submitted_at||'—')}</span>
   </div>`;
 
   // ── BORROWER INFORMATION ───────────────────────────────────────────────────
@@ -2487,17 +2702,17 @@ function openModal(key) {
   const hasSig = r.borrower_signature && r.borrower_signature !== '—';
   html += section('✍️ Signatures & Witness', `<div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap">
     <div>
-      <div style="font-size:8pt;color:#aaa;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Borrower Signature</div>
+      <div style="font-size:8pt;color:#6a6a6a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Borrower Signature</div>
       ${hasSig
         ? `<div class="sig-preview" style="text-align:center;background:#f9f9f9;border:1px solid #eee;border-radius:6px;padding:10px"><img src="${r.borrower_signature}" alt="Borrower signature" style="max-height:70px;max-width:100%;object-fit:contain"></div>`
-        : `<div style="background:#f9f9f9;border:1px dashed #ddd;border-radius:6px;padding:16px;text-align:center;color:#bbb;font-size:8.5pt;font-style:italic">No signature captured</div>`}
+        : `<div style="background:#f9f9f9;border:1px dashed #ddd;border-radius:6px;padding:16px;text-align:center;color:#6a6a6a;font-size:8.5pt;font-style:italic">No signature captured</div>`}
       <div style="margin-top:10px;font-size:8.5pt;color:#555;line-height:2">
         ${di('Printed Name', r.borrower_printed_name || r.sig_borrower_name || '—')}
         ${di('Date Signed', r.borrower_sign_date || r.sig_borrower_date || '—')}
       </div>
     </div>
     <div>
-      <div style="font-size:8pt;color:#aaa;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Witness</div>
+      <div style="font-size:8pt;color:#6a6a6a;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:8px">Witness</div>
       <div class="detail-grid" style="grid-template-columns:1fr">
         ${di('Witness Name', r.witness_name || r.wit_name || '—')}
         ${di('Witness Phone', r.witness_phone || r.wit_phone || '—')}
@@ -2604,7 +2819,7 @@ function openDV(key, docKey, filename, mimetype) {
   } else if (mimetype === 'application/pdf' || /\.pdf$/i.test(filename)) {
     body.innerHTML = `<embed src="${src}" type="application/pdf" width="700" height="500" style="max-width:100%;max-height:70vh;border-radius:6px">`;
   } else {
-    body.innerHTML = `<p style="padding:40px;color:#888;font-size:10pt">Preview not available for this file type.<br>Use the Download button above.</p>`;
+    body.innerHTML = `<p style="padding:40px;color:#646464;font-size:10pt">Preview not available for this file type.<br>Use the Download button above.</p>`;
   }
   document.getElementById('doc-viewer').classList.add('open');
 }
@@ -3135,9 +3350,9 @@ function adminShowImportPreview(parsed) {
   list.innerHTML = parsed.records.slice(0, 12).map(r =>
     `<div style="padding:4px 0;border-bottom:1px solid #f0f0f0;display:flex;justify-content:space-between;gap:8px">
       <span style="font-weight:600">${escHtml(r.full_name || r.b_name || '—')}</span>
-      <span style="color:#888">ZMW ${parseFloat(r.loan_amount||r.loan_amt||0).toLocaleString()} · ${escHtml(r.status||'New Application')} · ${escHtml((r.submitted_at||'').slice(0,16))}</span>
+      <span style="color:#646464">ZMW ${parseFloat(r.loan_amount||r.loan_amt||0).toLocaleString()} · ${escHtml(r.status||'New Application')} · ${escHtml((r.submitted_at||'').slice(0,16))}</span>
     </div>`
-  ).join('') + (parsed.records.length > 12 ? `<div style="color:#aaa;padding:6px 0;font-size:8pt">…and ${parsed.records.length - 12} more</div>` : '');
+  ).join('') + (parsed.records.length > 12 ? `<div style="color:#6a6a6a;padding:6px 0;font-size:8pt">…and ${parsed.records.length - 12} more</div>` : '');
   preview.style.display = 'block';
   btn.style.display = 'block';
   clrBtn.style.display = 'inline-block';
@@ -3318,7 +3533,7 @@ function afxBoard(){
   if (!body) return;
   const t = afxTable();
   const zmw = t.ZMW;
-  if (!zmw) { body.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#aaa;padding:18px">No rates loaded</td></tr>'; return; }
+  if (!zmw) { body.innerHTML = '<tr><td colspan="3" style="text-align:center;color:#6a6a6a;padding:18px">No rates loaded</td></tr>'; return; }
   const rows = AFX_FAVS.filter(c => t[c]).map(function(c){
     const perUnit = zmw / t[c];              // 1 unit of c, in kwacha
     const k1000   = 1000 / perUnit;          // K1,000 in that currency
@@ -3328,7 +3543,7 @@ function afxBoard(){
            '</td><td class="num">' + afxMoney(k1000, c) + '</td></tr>';
   });
   body.innerHTML = rows.join('') ||
-    '<tr><td colspan="3" style="text-align:center;color:#aaa;padding:18px">No rates loaded</td></tr>';
+    '<tr><td colspan="3" style="text-align:center;color:#6a6a6a;padding:18px">No rates loaded</td></tr>';
 }
 function afxRender(){
   const out = document.getElementById('afx_out');
@@ -3426,7 +3641,7 @@ function afxInit(){
     <!-- Tabs -->
     <div style="display:flex;border-bottom:2px solid #f0f0f0">
       <button onclick="switchBackupTab('export')" id="btab-export" style="flex:1;padding:12px;border:none;background:white;font-size:9pt;font-weight:700;color:#163E33;border-bottom:3px solid #163E33;cursor:pointer;margin-bottom:-2px">📤 Export / Download</button>
-      <button onclick="switchBackupTab('import')" id="btab-import" style="flex:1;padding:12px;border:none;background:white;font-size:9pt;font-weight:600;color:#888;cursor:pointer">📥 Import / Upload</button>
+      <button onclick="switchBackupTab('import')" id="btab-import" style="flex:1;padding:12px;border:none;background:white;font-size:9pt;font-weight:600;color:#646464;cursor:pointer">📥 Import / Upload</button>
     </div>
     <!-- EXPORT TAB -->
     <div id="btab-content-export" style="padding:24px">
@@ -3437,7 +3652,7 @@ function afxInit(){
           <div style="font-size:22pt">📄</div>
           <div style="flex:1">
             <div style="font-weight:700;color:#163E33;font-size:10pt">Full Backup (JSON with Documents)</div>
-            <div style="font-size:8pt;color:#888;margin-top:3px;line-height:1.6">Includes all application data <strong>and</strong> uploaded files (NRC, payslips, etc). Use this to fully restore records on another device. File will be larger.</div>
+            <div style="font-size:8pt;color:#646464;margin-top:3px;line-height:1.6">Includes all application data <strong>and</strong> uploaded files (NRC, payslips, etc). Use this to fully restore records on another device. File will be larger.</div>
           </div>
           <button onclick="adminExportJSON(true)" style="background:#163E33;color:white;border:none;padding:10px 18px;border-radius:7px;font-size:8.5pt;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">⬇ Download</button>
         </div>
@@ -3448,7 +3663,7 @@ function afxInit(){
           <div style="font-size:22pt">📋</div>
           <div style="flex:1">
             <div style="font-weight:700;color:#163E33;font-size:10pt">Data Only Backup (JSON, no documents)</div>
-            <div style="font-size:8pt;color:#888;margin-top:3px;line-height:1.6">Application data only — no file attachments. Much smaller file. Good for sharing a list of applicants or syncing status between devices.</div>
+            <div style="font-size:8pt;color:#646464;margin-top:3px;line-height:1.6">Application data only — no file attachments. Much smaller file. Good for sharing a list of applicants or syncing status between devices.</div>
           </div>
           <button onclick="adminExportJSON(false)" style="background:#1F5645;color:white;border:none;padding:10px 18px;border-radius:7px;font-size:8.5pt;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">⬇ Download</button>
         </div>
@@ -3459,9 +3674,9 @@ function afxInit(){
           <div style="font-size:22pt">📊</div>
           <div style="flex:1">
             <div style="font-weight:700;color:#163E33;font-size:10pt">Spreadsheet Export (CSV)</div>
-            <div style="font-size:8pt;color:#888;margin-top:3px;line-height:1.6">Open in Excel, Google Sheets, or any spreadsheet app. Good for reporting and analysis. Does not include uploaded documents.</div>
+            <div style="font-size:8pt;color:#646464;margin-top:3px;line-height:1.6">Open in Excel, Google Sheets, or any spreadsheet app. Good for reporting and analysis. Does not include uploaded documents.</div>
           </div>
-          <button onclick="exportCSV()" style="background:#D98E3B;color:#163E33;border:none;padding:10px 18px;border-radius:7px;font-size:8.5pt;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">⬇ Download</button>
+          <button onclick="exportCSV()" style="background:#E3A157;color:#163E33;border:none;padding:10px 18px;border-radius:7px;font-size:8.5pt;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">⬇ Download</button>
         </div>
       </div>
       <div id="admin-export-status" style="margin-top:14px;font-size:8.5pt;color:#198754;font-weight:600;text-align:center"></div>
@@ -3475,7 +3690,7 @@ function afxInit(){
         onclick="document.getElementById('admin-import-file').click()">
         <div style="font-size:28pt;margin-bottom:8px">📂</div>
         <div style="font-weight:700;color:#163E33;font-size:10pt;margin-bottom:4px">Drop JSON file here or click to browse</div>
-        <div style="font-size:8pt;color:#888">Accepts .json backup files exported from this portal or the staff tab</div>
+        <div style="font-size:8pt;color:#646464">Accepts .json backup files exported from this portal or the staff tab</div>
         <input type="file" id="admin-import-file" aria-label="Choose a backup file to import" accept=".json,application/json" style="display:none" onchange="adminImportFile(this)">
       </div>
       <div id="admin-import-preview" style="display:none;border:1.5px solid #e0e0e0;border-radius:8px;padding:14px;margin-bottom:14px;background:#f9f9f9">
@@ -3484,14 +3699,13 @@ function afxInit(){
       </div>
       <div style="display:flex;gap:10px">
         <button id="admin-import-btn" onclick="adminConfirmImport()" style="display:none;flex:1;background:#163E33;color:white;border:none;padding:12px;border-radius:7px;font-size:9.5pt;font-weight:700;cursor:pointer">✅ Import Records</button>
-        <button id="admin-import-clear" onclick="adminClearImport()" style="display:none;background:transparent;color:#888;border:1.5px solid #ddd;padding:12px 18px;border-radius:7px;font-size:9pt;cursor:pointer">Clear</button>
+        <button id="admin-import-clear" onclick="adminClearImport()" style="display:none;background:transparent;color:#646464;border:1.5px solid #ddd;padding:12px 18px;border-radius:7px;font-size:9pt;cursor:pointer">Clear</button>
       </div>
       <div id="admin-import-status" style="margin-top:12px;font-size:8.5pt;font-weight:600;text-align:center"></div>
     </div>
   </div>
 </div>
 
-<div id="sidebar-overlay" onclick="toggleSidebar(true)" aria-hidden="true" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1001;backdrop-filter:blur(2px)"></div>
 
 <!-- ═══ AVESTA UI KIT — behaviour ═══════════════════════════════════════ -->
 <script id="av-ui-kit-js">
@@ -4015,13 +4229,12 @@ function afxInit(){
   // way in and only an admin gets past the server check.
   var role = (window.AV_USER && window.AV_USER.role) || 'staff';
   if (role !== 'admin' && role !== 'super_admin') {
-    ['nav-accounts', 'nav-accounts-section', 'page-accounts'].forEach(function (id) {
+    ['nav-accounts', 'page-accounts'].forEach(function (id) {
       var el = $(id); if (el && el.parentNode) el.parentNode.removeChild(el);
     });
     return;
   }
   $('nav-accounts').hidden = false;
-  $('nav-accounts-section').hidden = false;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);
@@ -4290,8 +4503,13 @@ function afxInit(){
     var table = el('table');
     var head = el('thead');
     var hr = el('tr');
-    ['Name', 'Payroll no.', 'Branch', 'Status', ''].forEach(function (h) {
-      hr.appendChild(el('th', null, h)); });
+    ['Name', 'Payroll no.', 'Branch', 'Status', 'Actions'].forEach(function (h, i) {
+      var th = el('th', null, h);
+      // The last column holds buttons; the word belongs to the screen
+      // reader, not to the design.
+      if (i === 4) th.className = 'th-quiet';
+      hr.appendChild(th);
+    });
     head.appendChild(hr);
     table.appendChild(head);
 
@@ -4347,10 +4565,18 @@ function afxInit(){
       branch.appendChild(o);
     });
 
+    /* for/id, not just a <label> sitting beside the control: without the
+       pairing a screen reader reads four unnamed boxes, and the branch
+       dropdown is unusable rather than merely unlabelled. The id is made
+       unique per employer, because this row is rendered once per card. */
     [['Name', name], ['Payroll number', payroll], ['Branch', branch],
-     ['Account id', account]].forEach(function (pair) {
+     ['Account id', account]].forEach(function (pair, i) {
       var g = el('div', 'emp-f');
-      g.appendChild(el('label', null, pair[0]));
+      var id = 'enrol-' + String(emp.id || 'x').replace(/[^\w-]/g, '') + '-' + i;
+      pair[1].id = id;
+      var lab = el('label', null, pair[0]);
+      lab.setAttribute('for', id);
+      g.appendChild(lab);
       g.appendChild(pair[1]);
       row.appendChild(g);
     });
@@ -5246,6 +5472,265 @@ function afxInit(){
 
   // Load once in the background so the sidebar count is right before anybody
   // opens the page.
+  load();
+})();
+</script>
+
+<script>
+/* Under a company — the register of everyone borrowing against an employer
+ * agreement, grouped by the company they work for.
+ *
+ * Every figure comes from the server's av_company_book(), which is built on
+ * the same function as the employer's own portal. Nothing is recomputed here:
+ * a second sum in the browser is a second answer to "what does this company
+ * owe", and the two would disagree the first time either changed.
+ *
+ * Names and payroll numbers go in with textContent, never innerHTML. They are
+ * typed by whoever registered the employee.
+ */
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  if (!$('co-refresh')) return;
+
+  var role = (window.AV_USER && window.AV_USER.role) || 'staff';
+  if (!['staff', 'admin', 'super_admin'].includes(role)) {
+    ['nav-company', 'page-company'].forEach(function (id) {
+      var el = $(id); if (el && el.parentNode) el.parentNode.removeChild(el);
+    });
+    return;
+  }
+  $('nav-company').hidden = false;
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function kw(ngwee) {
+    return 'K ' + (Number(ngwee || 0) / 100).toLocaleString('en-ZM',
+      {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  }
+  function note(text, bad) {
+    var n = $('co-note');
+    if (!n) return;
+    n.textContent = text || '';
+    n.style.color = bad ? '#b4232a' : '#163e33';
+  }
+
+  function stat(box, value, label, tone) {
+    var card = el('div', 'acct-stat');
+    var v = el('b', null, value);          // <b>, as the accounts stats do
+    if (tone) v.style.color = tone;
+    card.appendChild(v);
+    card.appendChild(el('span', null, label));
+    box.appendChild(card);
+  }
+
+  function renderTotals(t) {
+    var box = $('co-stats');
+    box.textContent = '';
+    stat(box, String(t.employers), 'companies with an agreement');
+    stat(box, String(t.staff), 'people on their registers');
+    stat(box, kw(t.due_this_month_ngwee), 'to collect this month');
+    stat(box, kw(t.outstanding_ngwee), 'outstanding in total');
+    if (t.overdue_loans > 0) stat(box, String(t.overdue_loans), 'loans past their date', '#b4232a');
+    if (t.needs_attention > 0) stat(box, String(t.needs_attention), 'loans Avesta cannot price', '#8a5214');
+  }
+
+  function personRow(person) {
+    var tr = el('tr');
+    var nameCell = el('td');
+    nameCell.appendChild(el('strong', null, person.name || '—'));
+    if (person.left) {
+      /* Leaving the job does not settle the loan. Saying so here stops
+         somebody asking payroll for a deduction they cannot make. */
+      var tag = el('span', null, 'has left');
+      tag.style.cssText = 'margin-left:8px;font-size:7.5pt;background:#fdecea;color:#8a1c17;'
+                        + 'padding:2px 7px;border-radius:999px;white-space:nowrap';
+      nameCell.appendChild(tag);
+    }
+    tr.appendChild(nameCell);
+    tr.appendChild(el('td', null, person.payroll_no || '—'));
+    tr.appendChild(el('td', null, person.branch || '—'));
+
+    var out = 0, due = 0, overdue = false, soonest = null, problems = [];
+    (person.loans || []).forEach(function (l) {
+      out += Number(l.outstanding_ngwee || 0);
+      due += Number(l.due_this_month_ngwee || 0);
+      if (l.overdue) overdue = true;
+      if (l.due_date && (!soonest || l.due_date < soonest)) soonest = l.due_date;
+      if (l.needs_attention && l.problem) problems.push(l.problem);
+    });
+
+    tr.appendChild(el('td', null, (person.loans || []).length
+      ? String(person.loans.length) : 'none'));
+    tr.appendChild(el('td', null, out ? kw(out) : '—'));
+    tr.appendChild(el('td', null, due ? kw(due) : '—'));
+
+    var when = el('td', null, soonest || '—');
+    if (overdue) { when.style.color = '#b4232a'; when.style.fontWeight = '700'; }
+    tr.appendChild(when);
+
+    /* A due figure of nothing against a real balance reads as "nothing to
+       collect" unless it says why. The engine already knows why and says it
+       in a sentence; this shows that sentence rather than leaving a blank
+       for somebody to misread down the phone. */
+    if (problems.length) {
+      var row = el('tr', 'co-problem');
+      var cell = el('td');
+      cell.colSpan = 7;
+      cell.appendChild(el('strong', null, 'Needs a look: '));
+      cell.appendChild(document.createTextNode(problems.join(' ')));
+      row.appendChild(cell);
+      return [tr, row];
+    }
+    return [tr];
+  }
+
+  function employerBlock(entry) {
+    var card = el('div', 'card');
+    card.style.marginBottom = '16px';
+
+    var head = el('div');
+    head.style.cssText = 'display:flex;flex-wrap:wrap;gap:10px;align-items:baseline;'
+                       + 'justify-content:space-between;margin-bottom:10px';
+    var left = el('div');
+    var h = el('h3', null, entry.employer.name || '—');
+    h.style.margin = '0';
+    left.appendChild(h);
+    /* A bare "pending" after the counts reads as though a person is
+       pending. Say what is pending. */
+    var statusWord = {pending: 'agreement not active yet',
+                      suspended: 'agreement suspended',
+                      closed: 'agreement closed'};
+    var state = entry.employer.status;
+    var sub = el('div', null,
+      entry.totals.staff + ' on the register · ' + entry.totals.with_loans + ' borrowing'
+      + (state && state !== 'active'
+          ? ' · ' + (statusWord[state] || state) : ''));
+    sub.style.cssText = 'font-size:8.5pt;color:#5c6b64;margin-top:2px';
+    left.appendChild(sub);
+    head.appendChild(left);
+
+    var right = el('div');
+    right.style.textAlign = 'right';
+    var amount = el('div', null, kw(entry.totals.due_this_month_ngwee));
+    amount.style.cssText = 'font-size:13pt;font-weight:800;color:#163e33';
+    right.appendChild(amount);
+    var caption = el('div', null, 'to collect this month');
+    caption.style.cssText = 'font-size:7.5pt;color:#5c6b64;text-transform:uppercase;letter-spacing:.08em';
+    right.appendChild(caption);
+    if (entry.overdue_loans > 0) {
+      var warn = el('div', null, entry.overdue_loans + ' past the date');
+      warn.style.cssText = 'font-size:8pt;color:#b4232a;font-weight:700;margin-top:3px';
+      right.appendChild(warn);
+    }
+    if (entry.needs_attention > 0) {
+      var look = el('div', null, entry.needs_attention
+        + (entry.needs_attention === 1 ? ' loan needs a look' : ' loans need a look'));
+      look.style.cssText = 'font-size:8pt;color:#8a5214;font-weight:700;margin-top:3px';
+      right.appendChild(look);
+    }
+    head.appendChild(right);
+    card.appendChild(head);
+
+    if (!entry.staff.length) {
+      /* A company that signed an agreement and never sent its register is
+         exactly the one to chase, so it is listed rather than skipped. */
+      var none = el('p', null,
+        'Nobody has been put on this register yet. Until somebody is, none of this '
+        + 'company’s staff can apply through the employer channel.');
+      none.style.cssText = 'margin:0;color:#5c6b64;font-size:9pt';
+      card.appendChild(none);
+      return card;
+    }
+
+    /* The portal styles a bare <table> globally, and device-layout.js wraps
+       any unwrapped table in a keyboard-scrollable region — recognising
+       .table-container and leaving it alone. Using that class rather than a
+       new one means one scroll container, not two nested. */
+    var wrap = el('div', 'table-container');
+    var table = el('table');
+    var thead = el('thead');
+    var hr = el('tr');
+    ['Name', 'Payroll no.', 'Branch', 'Loans', 'Outstanding', 'Due this month', 'Next date']
+      .forEach(function (label) { hr.appendChild(el('th', null, label)); });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+
+    var tbody = el('tbody');
+    /* People with something to collect first; within that, the biggest.
+       Somebody with nothing owing is on the register but not the reason
+       anybody is looking at this page. */
+    entry.staff.slice().sort(function (a, b) {
+      var sum = function (p, k) {
+        return (p.loans || []).reduce(function (t, l) { return t + Number(l[k] || 0); }, 0);
+      };
+      return sum(b, 'due_this_month_ngwee') - sum(a, 'due_this_month_ngwee')
+          || sum(b, 'outstanding_ngwee') - sum(a, 'outstanding_ngwee')
+          || String(a.name || '').localeCompare(String(b.name || ''));
+    }).forEach(function (person) {
+      personRow(person).forEach(function (row) { tbody.appendChild(row); });
+    });
+
+    table.appendChild(tbody);
+    wrap.appendChild(table);
+    card.appendChild(wrap);
+    return card;
+  }
+
+  function render(book) {
+    renderTotals(book.totals);
+    var list = $('co-list');
+    list.textContent = '';
+    if (!book.employers.length) {
+      var empty = el('div', 'card');
+      empty.appendChild(el('p', null,
+        'No company has an agreement on the register yet. Register one under Employers, '
+        + 'then add its staff — they can apply through the employer channel once they are on it.'));
+      list.appendChild(empty);
+      return;
+    }
+    book.employers.forEach(function (entry) { list.appendChild(employerBlock(entry)); });
+
+    var badge = $('nb-company');
+    if (badge) {
+      badge.textContent = book.totals.overdue_loans || '';
+      badge.style.display = book.totals.overdue_loans > 0 ? '' : 'none';
+    }
+  }
+
+  var loading = false;
+  function load() {
+    if (loading) return;
+    loading = true;
+    var period = ($('co-period') && $('co-period').value) || '';
+    note('Loading…');
+    fetch('/api.php?action=companyBook' + (period ? '&period=' + encodeURIComponent(period) : ''),
+          {credentials: 'same-origin'})
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (!d || !d.ok) throw new Error((d && d.error) || 'The register could not be read.');
+        if ($('co-period') && !$('co-period').value) $('co-period').value = d.period;
+        render(d);
+        note('');
+      })
+      .catch(function (e) {
+        /* Say nothing was loaded rather than leaving the last figures on
+           screen looking current — somebody would ring a payroll office
+           with them. */
+        $('co-list').textContent = '';
+        $('co-stats').textContent = '';
+        note(e.message || 'The register could not be read.', true);
+      })
+      .then(function () { loading = false; });
+  }
+
+  $('co-refresh').addEventListener('click', load);
+  if ($('co-period')) $('co-period').addEventListener('change', load);
+
+  window.avCompanyBookLoad = load;
   load();
 })();
 </script>

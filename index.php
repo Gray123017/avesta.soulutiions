@@ -25,6 +25,8 @@ header('Referrer-Policy: same-origin');
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
 <?php /* Title, description, canonical, preview card and structured data, all
      server-side: WhatsApp and the other preview fetchers never run the scripts. */
    av_share_head(av_share_key_from_query(), true); ?>
