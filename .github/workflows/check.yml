@@ -29,13 +29,23 @@ jobs:
         # copy drifts — a requirement with no box to upload into, or a sentence
         # that says one thing before submitting and another after.
         run: node scripts/check-categories.mjs
-      - name: Protect software download catalogue
-        run: |
-          # Installers are retained on Hostinger and are intentionally not committed to Git.
-          # Guard the exact public paths so a site deployment cannot silently orphan them.
-          grep -Fq "/downloads/asset-tracker/GIT-Asset-Tracker-1.5.1-Windows.zip" downloads.php || { echo "::error::Asset Tracker download link is missing from downloads.php"; exit 1; }
-          grep -Fq "/downloads/g-it/G-IT-Setup-x64.exe" downloads.php || { echo "::error::Device Health installer link is missing from downloads.php"; exit 1; }
-          grep -Fq "/downloads/moneytrack/Avesta-MoneyTrack-1.2.0-Windows-x64-Setup.exe" downloads.php || { echo "::error::MoneyTrack 1.2.0 download link is missing from downloads.php"; exit 1; }
+      # The software download catalogue is guarded by tests/downloads.test.mjs,
+      # which `npm test` above already runs. There used to be a step here that
+      # grepped downloads.php for three exact installer paths, including their
+      # version numbers.
+      #
+      # It had been failing on every commit to main. Two of the three products
+      # it demanded a link for are now `on_request` and deliberately carry no
+      # link, because their packages are not in the repository and a Download
+      # button that 404s is worse than no button. The guard was enforcing a
+      # state the project had moved away from on purpose, so every merge went
+      # in with a red tick and the signal stopped meaning anything.
+      #
+      # The test asserts the invariant the step was reaching for, from the
+      # catalogue data rather than from hard-coded strings: every product
+      # marked available resolves to a file that exists, nothing else offers a
+      # download link, and every `download` link on the live page returns 200
+      # with real bytes behind it. It does not go stale on the next release.
       - name: Check PHP syntax
         run: find . -path ./node_modules -prune -o -name '*.php' -print0 | xargs -0 -n1 php -l
       - name: Check public PHP routes and account gate
