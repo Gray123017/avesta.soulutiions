@@ -31,11 +31,12 @@ const PHONE_2      = '+260 769 974 200';
 const UPDATED      = '19 September 2026';
 
 $page = $_GET['p'] ?? 'privacy';
-if (!in_array($page, ['privacy', 'terms', 'complaints'], true)) $page = 'privacy';
+if (!in_array($page, ['privacy', 'terms', 'complaints', 'rates'], true)) $page = 'privacy';
 
 $titles = ['privacy' => 'Privacy Policy',
            'terms' => 'Terms & Conditions',
-           'complaints' => 'Complaints Procedure'];
+           'complaints' => 'Complaints Procedure',
+           'rates' => 'Rates & Fees'];
 
 header('Content-Type: text/html; charset=utf-8');
 header('X-Content-Type-Options: nosniff');
@@ -67,6 +68,12 @@ header{background:var(--navy);color:#fff;padding:26px 20px 22px}
 .hw h1{font-size:17px;font-weight:800;letter-spacing:-.2px}
 .hw p{font-size:11px;color:rgba(255,255,255,.62);letter-spacing:.5px;text-transform:uppercase}
 .hw a.back{margin-left:auto;font-size:12px;display:inline-flex;align-items:center;min-height:24px;color:#e3aa6c;text-decoration:none;font-weight:700}
+.rate-table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:.95rem}
+.rate-table th,.rate-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #e3e9e5}
+.rate-table thead th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#5c7068;border-bottom:2px solid #d9c9a8}
+.rate-table tbody tr:last-child td{border-bottom:none}
+.rate-table td:nth-child(n+2),.rate-table th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
+@media (max-width:560px){.rate-table{font-size:.86rem}.rate-table th,.rate-table td{padding:8px 7px}}
 nav.tabs{background:var(--paper);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:10}
 nav.tabs div{max-width:780px;margin:0 auto;display:flex;gap:2px;overflow-x:auto;padding:0 12px}
 nav.tabs a{flex:0 0 auto;padding:14px 15px 12px;font-size:13px;font-weight:600;color:var(--muted);
@@ -108,6 +115,7 @@ footer a{color:var(--gold-deep)}
 </header>
 
 <nav class="tabs"><div>
+  <a href="legal.php?p=rates"      class="<?= $page==='rates'?'on':'' ?>">Rates &amp; Fees</a>
   <a href="legal.php?p=privacy"    class="<?= $page==='privacy'?'on':'' ?>">Privacy Policy</a>
   <a href="legal.php?p=terms"      class="<?= $page==='terms'?'on':'' ?>">Terms &amp; Conditions</a>
   <a href="legal.php?p=complaints" class="<?= $page==='complaints'?'on':'' ?>">Complaints</a>
@@ -117,7 +125,120 @@ footer a{color:var(--gold-deep)}
 <h2><?= $titles[$page] ?></h2>
 <p class="updated">Last updated <?= UPDATED ?></p>
 
-<?php if ($page === 'privacy'): ?>
+<?php if ($page === 'rates'): ?>
+  <?php
+    /* Every figure on this page is read from assets/avesta/rates.json, the
+       same file the calculator prices from and the server charges by. Nothing
+       here is typed out, so the published page and the actual price cannot
+       drift apart — which is the whole point of having one.
+
+       Both of the Zambian banks whose sites we looked at carry a page like
+       this ("Tariff Guide", "Rates + Pricing"). Avesta published its rates in
+       the calculator and in the signed agreement, but there was nowhere to
+       send somebody who simply wanted to read them, and nowhere to point a
+       regulator. */
+    require_once __DIR__ . '/rates-lib.php';
+    $r = av_rates_load();
+    $terms = [];
+    foreach ($r['terms'] as $w => $pct) {
+        if (ctype_digit((string) $w)) $terms[(int) $w] = (float) $pct;
+    }
+    ksort($terms);
+    $o = $r['overdue'];
+    $cap = (float) $o['capPercent'];
+    $example = 1000;
+  ?>
+  <p>Every figure below is the one the calculator uses and the one your
+     agreement will carry. They are read straight from the published rate
+     table, so this page cannot fall behind what you are actually charged.</p>
+  <p class="updated">Rate table version <?= htmlspecialchars((string) ($r['version'] ?? 'n/a')) ?>
+     &middot; all amounts in <?= htmlspecialchars((string) ($r['currency'] ?? 'ZMW')) ?></p>
+
+  <h3>What a loan costs</h3>
+  <p>Interest is <strong>flat</strong>: worked out once on the amount you borrow and
+     never compounded. Borrow <?= $r['currency'] ?? 'ZMW' ?>&nbsp;<?= number_format($example) ?>
+     for the terms below and you repay:</p>
+  <table class="rate-table">
+    <thead><tr><th>Term</th><th>Flat interest</th>
+      <th>Interest on <?= number_format($example) ?></th><th>Total to repay</th></tr></thead>
+    <tbody>
+    <?php foreach ($terms as $weeks => $pct):
+            $interest = $example * $pct / 100; ?>
+      <tr>
+        <td><?= $weeks ?> week<?= $weeks === 1 ? '' : 's' ?></td>
+        <td><?= rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.') ?>%</td>
+        <td><?= number_format($interest, 2) ?></td>
+        <td><strong><?= number_format($example + $interest, 2) ?></strong></td>
+      </tr>
+    <?php endforeach ?>
+    </tbody>
+  </table>
+  <p>There is no arrangement fee, no application fee and no early-settlement
+     charge. Settle sooner than agreed and you pay the interest already shown
+     on your schedule &mdash; nothing is added for paying early.</p>
+
+  <h3>If you pay late</h3>
+  <p>A loan that passes its final due date is given
+     <?= (int) $o['gracePeriodDays'] ?> days&rsquo; grace. After that a late charge
+     applies, rising every <?= (int) $o['stepEveryDays'] ?> days:</p>
+  <table class="rate-table">
+    <thead><tr><th>Days past the due date</th><th>Charge on the amount borrowed</th></tr></thead>
+    <tbody>
+    <?php
+      /* Walk the real engine day by day and record where the charge changes,
+         rather than working the bands out here. The first version of this did
+         the arithmetic by hand and was a day out on every boundary — it said
+         35% on day 31, when av_overdue_state() charges 45%. On a page whose
+         only job is to state the price correctly, that is the bug to design
+         out rather than fix. Asking the engine cannot drift from it. */
+      $probeDue = '2026-01-01';
+      $bands = [];
+      $previous = null;
+      for ($d = 1; $d <= 400; $d++) {
+          $state = av_overdue_state($probeDue, date('Y-m-d', strtotime($probeDue . ' +' . $d . ' days')));
+          $now = empty($state['overdue']) ? null : (float) $state['bandPercent'];
+          if ($now === null) continue;
+          if ($now !== $previous) {
+              $bands[] = ['from' => $d, 'to' => null, 'pct' => $now];
+              if (count($bands) > 1) $bands[count($bands) - 2]['to'] = $d - 1;
+              $previous = $now;
+          }
+          if ($now >= $cap) break;          // capped: nothing further to show
+      }
+      foreach ($bands as $band):
+    ?>
+      <tr>
+        <td><?= $band['to'] === null
+              ? 'Day ' . $band['from'] . ' onwards'
+              : 'Day ' . $band['from'] . ' to ' . $band['to'] ?></td>
+        <td><?= rtrim(rtrim(number_format($band['pct'], 2, '.', ''), '0'), '.') ?>%</td>
+      </tr>
+    <?php endforeach ?>
+    </tbody>
+  </table>
+  <p>Two things about that charge, because they are the parts people are most
+     often surprised by. It <strong>replaces</strong> the interest rate on your
+     term rather than being added on top of it, and it can never bring what you
+     owe below what you already owed &mdash; going overdue can cost you more or
+     cost you the same, never less. It is capped at
+     <?= rtrim(rtrim(number_format($cap, 2, '.', ''), '0'), '.') ?>%.</p>
+  <p>If you are struggling, tell us before the due date. We would far rather
+     agree a new schedule than apply any of this.</p>
+
+  <h3>Your agreement is the one that counts</h3>
+  <p>Rates change from time to time. A loan is priced by the table in force on
+     the day you signed, for the whole life of that loan, and your agreement
+     says what that was. A change published here never reaches back to a loan
+     already running.</p>
+
+  <h3>Questions about a charge</h3>
+  <p>Ask us and we will show you the arithmetic on your own loan, line by line.
+     Call <?= PHONE_1 ?>, message us on WhatsApp, or email
+     <a href="mailto:<?= EMAIL ?>"><?= EMAIL ?></a>. If you think a charge is
+     wrong, the <a href="legal.php?p=complaints">complaints procedure</a> sets
+     out how to have it looked at.</p>
+
+<?php elseif ($page === 'privacy'): ?>
 
   <p><?= TRADING_NAME ?> collects personal information in order to assess loan
      applications and provide IT services. This page explains what is collected,
