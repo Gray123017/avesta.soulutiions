@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/asset-version.php';
+require_once __DIR__ . '/asset-bundles.php';
 require_once __DIR__ . '/share-tags.php';
 /* Every product the software hub lists.
  *
@@ -209,9 +210,8 @@ function av_product_actions(array $p): array
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
-<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
+<?= av_bundle_css('downloads') ?>
+<?= av_bundle_js('downloads') ?>
 <?php av_share_head('downloads', false, [
   'title' => 'Avesta Software · Applications & Downloads',
   'desc'  => 'Avesta Software hub for Avanto Sentinel, GIT Asset Tracker, G.I.T Device Health '
@@ -219,10 +219,6 @@ function av_product_actions(array $p): array
 ]); ?>
 <meta name="theme-color" content="#234f3f">
 <link rel="icon" href="/icons/icon-192.png">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/software-hub.css') ?>">
-<script src="<?= av_asset('/assets/avesta/software-tabs.js') ?>" defer></script>
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/sitewide-motion.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/backdrop.css') ?>">
 </head>
 <body class="software-hub-page">
 <div class="hub-shell">

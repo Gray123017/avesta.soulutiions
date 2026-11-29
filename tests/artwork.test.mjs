@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, existsSync, readdirSync, statSync} from 'node:fs';
+import {loads} from './helpers/assets.mjs';
 
 /* The artwork band, the self-hosted type, and what they cost a visitor.
  *
@@ -268,11 +269,29 @@ test('nothing is still asking for a font the site never loads', () => {
 /* ───────────────── wired into the page ───────────────── */
 
 test('the stylesheet and script are loaded, versioned by their contents', () => {
+  /* Both now reach the page inside b-home.css and b-home.js. The property is
+   * unchanged — the browser gets them, and a change to either cannot be
+   * served stale from Hostinger's week-long CDN cache — but it holds across
+   * two links now, so both are checked:
+   *
+   *   1. the bundle contains the file   (asset-bundles.php lists it)
+   *   2. the bundle is rebuilt when it changes  (scripts/check-bundles.mjs)
+   *
+   * and av_bundle_css emits the bundle through av_asset, so the version
+   * string still follows the bytes.
+   */
   for (const f of ['artwork.css', 'artwork.js']) {
-    assert.match(page, new RegExp("av_asset\\('/assets/avesta/" + f.replace('.', '\\.') + "'\\)"),
-      f + ' must be loaded through av_asset, so the CDN cannot serve a stale copy');
+    assert.ok(loads(page, f),
+      f + ' is no longer loaded by index.php, directly or in a bundle');
   }
-  assert.match(page, /artwork\.js'\) \?>" defer/, 'artwork.js should not block rendering');
+  assert.match(page, /av_bundle_js\('home'\)|artwork\.js'\) \?>" defer/,
+    'artwork.js should not block rendering');
+
+  // The bundle tag itself has to be cache-busted, or the whole bundle goes
+  // stale in front of visitors for a week.
+  const php = readFileSync('asset-bundles.php', 'utf8');
+  assert.match(php, /av_bundle_css[\s\S]{0,400}av_asset\(\$path\)/,
+    'a bundle must be emitted through av_asset');
 });
 
 test('the band degrades to a picture beside words', () => {

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
 import {execFileSync, spawnSync} from 'node:child_process';
+import {assetsForPage, bundledFiles} from './helpers/assets.mjs';
 
 /* Cache-busting, and the deploy bug that produced this file.
  *
@@ -84,11 +85,21 @@ test("app.js's own import of domain.js is pinned to what domain.js now contains"
 test('no asset is left unreferenced by every page, and none is referenced twice on one page', () => {
   // Two tags for one file is two downloads of it on a metered connection.
   for (const page of pages) {
-    const used = [...readFileSync(page, 'utf8').matchAll(/av_asset\('([^']+)'\)/g)].map(m => m[1]);
+    // Resolved through the bundles, so "the same asset twice" still means
+    // two downloads — including a file that two bundles on one page share.
+    const used = assetsForPage(page);
     assert.deepEqual([...new Set(used)], used, page + ' links the same asset twice');
   }
-  const linked = new Set(pages.flatMap(p =>
-    [...readFileSync(p, 'utf8').matchAll(/av_asset\('\/assets\/avesta\/([^']+)'\)/g)].map(m => m[1])));
+  const linked = new Set(pages.flatMap(p => assetsForPage(p).map(s => s.split('/').pop())));
+
+  /* A file that is listed in asset-bundles.php but that no page's bundle
+   * actually pulls in is dead weight too, and would otherwise hide behind
+   * the manifest. Nothing here adds it to `linked`: it has to be reached
+   * from a real page. */
+  const inManifest = bundledFiles();
+  const orphanedInManifest = [...inManifest].filter((f) => !linked.has(f));
+  assert.deepEqual(orphanedInManifest, [],
+    'asset-bundles.php lists files that no page loads: ' + orphanedInManifest.join(', '));
   // domain.js and the two guide modules arrive through imports rather than tags.
   const viaImport = new Set(['domain.js', 'guide.js', 'guided.js']);
   // Three files no page loads and no module imports, as of 28 November 2026:
@@ -105,6 +116,14 @@ test('no asset is left unreferenced by every page, and none is referenced twice 
   const staged = new Set(['optional-depth.js', 'optional-depth.css', 'software-hub.js']);
   for (const name of readdirSync('assets/avesta')) {
     if (!/\.(js|css)$/.test(name) || viaImport.has(name) || staged.has(name)) continue;
+
+    /* b-*.css and b-*.js are generated: scripts/build-bundles.mjs writes
+     * them from the parts above, and a page loads the bundle rather than
+     * the parts. Resolving a page's assets expands a bundle back into those
+     * parts, so the bundle file itself never appears in `linked` and would
+     * read as dead weight here. It is covered by scripts/check-bundles.mjs,
+     * which fails the build if one drifts from what it is built from. */
+    if (/^b-[a-z-]+\.(css|js)$/.test(name)) continue;
     const importedSomewhere = readdirSync('assets/avesta')
       .filter(f => f.endsWith('.js'))
       .some(f => readFileSync('assets/avesta/' + f, 'utf8').includes('./' + name));

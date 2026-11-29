@@ -27,6 +27,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {Window} from 'happy-dom';
+import {assetsFor} from './helpers/assets.mjs';
 
 const CSS = readFileSync('assets/avesta/stack-table.css', 'utf8');
 const JS = readFileSync('assets/avesta/device-layout.js', 'utf8');
@@ -62,11 +63,14 @@ const dom = (html) => {
 test('every page that can hold a table ships the stacking CSS and the script that feeds it', () => {
   const missing = [];
   for (const {path, src} of pages()) {
-    const hasCss = /stack-table\.css/.test(src);
-    // A comment mentioning the file is not a <script> tag loading it. The
-    // portal names device-layout.js in two comments, which is exactly the
-    // kind of thing a naive grep counts as "linked".
-    const hasJs = /<script[^>]+src=[^>]*device-layout\.js/.test(src);
+    /* Resolved through asset-bundles.php: since 29 November most pages ask
+     * for a bundle rather than naming each file, so grepping the markup for
+     * "stack-table.css" finds nothing even where the browser still gets it.
+     * A comment mentioning a file was never the same as loading it, and the
+     * resolver does not confuse the two either. */
+    const reached = assetsFor(src);
+    const hasCss = reached.some((p) => p.endsWith('/stack-table.css'));
+    const hasJs = reached.some((p) => p.endsWith('/device-layout.js'));
     if (!hasCss || !hasJs) {
       missing.push(`${path}  ${hasCss ? '' : '[no stack-table.css]'} ${hasJs ? '' : '[no device-layout.js]'}`);
     }
@@ -79,7 +83,8 @@ test('every page that can hold a table ships the stacking CSS and the script tha
 test('the stylesheet is loaded through av_asset(), so a deploy is not served a week-old copy', () => {
   const bare = [];
   for (const {path, src} of pages()) {
-    if (/href="\/assets\/avesta\/stack-table\.css"/.test(src)) bare.push(path);
+    // A bare path on either the file or the bundle that carries it.
+    if (/href="\/assets\/avesta\/(stack-table|b-[a-z-]+)\.css"/.test(src)) bare.push(path);
   }
   // Hostinger's CDN sets max-age=604800. A bare URL is cached for a week, so
   // a stylesheet fix would not reach anyone until the next Friday.

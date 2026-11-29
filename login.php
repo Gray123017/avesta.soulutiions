@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/asset-version.php';
+require_once __DIR__ . '/asset-bundles.php';
 require_once __DIR__ . '/auth.php';
 av_session_start();
 
@@ -114,9 +115,8 @@ $hasUsers = count(av_load_users()) > 0;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
-<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
+<?= av_bundle_css('account-head') ?>
+<?= av_bundle_js('account-head') ?>
 <meta name="robots" content="noindex,nofollow">
 <title>Sign in — Avesta Enterprises</title>
 <style>
@@ -199,8 +199,7 @@ button.go:hover{background:var(--navy-2)}
 <meta name="apple-mobile-web-app-title" content="Avesta">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="icon" href="icons/icon-192.png" sizes="192x192">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/sitewide-motion.css') ?>">
+<?= av_bundle_css('account-tail') ?>
 </head>
 <body>
 <main class="wrap" id="main">

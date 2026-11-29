@@ -1,5 +1,5 @@
 import {createGuidedHelp} from './guided.js';
-import {guideAnswer} from './guide.js?v=20261003-site-scope';
+import {guideAnswer} from './guide.js?v=ebce5e9087';
 let guidePromise;
 const chatScope=()=>location.pathname==='/it.php'||location.pathname==='/it'||new URLSearchParams(location.search).get('page')==='it'?'it':'site';
 let scope=chatScope();

@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/asset-version.php';
+require_once __DIR__ . '/asset-bundles.php';
 require_once __DIR__ . '/share-tags.php';
 /**
  * AVESTA — legal.php
@@ -45,9 +46,8 @@ header('X-Content-Type-Options: nosniff');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
-<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
+<?= av_bundle_css('legal-head') ?>
+<?= av_bundle_js('legal-head') ?>
 <?php av_share_head('legal', false, [
   'title' => $titles[$page] . ' — ' . TRADING_NAME,
   'og'    => $titles[$page] . ' — ' . TRADING_NAME,
@@ -159,7 +159,7 @@ footer a{color:var(--gold-deep)}
 }
 @media(max-width:600px){h2{font-size:18px}main{padding:22px 16px 6px}}
 </style>
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>">
+<?= av_bundle_css('legal-tail') ?>
 </head>
 <body>
 

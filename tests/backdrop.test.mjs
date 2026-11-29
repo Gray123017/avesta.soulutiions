@@ -1,6 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
+import {loads} from './helpers/assets.mjs';
 
 /* The living backdrops behind the page headers.
  *
@@ -100,6 +101,12 @@ test('each of the three headers is wired to a backdrop, and no other', () => {
 
 test('the stylesheet is actually loaded, versioned by its contents', () => {
   const page = readFileSync('index.php', 'utf8');
-  assert.match(page, /av_asset\('\/assets\/avesta\/backdrop\.css'\)/,
-    'backdrop.css has to be linked, and through av_asset so the CDN cannot serve a stale copy');
+  // Reaches the page inside b-home.css since 29 November. Same property:
+  // the browser gets it, and av_bundle_css emits the bundle through
+  // av_asset so a change to this file cannot be served stale for a week.
+  assert.ok(loads(page, 'backdrop.css'),
+    'backdrop.css has to be loaded by index.php, directly or in a bundle');
+  assert.match(readFileSync('asset-bundles.php', 'utf8'),
+    /av_bundle_css[\s\S]{0,400}av_asset\(\$path\)/,
+    'and the bundle must be emitted through av_asset, or the CDN serves a stale copy');
 });

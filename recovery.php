@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/asset-version.php';
+require_once __DIR__ . '/asset-bundles.php';
 require_once __DIR__ . '/recovery-lib.php';
 av_session_start();
 header('Cache-Control: private, no-store');
@@ -61,9 +62,8 @@ $challenge = !$done && !empty($_SESSION[$slot]);
 $esc = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
-<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
+<?= av_bundle_css('account-head') ?>
+<?= av_bundle_js('account-head') ?>
 <meta name="robots" content="noindex,nofollow"><title>Account recovery · Avesta Enterprises</title>
 <link rel="icon" href="/icons/icon-192.png">
 <style>
@@ -73,7 +73,7 @@ main{width:100%;max-width:440px}header{color:#fff;text-align:center;margin-botto
 input{font:inherit;width:100%;padding:12px;border:1.5px solid #E3DED4;border-radius:9px;margin-bottom:16px}input:focus{outline:3px solid #D98E3B55;border-color:#D98E3B}
 button{font:inherit;font-weight:700;background:#163E33;color:#E9B06A;padding:12px;border:0;border-radius:9px;width:100%;cursor:pointer}a{color:#96591A}small{display:block;color:#66766F;margin-bottom:16px}
 .msg{padding:16px;border-radius:12px;background:#E8F4EE;margin-bottom:20px;line-height:1.65}.msg strong{display:block;color:#163E33;margin-bottom:3px}.error{background:#FBEAE8;color:#9d2a20}.help{border-top:1px solid #E3DED4;margin-top:22px;padding-top:16px;font-size:13px}
-</style><link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>"><link rel="stylesheet" href="<?= av_asset('/assets/avesta/sitewide-motion.css') ?>">
+</style><?= av_bundle_css('account-tail') ?>
 </head><body><main><header><h1>Avesta Enterprises</h1><a href="/">Back to the website</a></header><section class="card">
 <p class="eyebrow">Account</p><h2><?= $setup ? 'Set up recovery email' : ($done ? 'Password reset' : 'Forgot password') ?></h2>
 <?php if ($notice): ?><div class="msg" role="status" aria-live="polite"><strong><?= $done ? 'Success' : 'Check your email' ?></strong><?= $esc($notice) ?></div><?php endif; ?>

@@ -1,0 +1,647 @@
+/* Built by scripts/build-bundles.mjs from the files named below.
+   Do not edit: edit the parts, then rerun the builder. */
+/* device-base.css */
+/* Avesta — the device baseline.
+ *
+ * Every page the site serves loads this, and it holds only rules that are
+ * safe on any page: element selectors, no layout, no classes. There is a
+ * guard test (tests/device-base.test.mjs) that fails the build if an
+ * HTML-serving page stops linking it.
+ *
+ * It exists because these rules used to live in responsive.css, which four
+ * pages — account, downloads, employer and setup — never linked, because they
+ * are self-contained pages that do not use the shared .wrap/.header layout
+ * responsive.css is otherwise about. So on those four, on a phone:
+ *
+ *   iOS Safari inflated the text of any block it judged too narrow for the
+ *   viewport, so a heading came out at a size nobody chose and the line
+ *   beside it did not — words "distorted", in Gray's description.
+ *
+ *   Focusing a form field with text under 16px made iOS zoom the page in, and
+ *   iOS does not zoom back out afterwards. Everything from that point on is
+ *   measured against a viewport narrower than the device, which is why things
+ *   then clipped and misaligned until the page was reloaded. account.php,
+ *   employer.php and setup.php are the three pages that are mostly form.
+ *
+ *   A long unbreakable string — info@avesta.solutions, an NRC number, a URL —
+ *   had nothing letting it break, so it pushed its column wider than the
+ *   screen and the whole page scrolled sideways.
+ *
+ * None of that is visible at a desktop width, which is why it survived.
+ */
+
+/* Stop Safari resizing text on rotation, while leaving the visitor's own
+   pinch-zoom alone. `none` would disable that too and fails WCAG 1.4.4. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* anywhere, not break-word: only `anywhere` also lowers the element's
+   min-content width, which is what lets a grid or flex track shrink below its
+   longest word instead of overflowing the screen. */
+body { overflow-wrap: anywhere; }
+
+/* Nothing embedded is allowed to be wider than its column. */
+img, video, canvas, svg, iframe, embed, object { max-width: 100%; }
+img, video { height: auto; }
+
+/* A field with a fixed width or a long value is the other common way a form
+   pushes a page sideways. */
+input, select, textarea, button { min-width: 0; max-width: 100%; }
+
+/* Wide content that genuinely cannot wrap scrolls in its own box rather than
+   taking the page with it. */
+pre, table { max-width: 100%; }
+pre { overflow-x: auto; }
+
+@media screen and (max-width: 600px) {
+  /* 16px is the threshold below which iOS zooms on focus. Checkboxes, radios
+     and ranges have no text to set, and sizing them here would change the
+     control itself. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* stack-table.css */
+/* Data tables on a phone: every cell visible, nothing to swipe for.
+ *
+ * Until 29 November a wide table was dealt with by letting it scroll sideways
+ * inside its container. That keeps the markup simple and loses the point: on a
+ * 320px screen the calculator's repayment schedule was 440px wide in a 229px
+ * box, so "Estimated date" and "Amount" sat off the right-hand edge with no
+ * sign they were there. The amount — the one number somebody opens that page
+ * to read — was the furthest out of sight.
+ *
+ * It was not even the content doing it. `table{min-width:440px}` in styles.css
+ * and `.table-container table{min-width:720px}` in responsive.css FORCED every
+ * table past the width of every phone sold. Three columns of short strings
+ * would have fitted at 320px on their own.
+ *
+ * So below 640px a data table stops being a grid and becomes one block per
+ * row, each cell carrying its column name. Nothing is clipped, nothing is
+ * abbreviated, and there is nothing to scroll horizontally. The grid comes
+ * back at tablet width and up, where it fits.
+ *
+ * Only tables that can name their columns are stacked: device-layout.js adds
+ * .av-stack and the data-label attributes, and leaves a table with no header
+ * row alone, because a stacked row without labels is less readable than a
+ * scrolling grid, not more.
+ *
+ * Changing display on <table> parts drops the implicit table semantics in
+ * every current engine, which is why device-layout.js also writes explicit
+ * role="table"/"row"/"cell". Without those a screen reader loses the structure
+ * at exactly the width where the labels matter most.
+ */
+
+@media screen and (max-width: 640px) {
+
+  /* The forced widths above are the whole bug. They are overridden here rather
+   * than deleted at source because the desktop grid genuinely wants a floor —
+   * it just must not be a floor taller than the viewport. */
+  .av-stack,
+  .table-container .av-stack,
+  .table-wrap .av-stack,
+  .device-table-scroll .av-stack {
+    min-width: 0;
+    width: 100%;
+    display: block;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: .92rem;
+  }
+
+  /* A stacked table has nothing to scroll, so its container must not advertise
+   * a scrollbar or hold a stale scroll offset.
+   *
+   * Keyed on a class device-layout.js puts on the container, not :has(), which
+   * older Android WebViews do not support — and this rule is the one that must
+   * not silently fail, or the phone keeps a scrollbar under a table that no
+   * longer scrolls. Nothing is lost by requiring JS: the labels these rules
+   * depend on come from the same script. */
+  .av-stack-host {
+    overflow-x: visible;
+    max-width: 100%;
+  }
+
+  /* The header row is where the labels came from; it is redundant once each
+   * cell carries its own. Kept in the box rather than display:none so the
+   * explicit roles stay intact, and clipped the way .sr-only is. */
+  .av-stack > thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .av-stack > tbody,
+  .av-stack > tfoot { display: block; width: 100%; }
+
+  .av-stack > tbody > tr,
+  .av-stack > tfoot > tr {
+    display: block;
+    width: 100%;
+    margin: 0 0 12px;
+    padding: 4px 0;
+    border: 1px solid rgba(22, 62, 51, .16);
+    border-radius: 11px;
+    background: #fff;
+  }
+
+  .av-stack > tbody > tr:last-child { margin-bottom: 0; }
+
+  /* Flex, not grid, and the reason is the decoration cells carry.
+   *
+   * A grid cell puts ::before, the value and ::after in three grid areas, so
+   * the rates table's "cheapest per week" ✓ — a ::after on td.best — landed on
+   * a line of its own, centred, detached from the number it marks. In a flex
+   * row the value and its ✓ are adjacent items and stay together, and pushing
+   * the label with margin-right:auto gives the label-left / value-right shape
+   * without either one being a fixed width. */
+  .av-stack > tbody > tr > td,
+  .av-stack > tfoot > tr > td,
+  .av-stack > tbody > tr > th,
+  .av-stack > tfoot > tr > th {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 12px;
+    width: auto;
+    min-width: 0;
+    padding: 9px 13px;
+    border: 0;
+    border-bottom: 1px solid rgba(22, 62, 51, .09);
+
+    /* The reason words were breaking apart. th carries white-space:nowrap in
+     * both stylesheets, and several cells carry it inline; a stacked cell has
+     * a narrow column and must be free to wrap. */
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .av-stack > tbody > tr > :last-child,
+  .av-stack > tfoot > tr > :last-child { border-bottom: 0; }
+
+  /* The column name, taken from the header row.
+   *
+   * margin-right:auto is what produces the layout: the label keeps the left
+   * edge and everything after it is pushed to the right, so the value and any
+   * marker travel together. text-align is set explicitly because several
+   * tables right-align their numeric columns (.rate-table does, from
+   * :nth-child(n+2)) and the label would inherit that and sit ragged. */
+  .av-stack > tbody > tr > [data-label]::before,
+  .av-stack > tfoot > tr > [data-label]::before {
+    content: attr(data-label);
+    flex: 0 1 auto;
+    min-width: 0;
+    max-width: 62%;
+    margin-right: auto;
+    text-align: left;
+    font-size: .74rem;
+    font-weight: 700;
+    line-height: 1.5;
+    letter-spacing: .04em;
+    text-transform: uppercase;
+    color: #5c6b64;
+    overflow-wrap: anywhere;
+  }
+
+  /* A cell spanning the row — "no records yet", a totals line — has no single
+   * column to be named after, so it runs full width with no label. */
+  .av-stack > tbody > tr > [colspan]:not([colspan="1"]),
+  .av-stack > tfoot > tr > [colspan]:not([colspan="1"]) {
+    display: block;
+    text-align: center;
+    padding: 14px 13px;
+  }
+
+  /* An empty cell would otherwise render as a label with nothing beside it. */
+  .av-stack > tbody > tr > td:empty { display: none; }
+
+  /* Controls inside a cell get the full width of the value column rather than
+   * being squeezed into whatever is left. */
+  .av-stack > tbody > tr > td > .btn,
+  .av-stack > tbody > tr > td > button,
+  .av-stack > tbody > tr > td > select,
+  .av-stack > tbody > tr > td > input { max-width: 100%; }
+
+  /* Several cells hold a row of buttons; stacked, they need room to wrap. */
+  .av-stack > tbody > tr > td.actions,
+  .av-stack > tbody > tr > td[data-actions] {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 11px 13px;
+  }
+  .av-stack > tbody > tr > td.actions::before,
+  .av-stack > tbody > tr > td[data-actions]::before { flex: 1 0 100%; }
+}
+
+/* Strips of links and tabs that hide their own overflow.
+ *
+ * Same failure as the tables, different element. Each of these is a flex row
+ * with overflow-x:auto and nowrap children, so on a phone it silently cuts
+ * off everything past the right edge and gives no sign there is more. The
+ * measurements at 320px:
+ *
+ *   .subnav .wrap    501px of links in 277px — "Currency converter" and
+ *                    "Apply now" off screen. Applying is what the page is for.
+ *   .subnav-inner    same again on loans.php — "Apply", "About", "Contact".
+ *   .service-tabs    "Data & websites" ended at 481px and "Security &
+ *                    training" at 655px, on a 320px screen.
+ *
+ * They wrap on a phone now. It costs a row or two of height and buys a
+ * visitor who can see every section the site has. legal.php's own nav.tabs is
+ * fixed in that file's <style>, which loads after this one.
+ */
+@media screen and (max-width: 640px) {
+  .subnav .wrap,
+  .subnav-inner,
+  .service-tabs {
+    flex-wrap: wrap;
+    overflow-x: visible;
+    gap: 6px 18px;
+  }
+
+  .subnav .wrap a,
+  .subnav-inner > * {
+    padding-top: 7px;
+    padding-bottom: 7px;
+    /* A usable touch target without a 44px-tall row for every line: the link
+       keeps its text height and takes the rest from the gap around it. */
+    min-height: 32px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  /* These are pills with their own 44px height; they only need to wrap. */
+  .service-tabs { padding-bottom: 4px; }
+  .service-tabs [role="tab"] { padding: 0 14px; }
+}
+
+/* Tables are read, not swiped, on paper. */
+@media print {
+  .av-stack { min-width: 0 !important; }
+  .table-container, .table-wrap, .device-table-scroll { overflow: visible !important; }
+}
+
+/* software-hub.css */
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+:root{
+  --hub-bg:#f7f4eb;
+  --hub-surface:#fcfaf5;
+  --hub-ink:#18352c;
+  --hub-muted:#67786f;
+  --hub-line:#ddd7c7;
+  --hub-green:#234f3f;
+  --hub-green-2:#163e33;
+  --hub-gold:#c6a64c;
+  --hub-blue:#4f7891;
+  --hub-shadow:0 20px 50px rgba(24,53,44,.10);
+  --hub-radius:22px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);font-family:"DM Sans",sans-serif}
+.software-hub-page a{text-decoration:none;color:inherit}
+.software-hub-page button{font:inherit}
+.hub-shell{min-height:100vh;background:radial-gradient(circle at 80% -10%,rgba(198,166,76,.20),transparent 28%),radial-gradient(circle at -10% 18%,rgba(79,120,145,.14),transparent 24%),var(--hub-bg)}
+.hub-topbar{position:sticky;top:0;z-index:30;backdrop-filter:blur(18px);background:rgba(247,244,235,.90);border-bottom:1px solid rgba(221,215,199,.82)}
+.hub-topbar-inner{max-width:1240px;margin:auto;min-height:76px;padding:0 24px;display:flex;align-items:center;gap:22px}
+.hub-brand{display:flex;align-items:center;gap:12px;font-family:"Manrope",sans-serif;font-weight:800;letter-spacing:.03em}
+.hub-brand-mark{width:40px;height:40px;border-radius:13px;background:var(--hub-green);color:#fff;display:grid;place-items:center;font-weight:800;box-shadow:0 10px 22px rgba(35,79,63,.18)}
+.hub-brand small{display:block;font-size:10px;letter-spacing:.17em;color:var(--hub-muted);font-weight:700;margin-top:1px}
+.hub-nav{margin-left:auto;display:flex;align-items:center;gap:8px}
+.hub-nav a{padding:10px 13px;border-radius:12px;color:var(--hub-muted);font-size:14px;font-weight:600}
+.hub-nav a:hover,.hub-nav a:focus-visible{background:#fff;color:var(--hub-green);outline:none}
+.hub-nav .hub-home{border:1px solid var(--hub-line);background:rgba(255,255,255,.62);color:var(--hub-green)}
+.hub-main{max-width:1240px;margin:auto;padding:54px 24px 72px}
+.hub-hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(320px,.75fr);gap:34px;align-items:stretch;margin-bottom:38px}
+.hub-hero-copy{padding:38px 4px 30px 2px}
+.hub-kicker{display:inline-flex;align-items:center;gap:8px;font:600 12px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.11em;color:var(--hub-green)}
+.hub-kicker:before{content:"";width:26px;height:2px;background:var(--hub-gold);border-radius:999px}
+.hub-hero h1{font:800 clamp(42px,6.5vw,78px)/.98 "Manrope",sans-serif;letter-spacing:-.055em;margin:20px 0 22px;max-width:850px}
+.hub-hero h1 span{color:var(--hub-green)}
+.hub-hero p{font-size:18px;line-height:1.7;color:var(--hub-muted);max-width:720px;margin:0}
+.hub-hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.hub-button{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:48px;padding:0 18px;border-radius:14px;border:1px solid transparent;font-weight:700;font-size:14px;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.hub-button:hover{transform:translateY(-2px)}
+.hub-button.primary{background:var(--hub-green);color:white;box-shadow:0 12px 24px rgba(35,79,63,.18)}
+.hub-button.secondary{background:rgba(255,255,255,.74);border-color:var(--hub-line);color:var(--hub-green)}
+.hub-hero-panel{border:1px solid var(--hub-line);border-radius:var(--hub-radius);padding:25px;background:linear-gradient(155deg,#21493b,#17372e);color:white;box-shadow:var(--hub-shadow);position:relative;overflow:hidden}
+.hub-hero-panel:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-95px;top:-90px;background:rgba(198,166,76,.18)}
+.hub-status-title{margin:0;font:700 13px/1.2 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:#eadcae;position:relative;z-index:1}
+.hub-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;position:relative;z-index:1}
+.hub-stat{padding:17px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10)}
+.hub-stat strong{font:800 30px/1 "Manrope",sans-serif;display:block;margin-bottom:7px}
+.hub-stat strong.word{font-size:21px;letter-spacing:-.02em}
+.hub-stat span{font-size:12px;color:#dbe6df}
+.hub-panel-note{position:relative;z-index:1;margin-top:18px;font-size:13px;line-height:1.55;color:#dbe6df}
+.hub-section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:30px 0 18px}
+.hub-section-head h2{font:800 28px/1.15 "Manrope",sans-serif;margin:0;letter-spacing:-.03em}
+.hub-section-head p{margin:0;color:var(--hub-muted);font-size:14px;max-width:560px;line-height:1.6}
+.hub-products{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.hub-product{position:relative;border:1px solid var(--hub-line);background:rgba(252,250,245,.86);border-radius:var(--hub-radius);padding:22px;min-height:330px;display:flex;flex-direction:column;box-shadow:0 8px 26px rgba(24,53,44,.045);transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;overflow:hidden}
+.hub-product:hover{transform:translateY(-4px);box-shadow:var(--hub-shadow);border-color:#cbc19f}
+.hub-product.featured{background:linear-gradient(150deg,#204c3c,#17382f);color:white;border-color:#315f4e}
+.hub-product.featured .hub-product-desc,.hub-product.featured .hub-meta,.hub-product.featured .hub-feature-list{color:#dbe6df}
+.hub-product.featured .hub-chip{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.14);color:#f2e8c9}
+.hub-product-top{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.hub-product-icon{width:50px;height:50px;border-radius:16px;display:grid;place-items:center;background:#edf0e7;color:var(--hub-green);font:800 18px/1 "Manrope",sans-serif;border:1px solid #e0dfd4}
+.hub-product.featured .hub-product-icon{background:rgba(198,166,76,.16);border-color:rgba(198,166,76,.28);color:#ead482}
+.hub-chip{display:inline-flex;align-items:center;border:1px solid var(--hub-line);background:#f2efe6;border-radius:999px;padding:7px 10px;font:600 10px/1 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:var(--hub-green)}
+.hub-product h3{font:800 24px/1.15 "Manrope",sans-serif;margin:23px 0 10px;letter-spacing:-.025em}
+.hub-product-desc{margin:0;color:var(--hub-muted);font-size:14px;line-height:1.65}
+.hub-meta{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0;color:var(--hub-muted);font-size:11px;font-family:"IBM Plex Mono",monospace}
+.hub-feature-list{margin:0 0 20px;padding:0;list-style:none;color:var(--hub-muted);font-size:13px;line-height:1.6}
+.hub-feature-list li{position:relative;padding-left:18px;margin:5px 0}
+.hub-feature-list li:before{content:"";width:6px;height:6px;border-radius:50%;background:var(--hub-gold);position:absolute;left:0;top:.58em}
+.hub-product-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:auto}
+.hub-product-actions .hub-button{min-height:42px;padding:0 14px;font-size:12px}
+.hub-product.featured .hub-button.primary{background:var(--hub-gold);color:#17382f;box-shadow:none}
+.hub-product.featured .hub-button.secondary{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.15);color:white}
+.hub-support{margin-top:34px;border:1px solid var(--hub-line);border-radius:var(--hub-radius);background:rgba(255,255,255,.56);padding:25px;display:grid;grid-template-columns:1fr auto;gap:24px;align-items:center}
+.hub-support h2{font:800 22px/1.2 "Manrope",sans-serif;margin:0 0 7px}
+.hub-support p{margin:0;color:var(--hub-muted);line-height:1.6;font-size:14px}
+.hub-footer{border-top:1px solid var(--hub-line);margin-top:52px;padding:25px 0 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--hub-muted);font-size:13px}
+/* These sat at 17px tall. Padding rather than font-size, so the footer
+   keeps its scale and the hit area still clears 24px. */
+.hub-footer a{display:inline-flex;align-items:center;min-height:24px;padding:2px 4px;margin:0 -4px;color:var(--hub-green);font-weight:700}
+@media(max-width:900px){.hub-hero{grid-template-columns:1fr}.hub-products{grid-template-columns:1fr 1fr}.hub-nav a:not(.hub-home){display:none}.hub-main{padding-top:36px}.hub-hero-copy{padding-top:20px}.hub-hero h1{font-size:clamp(40px,10vw,64px)}}
+@media(max-width:640px){.hub-topbar-inner{padding:0 16px;min-height:68px}.hub-main{padding:28px 16px 48px}.hub-brand small{display:none}.hub-products{grid-template-columns:1fr}.hub-section-head{align-items:flex-start;flex-direction:column;gap:8px}.hub-status-grid{grid-template-columns:1fr 1fr}.hub-support{grid-template-columns:1fr}.hub-support .hub-button{width:100%}.hub-product{min-height:0}.hub-hero p{font-size:16px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hub-button,.hub-product{transition:none}.hub-product:hover,.hub-button:hover{transform:none}}
+
+
+/* Compact, reusable product tab system */
+.hub-catalogue{scroll-margin-top:92px}
+.hub-product-tabs{list-style:none;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:9px;border:1px solid var(--hub-line);border-radius:18px;background:rgba(255,255,255,.48);box-shadow:0 8px 28px rgba(24,53,44,.04)}
+.hub-product-tabs>li{display:flex;min-width:0}
+.hub-product-tab{flex:1 1 auto;width:100%;min-width:0;border:1px solid transparent;background:transparent;color:var(--hub-muted);border-radius:14px;min-height:72px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.hub-product-tab:hover,.hub-product-tab:focus-visible{background:rgba(255,255,255,.76);color:var(--hub-green);outline:none}
+.hub-tab-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:#edf0e7;color:var(--hub-green);font:800 14px/1 "Manrope",sans-serif}
+.hub-tab-copy{min-width:0;display:grid;gap:3px}
+.hub-tab-copy strong{font:800 14px/1.2 "Manrope",sans-serif;overflow-wrap:anywhere}
+.hub-tab-copy small{font:600 10px/1.2 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;opacity:.76}
+.hub-product-panels{margin-top:14px}
+/* A closed <dialog> is display:none by the browser's own stylesheet. Setting
+   any display on the bare class overrides that and lays all nine panels out
+   at the foot of the page, stacked on each other — which is exactly what
+   happened when these stopped being <article>s. The geometry therefore lives
+   on [open] and nowhere else, and this says so out loud. */
+.hub-product-panel:not([open]){display:none}
+.hub-product-panel{border:1px solid var(--hub-line);background:rgba(252,250,245,.9);border-radius:var(--hub-radius);box-shadow:0 10px 30px rgba(24,53,44,.05)}
+.hub-product-panel.featured{background:linear-gradient(150deg,#204c3c,#17382f);color:white;border-color:#315f4e}
+.hub-product-panel.featured .hub-product-desc,.hub-product-panel.featured .hub-meta,.hub-product-panel.featured .hub-feature-list{color:#dbe6df}
+.hub-product-panel.featured .hub-chip{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.14);color:#f2e8c9}
+.hub-product-panel.featured .hub-product-icon{background:rgba(198,166,76,.16);border-color:rgba(198,166,76,.28);color:#ead482}
+.hub-product-panel.featured .hub-button.primary{background:var(--hub-gold);color:#17382f;box-shadow:none}
+.hub-product-panel.featured .hub-button.secondary{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.15);color:white}
+.hub-product-panel h3{font:800 30px/1.1 "Manrope",sans-serif;margin:18px 0 10px;letter-spacing:-.03em}
+.hub-product-panel-side{display:flex;flex-direction:column}
+.hub-product-panel .hub-product-actions{margin-top:14px}
+@media(max-width:760px){.hub-product-tabs{padding:7px}}
+
+@media(max-width:1000px){.hub-product-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.hub-product-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-product-tab{min-height:60px}}
+@media(max-width:420px){.hub-product-tabs{grid-template-columns:1fr}.hub-status-grid{grid-template-columns:1fr}}
+
+/* ── status, and what a card is honestly offering ───────────────────────── */
+/* Added 28 Nov 2026, when four of six products had a Download button
+   pointing at a file that had never been committed. The chip says which
+   state a product is really in, so nobody clicks into a 404. */
+.hub-status {
+  display: inline-flex; align-items: center; gap: 6px;
+  margin-left: 8px; padding: 4px 11px;
+  border-radius: 999px; font-size: .74rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  border: 1px solid currentColor;
+}
+.hub-status::before {
+  content: ""; width: 7px; height: 7px; border-radius: 999px;
+  background: currentColor; flex: none;
+}
+.hub-status[data-tone="ok"]   { color: #1E7A4F; }
+.hub-status[data-tone="ask"]  { color: #A9661F; }
+.hub-status[data-tone="soon"] { color: #5A6B78; }
+
+/* The pulse marks the one you can actually take away right now. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-status[data-tone="ok"]::before { animation: hub-live 2.4s ease-in-out infinite; }
+}
+@keyframes hub-live {
+  0%, 100% { opacity: 1;   transform: scale(1); }
+  50%      { opacity: .45; transform: scale(.8); }
+}
+
+.hub-note {
+  margin: 10px 0 0; font-size: .82rem; line-height: 1.45;
+  color: var(--muted, #5c7068);
+}
+
+/* ── the panel arriving ─────────────────────────────────────────────────── */
+/* Only ever an entrance: it runs once when a tab is opened, so nothing on
+   this page is permanently in motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .hub-product-panel[open] { animation: hub-enter 420ms cubic-bezier(.22,.61,.36,1) both; }
+  .hub-product-panel[open] .hub-feature-list li {
+    animation: hub-enter 380ms cubic-bezier(.22,.61,.36,1) both;
+  }
+  .hub-product-panel[open] .hub-feature-list li:nth-child(1) { animation-delay: 90ms; }
+  .hub-product-panel[open] .hub-feature-list li:nth-child(2) { animation-delay: 160ms; }
+  .hub-product-panel[open] .hub-feature-list li:nth-child(3) { animation-delay: 230ms; }
+  .hub-product-tab:hover .hub-product-icon, .hub-product-panel[open] .hub-product-icon {
+    transition: transform 320ms cubic-bezier(.22,.61,.36,1);
+  }
+  .hub-tab:hover .hub-product-icon { transform: translateY(-2px) rotate(-3deg); }
+}
+@keyframes hub-enter {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── product details as a panel over the page ─────────────────────────────
+   These were tabs whose panel opened below the row, so choosing a product
+   pushed the page down and you scrolled to read it and scrolled back to try
+   another. They are now real <dialog> elements: Escape, focus held inside
+   and an inert background all come from the element rather than from script.
+   What is here is only how it looks. */
+.hub-product-panel[open]{
+  position:fixed;inset:0;margin:auto;
+  width:min(760px,calc(100vw - 32px));max-height:min(88vh,900px);
+  overflow:auto;-webkit-overflow-scrolling:touch;
+  border:none;border-radius:var(--radius,14px);padding:0 0 26px;
+  background:var(--paper,#fff);color:var(--ink,#162e27);
+  box-shadow:0 30px 90px #0b241c59;
+  /* The inline panel was a two-column grid across the full page width. In a
+     760px dialog that leaves a dead column, and the close button lands in
+     it, so the dialog stacks instead. */
+  display:block;
+}
+.hub-product-panel[open] .hub-product-panel-main,
+.hub-product-panel[open] .hub-product-panel-side{padding:0 26px}
+.hub-product-panel[open] .hub-product-panel-side{margin-top:22px;padding-top:22px;border-top:1px solid var(--hub-line)}
+.hub-product-panel.featured .hub-product-panel-side{border-top-color:rgba(255,255,255,.14)}
+.hub-product-panel::backdrop{background:#0d2a2199;backdrop-filter:blur(2px)}
+@media (prefers-reduced-motion: no-preference){
+  .hub-product-panel[open]{animation:hub-panel-in .18s cubic-bezier(.22,1,.36,1)}
+  .hub-product-panel::backdrop{animation:hub-fade-in .18s ease}
+}
+@keyframes hub-panel-in{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes hub-fade-in{from{opacity:0}to{opacity:1}}
+
+/* The close control, pinned so it stays reachable while the panel scrolls. */
+.hub-dialog-close{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;
+  padding:10px 10px 0;margin:0;background:linear-gradient(var(--paper,#fff) 70%,transparent)}
+.hub-dialog-close button{
+  width:40px;height:40px;min-width:40px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line,#dbe4df);background:var(--paper,#fff);
+  color:var(--ink,#162e27);font-size:1.4rem;line-height:1;
+}
+.hub-dialog-close button:hover{background:var(--green,#163e33);color:#fff;border-color:var(--green,#163e33)}
+.hub-dialog-close button:focus-visible{outline:3px solid var(--gold,#d98e3b);outline-offset:2px}
+
+/* The page behind must not scroll under the panel; <dialog> does not do this. */
+html.hub-dialog-open,html.hub-dialog-open body{overflow:hidden}
+
+/* The trigger is a button that opens a panel, not a tab that reveals one. */
+.hub-product-tab[aria-haspopup="dialog"]{cursor:pointer}
+
+@media (max-width:620px){
+  /* A sheet up from the bottom rather than a centred box: a box with
+     slivers of page either side is harder to read and easier to dismiss by
+     accident, but forcing the full height left half a white screen under a
+     short product. The sheet takes the height its content needs, caps at
+     92vh and scrolls past that, and its rounded top edge says which way it
+     came from — so it reads the same whether the product has three features
+     or ten. */
+  .hub-product-panel[open]{
+    /* The base rule pins inset:0. With top AND bottom pinned, height:auto
+       still stretches to fill — releasing the top is what lets the sheet
+       take the height its content asks for. */
+    top:auto;right:0;bottom:0;left:0;
+    width:100vw;max-width:100vw;
+    margin:0;
+    height:auto;max-height:92vh;
+    border-radius:18px 18px 0 0;
+    padding-bottom:max(26px,env(safe-area-inset-bottom));
+  }
+}
+
+/* sitewide-motion.css */
+/* Avesta sitewide optional motion. CSS-only, no business-logic dependency. */
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+  body.software-hub-page :is(.hub-product-card,.hub-stat,.hub-feature,.hub-panel,.software-tab),
+  body:not(.software-hub-page) :is(.card,.service-card,.feature-card,.dashboard-card,.stat-card,.panel) {
+    transition: transform 180ms ease, box-shadow 180ms ease;
+  }
+  body.software-hub-page :is(.hub-product-card,.hub-stat,.hub-feature,.hub-panel):hover,
+  body:not(.software-hub-page) :is(.card,.service-card,.feature-card,.dashboard-card,.stat-card,.panel):hover {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 30px rgba(13,50,40,.12);
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body.software-hub-page :is(.hub-product-card,.hub-stat,.hub-feature,.hub-panel,.software-tab),
+  body:not(.software-hub-page) :is(.card,.service-card,.feature-card,.dashboard-card,.stat-card,.panel) {
+    transition: none !important;
+    transform: none !important;
+  }
+}
+
+/* backdrop.css */
+/* Avesta — living backdrops for the page headers.
+ *
+ * Any header can carry one: put data-backdrop="home|lending|it" on it. It
+ * started out scoped to .hero and was widened when the software hub wanted
+ * the same treatment.
+ *
+ * Drawn with gradients and moved with one transform, so there is no image to
+ * download, no canvas, no JavaScript and no animation loop: the compositor
+ * does the whole thing on its own thread. The entire file is a couple of
+ * kilobytes and costs a visitor nothing on mobile data.
+ *
+ * Each pattern is a 46px tile and each drift moves by exactly 46px, so the
+ * loop closes on itself and never jumps. Change one number and you have to
+ * change the other — a test checks that they still agree.
+ *
+ * The one hard rule: a backdrop sits behind words that tell somebody what a
+ * loan costs. Every colour here is a low-alpha wash chosen to leave the text
+ * contrast where it was, and the accessibility audit is re-run after any
+ * change to this file.
+ */
+
+[data-backdrop] {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;              /* the drifting layer is deliberately oversized */
+}
+
+/* Everything the visitor reads stays above the pattern. */
+[data-backdrop] > * { position: relative; z-index: 1; }
+
+[data-backdrop]::before {
+  content: "";
+  position: absolute;
+  /* Oversized by one tile on every side so the drift never exposes an edge. */
+  top: -46px; right: -46px; bottom: -46px; left: -46px;
+  z-index: 0;
+  pointer-events: none;
+  animation: av-drift-up 44s linear infinite;
+  will-change: transform;
+}
+
+@keyframes av-drift-up   { from { transform: translate3d(0, 0, 0); }
+                           to   { transform: translate3d(0, -46px, 0); } }
+@keyframes av-drift-diag { from { transform: translate3d(0, 0, 0); }
+                           to   { transform: translate3d(-46px, -46px, 0); } }
+
+/* ── the front door: gold motes, barely there ───────────────────────────── */
+.hero[data-backdrop="home"]::before {
+  background-image: radial-gradient(circle at center, rgba(217,142,59,.20) 1.3px, transparent 1.4px);
+  background-size: 46px 46px;
+  animation-duration: 44s;
+}
+
+/* ── lending: motes rising, two layers at different speeds ──────────────── */
+.hero[data-backdrop="lending"]::before {
+  background-image:
+    radial-gradient(circle at center, rgba(217,142,59,.34) 1.5px, transparent 1.6px),
+    radial-gradient(circle at center, rgba(217,142,59,.14) 1px,   transparent 1.1px);
+  background-size: 46px 46px, 23px 23px;
+  animation-duration: 30s;
+}
+
+/* ── IT: a faint network, drifting across ───────────────────────────────── */
+.hero[data-backdrop="it"]::before {
+  background-image:
+    linear-gradient(rgba(91,155,255,.11) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(91,155,255,.11) 1px, transparent 1px),
+    radial-gradient(circle at center, rgba(91,155,255,.40) 1.7px, transparent 1.8px);
+  background-size: 46px 46px;
+  animation-name: av-drift-diag;
+  animation-duration: 40s;
+}
+
+/* A phone has less room and a smaller battery; a tighter, calmer pattern. */
+@media (max-width: 680px) {
+  [data-backdrop]::before { animation-duration: 60s; opacity: .8; }
+}
+
+/* Asked to hold still, it holds still — the texture stays, the drift stops. */
+@media (prefers-reduced-motion: reduce) {
+  [data-backdrop]::before { animation: none; }
+}

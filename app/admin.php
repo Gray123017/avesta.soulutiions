@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../asset-version.php';
+require_once __DIR__ . '/../asset-bundles.php';
 /**
  * Second line of defence. .htaccess is not honoured by nginx, and some hosts
  * ignore it entirely — so this file guards itself rather than trusting the
@@ -21,8 +22,8 @@ echo '<script>window.AV_USER=' . json_encode([
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<?= av_bundle_css('admin-head') ?>
+<?= av_bundle_js('admin-head') ?>
 <title>Avesta Enterprises — Admin Portal</title>
 <style>
 :root{
@@ -959,9 +960,7 @@ window.avFetchJson = async function (url, opts, ms) {
 .acct-temp code{display:block;font-size:16pt;font-weight:800;letter-spacing:1px;
   color:var(--av-gold-light,#E8AE6E);margin:8px 0;font-family:ui-monospace,Menlo,Consolas,monospace}
 </style>
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>">
-<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/sitewide-motion.css') ?>">
+<?= av_bundle_css('admin-tail') ?>
 </head>
 <body>
 
