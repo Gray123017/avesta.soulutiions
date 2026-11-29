@@ -25,6 +25,10 @@ function boot() {
     enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true } });
 
   w.document.body.innerHTML =
+    /* The chooser moved out of step one on 29 November, when the application
+       became a panel that opens over it rather than a form unrolling beneath
+       it. It is still the same markup, just no longer nested in wiz-1. */
+    section('<div class="f-section" id="applicant-category-section">', '<dialog id="apply-dialog"') +
     section('<div class="wiz-panel active" id="wiz-1">', '<!-- ═══ STEP 2') +
     section('<!-- ═══ STEP 4', '<!-- ═══ STEP 5');
 
@@ -208,6 +212,10 @@ test('with no published categories the form behaves exactly as it did before',
   const w = new Window({ settings: {
     enableJavaScriptEvaluation: true, suppressInsecureJavaScriptEnvironmentWarning: true } });
   w.document.body.innerHTML =
+    /* The chooser moved out of step one on 29 November, when the application
+       became a panel that opens over it rather than a form unrolling beneath
+       it. It is still the same markup, just no longer nested in wiz-1. */
+    section('<div class="f-section" id="applicant-category-section">', '<dialog id="apply-dialog"') +
     section('<div class="wiz-panel active" id="wiz-1">', '<!-- ═══ STEP 2') +
     section('<!-- ═══ STEP 4', '<!-- ═══ STEP 5');
   w.AV_CATEGORIES = null;                 // the file was unreadable on the server

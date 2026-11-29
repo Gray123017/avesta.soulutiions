@@ -389,13 +389,16 @@ nav{position:fixed;top:0;width:100%;background:rgba(22,62,51,.97);backdrop-filte
 /* ── APPLY (FORM) ────────────────────────────────────────────────────────── */
 #tab-apply{background:var(--lgray);padding:50px 32px}
 .form-card{background:white;border-radius:16px;box-shadow:0 12px 48px rgba(0,0,0,.1),0 3px 10px rgba(0,0,0,.06);max-width:900px;margin:0 auto;overflow:hidden}
-.form-header{background:var(--navy);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--gold);flex-wrap:wrap;gap:10px}
+.form-header{--gold:#E9B06A;background:var(--navy);padding:20px 28px;display:flex;align-items:center;justify-content:space-between;border-bottom:3px solid var(--gold);flex-wrap:wrap;gap:10px}
 .form-header h2{color:white;font-size:14pt}
 .form-header span{color:var(--gold);font-size:8.5pt}
 .form-body{padding:28px}
 .f-section{margin-bottom:28px}
 .f-head{font-size:10.5pt;font-weight:bold;color:var(--navy);text-transform:uppercase;border-bottom:2px solid var(--gold);padding-bottom:5px;margin-bottom:14px;letter-spacing:.5px}
-.f-sub{font-size:9.5pt;font-weight:bold;color:var(--gold);margin:12px 0 8px}
+/* --gold on white is 2.66:1 at this size. These are the subheadings that
+   tell an applicant which part of the form they are in, so they have to be
+   readable; --gold-deep is the same brand family at 5.61:1. */
+.f-sub{font-size:9.5pt;font-weight:bold;color:var(--gold-deep,#96591A);margin:12px 0 8px}
 .f-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
 .f-group{display:flex;flex-direction:column}
 .f-group.full{grid-column:1/-1}
@@ -428,12 +431,34 @@ nav{position:fixed;top:0;width:100%;background:rgba(22,62,51,.97);backdrop-filte
 .dt-tag{font-size:7.5pt;color:#888;margin-top:2px}
 .method-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-top:8px}
 .method-card{display:flex;flex-direction:column;align-items:center;gap:4px;padding:12px 8px;border:1.5px solid var(--mgray);border-radius:8px;cursor:pointer;transition:all .2s;text-align:center;background:white}
-.method-card input[type=radio]{display:none}
+/* display:none took these radios out of the tab order AND out of the
+   accessibility tree, so none of the twenty-one choices on this page — how
+   you are applying, your security type, how you will repay — could be
+   reached with a keyboard or announced by a screen reader at all. The card
+   looked clickable and was, with a mouse; with a keyboard a borrower could
+   not apply.
+
+   Clipped instead of hidden: the control stays real and focusable, the card
+   stays the thing you see, and :focus-within puts the ring on the card so
+   you can tell where you are. */
+.method-card input[type=radio]{
+  position:absolute;width:1px;height:1px;margin:0;padding:0;
+  opacity:0;pointer-events:none;
+}
+.method-card{position:relative}
+.method-card:focus-within{
+  border-color:var(--navy);
+  box-shadow:0 0 0 3px rgba(39,106,172,.45);
+  outline:none;
+}
+.method-card:has(input:focus-visible){box-shadow:0 0 0 3px rgba(39,106,172,.6)}
 .method-card:hover{border-color:var(--gold);background:rgba(217,142,59,.06)}
 .method-card:has(input:checked){border-color:var(--gold);background:rgba(217,142,59,.12);box-shadow:0 0 0 2px rgba(217,142,59,.25)}
 .mc-icon{font-size:18pt}
 .mc-name{font-size:9pt;font-weight:bold;color:var(--navy)}
-.mc-desc{font-size:7.5pt;color:#888;line-height:1.3}
+/* #888 is 3.2:1 on the card's cream, and this line is what distinguishes
+   "Salary Check-off" from "Employer Letter". */
+.mc-desc{font-size:7.5pt;color:#646464;line-height:1.3}
 .method-card.mc-light{background:var(--lgray)}
 .method-card.mc-light:has(input:checked){background:rgba(217,142,59,.12)}
 .method-detail{margin-top:10px;padding:12px 16px;border-radius:6px;border:1.5px solid var(--gold);background:rgba(217,142,59,.06);font-size:9pt;color:var(--navy);line-height:1.7}
@@ -452,7 +477,7 @@ nav{position:fixed;top:0;width:100%;background:rgba(22,62,51,.97);backdrop-filte
 .upload-item.has-file .upload-hint{display:none}
 .upload-required::after{content:' *';color:#c0392b}
 .f-group[data-req="1"] > label::after{content:' *';color:#c0392b;font-weight:bold}
-.opt-tag{color:#999;font-weight:normal;font-size:7pt;text-transform:none;letter-spacing:0}
+.opt-tag{color:#6a6a6a;font-weight:normal;font-size:7pt;text-transform:none;letter-spacing:0}
 .doc-note{font-size:8pt;color:#888;font-style:italic;margin-top:10px}
 .sig-row2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
 .sig-box2{border-radius:6px;padding:16px}
@@ -544,7 +569,9 @@ footer{background:var(--navy);border-top:1px solid rgba(217,142,59,.35);box-shad
 .wiz-fill-bar{position:absolute;bottom:0;left:0;height:3px;background:linear-gradient(90deg,var(--gold),#f0b45a);transition:width .4s cubic-bezier(.22,.61,.36,1);border-radius:0 2px 0 0}
 .wp-step{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:64px;position:relative}
 .wp-circle{width:32px;height:32px;border-radius:50%;background:white;border:2px solid #ddd;display:flex;align-items:center;justify-content:center;font-size:9pt;font-weight:bold;color:#999;transition:all .3s cubic-bezier(.22,.61,.36,1);flex-shrink:0}
-.wp-label{font-size:7pt;color:#999;text-transform:uppercase;letter-spacing:.5px;text-align:center;white-space:nowrap}
+/* #999 is 2.85:1, and at 7pt these are the step names telling somebody how
+   far through a five-step application they are. */
+.wp-label{font-size:7pt;color:#6a6a6a;text-transform:uppercase;letter-spacing:.5px;text-align:center;white-space:nowrap}
 .wp-line{height:2px;background:var(--mgray);flex:1;min-width:20px;margin:0 -2px;margin-bottom:18px;transition:background .2s}
 .wp-step.done .wp-circle{background:var(--gold);border-color:var(--gold);color:var(--navy);box-shadow:0 0 0 3px rgba(217,142,59,.2)}
 .wp-step.done .wp-label{color:var(--gold)}
@@ -558,7 +585,7 @@ footer{background:var(--navy);border-top:1px solid rgba(217,142,59,.35);box-shad
 .mc-why{display:block;width:100%;margin-top:8px;font-size:8pt;line-height:1.6;color:#7a6a46}
 .wiz-nav{background:var(--lgray);border-top:2px solid var(--gold);padding:14px 28px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .wiz-nav .left-grp,.wiz-nav .right-grp{display:flex;gap:10px;align-items:center}
-.field-counter{font-size:8.5pt;color:#888}
+.field-counter{font-size:8.5pt;color:#646464}
 .field-counter.ok{color:#198754;font-weight:bold}
 .btn-nav{border:none;padding:11px 26px;border-radius:5px;font-family:Arial,sans-serif;font-size:9.5pt;font-weight:bold;cursor:pointer;transition:all .2s}
 .btn-nav-next{background:var(--navy);color:white}
@@ -1025,6 +1052,84 @@ button:active:not(:disabled),.btn:active:not(:disabled){transform:scale(.975)}
 </style>
 
 <!-- ═══ AVESTA — PUBLIC SITE REFINEMENT ════════════════════════════════ -->
+<style id="av-apply-dialog">
+/* The loan application, as a panel over the chooser.
+ *
+ * Gray asked for the three ways of applying to open their own panel rather
+ * than unroll one long form under the question. It is a real <dialog>, so
+ * Escape, the focus trap and the inert background behind it come from the
+ * element and not from script.
+ *
+ * It is NOT dismissed by clicking the backdrop. Everywhere else on the site
+ * that is the friendly behaviour; here it would throw away a part-filled
+ * loan application on a stray tap. Escape and the close button are both
+ * deliberate, and both save the draft on the way out.
+ */
+.apply-dialog{
+  padding:0;border:none;background:transparent;
+  /* inset:0 + margin:auto is what centres a <dialog>; setting a width
+     without the margin pins it to the left edge. */
+  inset:0;margin:auto;
+  width:min(1080px,calc(100vw - 32px));max-width:100vw;
+  max-height:min(92vh,980px);
+  overflow:visible;
+}
+.apply-dialog::backdrop{background:#0b241ccc;backdrop-filter:blur(3px)}
+/* The page behind must not scroll under the panel. */
+html.apply-dialog-open,html.apply-dialog-open body{overflow:hidden}
+
+/* The bar is sticky so the way out is reachable from anywhere in a form
+   five steps long. */
+.apply-dialog-bar{
+  position:sticky;top:0;z-index:5;
+  display:flex;align-items:center;gap:16px;
+  padding:14px 20px;
+  background:var(--av-navy,#163E33);color:#fff;
+  border-radius:14px 14px 0 0;
+}
+.adb-titles{display:grid;gap:2px;min-width:0}
+.adb-kicker{font-size:8pt;letter-spacing:.18em;text-transform:uppercase;color:#e3c99a}
+#apply-dialog-title{font-size:12pt;font-weight:800;letter-spacing:-.2px;overflow-wrap:anywhere}
+.adb-close{
+  margin-left:auto;flex:0 0 auto;
+  width:38px;height:38px;min-width:38px;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.28);border-radius:50%;
+  background:rgba(255,255,255,.08);color:#fff;
+  font-size:21px;line-height:1;cursor:pointer;
+}
+.adb-close:hover{background:rgba(255,255,255,.18)}
+.adb-close:focus-visible{outline:3px solid #E9B06A;outline-offset:2px}
+
+/* Everything under the bar scrolls as one, so the progress bar, the step and
+   the Back/Next row stay in the same relationship they had on the page. */
+.apply-dialog > :not(.apply-dialog-bar){background:var(--av-paper,#fff)}
+.apply-dialog{display:flex;flex-direction:column}
+.apply-dialog > .apply-dialog-bar{flex:0 0 auto}
+.apply-dialog > #wizard-progress{flex:0 0 auto}
+.apply-dialog > .form-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
+.apply-dialog > .wiz-nav{flex:0 0 auto;border-radius:0 0 14px 14px}
+
+@media (max-width:820px){
+  /* Full screen on a phone: a five-step form with uploads in a floating box
+     with slivers of page either side is harder to use, not friendlier. */
+  .apply-dialog{
+    width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;
+    margin:0;
+  }
+  .apply-dialog-bar{border-radius:0}
+  .apply-dialog > .wiz-nav{
+    border-radius:0;
+    padding-bottom:max(12px,env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference){
+  .apply-dialog[open]{animation:apply-dialog-in .2s cubic-bezier(.22,1,.36,1)}
+}
+@keyframes apply-dialog-in{from{opacity:0;transform:translateY(12px) scale(.995)}to{opacity:1;transform:none}}
+</style>
+
 <style id="av-site-polish">
 /* ── Type: no webfonts. Avesta's customers are on mobile data across Zambia;
       a render-blocking font is a worse experience than a well-set stack. ── */
@@ -1399,7 +1504,15 @@ window.avFetchJson = async function (url, opts, ms) {
    place, without the lending side being demoted. */
 .logo-sub{display:block;font-size:7.5pt;font-weight:600;letter-spacing:.6px;
   /* The .85 opacity dropped brand gold to 3.33:1 on the header green.
-     Full strength gold on this ground is 4.9:1. */
+     Full strength gold on this ground is 4.9:1.
+
+     axe reports this as 1.85:1, which is wrong and worth writing down so the
+     next person does not "fix" it: the nav is rgba(22,62,51,.97) over a cream
+     page, and axe cannot resolve a translucent background, so it measures
+     against the cream behind instead of the near-opaque green in front. The
+     real composite is #1d4339, on which this gold is 5.35:1. Swapping in the
+     deep gold to satisfy the tool would take it to 1.95:1 — four times worse
+     for the people the rule exists for. */
   text-transform:uppercase;color:#e3aa6c;margin-top:1px;line-height:1.2}
 @media(max-width:640px){.logo-sub{font-size:6.5pt;letter-spacing:.4px}}
 @media(max-width:380px){.logo-sub{display:none}}
@@ -1696,7 +1809,10 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
      style="display:block;padding:14px 20px;text-decoration:none">&#9211; Sign out</a>
 </div>
 
-<div class="page-content">
+<?php /* <main>, not a div: without it a screen-reader user has no way to
+     skip the navigation and axe reports every section of the page as content
+     belonging to no landmark. The id gives the skip link somewhere to go. */ ?>
+<main class="page-content" id="main-content" tabindex="-1">
 
   <!-- ═══ TAB: HOME ════════════════════════════════════════════════════════ -->
     <!-- Second level: the sections of whichever service you are in -->
@@ -2504,6 +2620,43 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
         </div>
       </div>
 
+      <?php /* The chooser stays on the page; the application opens over it.
+           Gray asked for the three ways of applying to be a choice you make
+           first, each opening its own panel with only that path in it, rather
+           than one long form unrolling underneath the question.
+
+           The wizard is MOVED into this dialog, not copied. Every id, every
+           listener, saveProgress()'s "#tab-apply input" sweep and every test
+           still find exactly the element they did before — two copies of a
+           loan form would be two sources of truth for one application. */ ?>
+      <!-- ── HOW ARE YOU APPLYING? ─────────────────────────────────────────
+           The first question, because the answer decides what the rest of the
+           form asks for. The three choices and the documents each one needs
+           are read from assets/avesta/categories.json, which is the same file
+           categories-lib.php enforces on the way in — so what an applicant is
+           shown and what is actually required cannot drift apart. -->
+      <div class="f-section" id="applicant-category-section">
+        <div class="f-head">How are you applying?</div>
+        <div class="f-sub">This decides what we need from you. Pick the one that describes you.</div>
+        <div class="method-grid" id="category-grid"></div>
+        <div id="category-needs" style="display:none;margin-top:16px">
+          <div class="f-sub">What you will need</div>
+          <p id="category-needs-why" style="font-size:8.5pt;color:#666;margin:6px 0 10px"></p>
+          <ul id="category-needs-list" style="font-size:9pt;line-height:1.9;margin:0;padding-left:20px"></ul>
+        </div>
+        <p id="category-err" class="f-err" style="display:none;margin-top:10px"></p>
+      </div>
+
+      <dialog id="apply-dialog" class="apply-dialog" aria-labelledby="apply-dialog-title">
+        <div class="apply-dialog-bar">
+          <div class="adb-titles">
+            <span class="adb-kicker" id="apply-dialog-kicker">Loan application</span>
+            <strong id="apply-dialog-title">Your application</strong>
+          </div>
+          <button type="button" id="apply-dialog-close" class="adb-close"
+                  aria-label="Close the application. Everything you have filled in is kept.">&times;</button>
+        </div>
+
       <!-- PROGRESS BAR -->
       <div class="wizard-progress" id="wizard-progress">
         <div id="wiz-fill-bar" class="wiz-fill-bar" style="width:20%"></div>
@@ -2522,24 +2675,6 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
 
         <!-- ═══ STEP 1: BORROWER & PARTIES ═══ -->
         <div class="wiz-panel active" id="wiz-1">
-
-        <!-- ── HOW ARE YOU APPLYING? ─────────────────────────────────────────
-             The first question, because the answer decides what the rest of the
-             form asks for. The three choices and the documents each one needs
-             are read from assets/avesta/categories.json, which is the same file
-             categories-lib.php enforces on the way in — so what an applicant is
-             shown and what is actually required cannot drift apart. -->
-        <div class="f-section" id="applicant-category-section">
-          <div class="f-head">How are you applying?</div>
-          <div class="f-sub">This decides what we need from you. Pick the one that describes you.</div>
-          <div class="method-grid" id="category-grid"></div>
-          <div id="category-needs" style="display:none;margin-top:16px">
-            <div class="f-sub">What you will need</div>
-            <p id="category-needs-why" style="font-size:8.5pt;color:#666;margin:6px 0 10px"></p>
-            <ul id="category-needs-list" style="font-size:9pt;line-height:1.9;margin:0;padding-left:20px"></ul>
-          </div>
-          <p id="category-err" class="f-err" style="display:none;margin-top:10px"></p>
-        </div>
 
         <div class="f-section">
           <div class="f-head">1. Parties to the Agreement</div>
@@ -2639,7 +2774,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
             </div>
           </div>
 
-          <div class="f-sub" style="margin-top:18px">Borrower References <span style="color:#999;font-weight:normal;text-transform:none;letter-spacing:0">(optional)</span></div>
+          <div class="f-sub" style="margin-top:18px">Borrower References <span style="color:#6a6a6a;font-weight:normal;text-transform:none;letter-spacing:0">(optional)</span></div>
           <div class="ref-grid2" id="ref-list">
             <div class="ref-block2">
               <div class="rb-title">Reference 1</div>
@@ -2654,10 +2789,15 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
 
           <div class="f-sub" style="margin-top:18px">B. Lender Information</div>
           <div class="f-grid">
-            <div class="f-group"><label>Lender Name</label><input value="Avesta Enterprises" readonly></div>
-            <div class="f-group"><label>Phone</label><input value="0971013108 / 0769974200" readonly></div>
-            <div class="f-group full"><label>Address</label><input value="House No. 3, Thom Avenue, Kansenshi, Ndola" readonly></div>
-            <div class="f-group"><label>Email</label><input value="info@avesta.solutions" readonly></div>
+            <?php /* These four had a <label> with nothing tying it to its
+                 input, so a screen reader read four unlabelled text boxes in
+                 the middle of a loan agreement. for/id, not aria-label: the
+                 visible words and the announced words should be the same
+                 words. */ ?>
+            <div class="f-group"><label for="lender_name">Lender Name</label><input id="lender_name" value="Avesta Enterprises" readonly></div>
+            <div class="f-group"><label for="lender_phone">Phone</label><input id="lender_phone" value="0971013108 / 0769974200" readonly></div>
+            <div class="f-group full"><label for="lender_address">Address</label><input id="lender_address" value="House No. 3, Thom Avenue, Kansenshi, Ndola" readonly></div>
+            <div class="f-group"><label for="lender_email">Email</label><input id="lender_email" value="info@avesta.solutions" readonly></div>
           </div>
         </div>
         </div><!-- /wiz-1 -->
@@ -2669,7 +2809,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
           <div class="f-head">2. Loan Details</div>
           <div class="f-grid">
             <div class="f-group" data-req="1"><label for="loan_amt">Loan Amount (ZMW)</label><input type="number" placeholder="0.00" id="loan_amt" oninput="updateTotals()"><div class="f-err">Required</div></div>
-            <div class="f-group auto-field"><label for="loan_words">Amount in Words <span style="color:#999;font-weight:normal">(auto)</span></label>
+            <div class="f-group auto-field"><label for="loan_words">Amount in Words <span style="color:#6a6a6a;font-weight:normal">(auto)</span></label>
               <input id="loan_words" placeholder="Auto-filled from amount above" style="background:#f9f9f9;font-size:8.5pt"
                 onfocus="this.style.background='white'" onblur="this.style.background='#f9f9f9'"
                 oninput="this.dataset.userEdited='true'">
@@ -2708,7 +2848,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
             <div class="dur-tile" id="dur-tile-custom" onclick="selectLongTermDur(this)"><div class="dt-weeks">More than 1 Month</div><div class="dt-rate" id="dt-rate-long">Longer term</div><div class="dt-tag">Custom Term</div></div>
           </div>
           <div class="f-grid" id="custom-dur-detail" style="display:none;margin-top:10px;margin-bottom:4px">
-            <div class="f-group"><label for="custom_weeks">Number of Weeks <span style="color:#999;font-weight:normal">(5 or more)</span></label><input id="custom_weeks" type="number" min="5" step="1" placeholder="e.g. 8" oninput="updateLongTermDur()"></div>
+            <div class="f-group"><label for="custom_weeks">Number of Weeks <span style="color:#6a6a6a;font-weight:normal">(5 or more)</span></label><input id="custom_weeks" type="number" min="5" step="1" placeholder="e.g. 8" oninput="updateLongTermDur()"></div>
             <div class="f-group auto-field"><label for="custom_rate_display">Applicable Interest Rate</label><input id="custom_rate_display" placeholder="Auto-calculated" readonly></div>
           </div>
           <p style="font-size:8pt;color:#888;margin:-2px 0 8px" id="dur-long-note">Longer terms are available at the published rate.</p>
@@ -2720,10 +2860,10 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
             <div class="f-group auto-field"><label for="num_inst">Number of Installments</label><input type="number" placeholder="Choose a repayment schedule" id="num_inst" readonly></div>
             <div class="f-group auto-field"><label for="inst_amt">Installment Amount (ZMW)</label><input id="inst_amt" placeholder="Auto-calculated" readonly></div>
             <div class="f-group auto-field"><label for="late_rate_display">Late Payment Interest Rate</label><input id="late_rate_display" placeholder="Auto \u2014 from the published terms" readonly></div>
-            <div class="f-group"><label for="weeks_overdue">Weeks Overdue <span style="color:#999;font-weight:normal">(for illustration)</span></label><input id="weeks_overdue" type="number" min="0" step="1" placeholder="0" oninput="updateLateFee()"></div>
+            <div class="f-group"><label for="weeks_overdue">Weeks Overdue <span style="color:#6a6a6a;font-weight:normal">(for illustration)</span></label><input id="weeks_overdue" type="number" min="0" step="1" placeholder="0" oninput="updateLateFee()"></div>
             <div class="f-group auto-field"><label for="late_fee">Late Interest Amount (ZMW)</label><input id="late_fee" placeholder="Auto-calculated" readonly></div>
-            <div class="f-group auto-field"><label for="first_payment">First Payment Due Date <span style="color:#999;font-weight:normal">(auto, editable)</span></label><input id="first_payment" type="date" oninput="userEditedDate('first_payment')"></div>
-            <div class="f-group auto-field"><label for="last_payment">Last Payment Due Date <span style="color:#999;font-weight:normal">(auto, editable)</span></label><input id="last_payment" type="date" oninput="userEditedDate('last_payment')"></div>
+            <div class="f-group auto-field"><label for="first_payment">First Payment Due Date <span style="color:#6a6a6a;font-weight:normal">(auto, editable)</span></label><input id="first_payment" type="date" oninput="userEditedDate('first_payment')"></div>
+            <div class="f-group auto-field"><label for="last_payment">Last Payment Due Date <span style="color:#6a6a6a;font-weight:normal">(auto, editable)</span></label><input id="last_payment" type="date" oninput="userEditedDate('last_payment')"></div>
             <div class="f-group full">
               <div class="commitment-card" aria-live="polite">
                 <div><div class="cc-label">You receive</div><div class="cc-value" id="cc-principal">ZMW —</div></div>
@@ -3068,6 +3208,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
           <button class="btn-gold" onclick="window.print()" style="background:var(--navy);display:none" id="print-btn">🖨 Print / PDF</button>
         </div>
       </div>
+      </dialog><!-- /apply-dialog -->
     </div>
   </div><!-- /tab-apply -->
 
@@ -4351,7 +4492,7 @@ document.getElementById('edit-modal').addEventListener('click', function(e) {
 
 </script>
 
-</div><!-- /page-content -->
+</main><!-- /page-content -->
 
 <!-- FOOTER -->
 <footer>
@@ -4375,6 +4516,11 @@ document.getElementById('edit-modal').addEventListener('click', function(e) {
   </div>
 </footer>
 
+<?php /* The two floating controls sat outside every landmark, so a screen
+     reader listing the page's regions never reached them — the WhatsApp
+     button is a real way to contact Avesta, not decoration. One named
+     complementary region holds both. */ ?>
+<div role="complementary" aria-label="Quick actions">
 <!-- WHATSAPP -->
 <a class="wa-float" href="https://wa.me/260971013108?text=Hello%20Avesta%20Enterprises%2C%20I%27m%20interested%20in%20a%20loan." target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp">
   <span class="wa-tooltip">Chat with us</span>
@@ -4383,6 +4529,7 @@ document.getElementById('edit-modal').addEventListener('click', function(e) {
 
 <!-- SCROLL TOP -->
 <a class="scroll-top" id="scroll-top" href="javascript:void(0)" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="Back to top">↑</a>
+</div><!-- /quick actions -->
 
 <script>
 /* ══ TAB SYSTEM ══════════════════════════════════════════════════════════ */
@@ -5181,50 +5328,121 @@ function avPrefillFromLast() {
    than in front of it, so somebody could start filling in details and only
    then discover the channel decided what was needed.
 
-   This hides the progress bar, the remaining sections of step one and the
-   navigation until a channel is chosen. Nothing is removed from the
-   document, so every existing field, validator and test still finds what it
-   expects; the gate only controls what is on screen.
+   The application itself lives in a dialog now. Until a way of applying is
+   chosen the dialog is simply closed, so there is nothing to fill in and
+   nothing to scroll past; choosing one opens it with that path's form in it.
+   Gray asked for exactly that: the three ways of applying as a choice you
+   make first, each opening its own panel, never all three at once.
 
-   It is presentation. If this script fails the form is simply all visible at
-   once, which is exactly how it behaved before. */
+   avGateClose() and avGateOpen() keep their names because several places
+   call them, and because what they mean has not changed: closed means there
+   is no form to fill in yet.
+
+   Nothing is removed from the document and nothing is copied. If this script
+   fails the <dialog> never opens, and the fallback below puts the form back
+   on the page rather than leaving an applicant with a dead chooser. */
 function avGateParts() {
-  var step1 = document.getElementById('wiz-1');
-  var rest = [];
-  if (step1) {
-    var kids = step1.children;
-    for (var i = 0; i < kids.length; i++) {
-      if (kids[i].id !== 'applicant-category-section') rest.push(kids[i]);
-    }
-  }
   return {
+    dialog: document.getElementById('apply-dialog'),
     progress: document.getElementById('wizard-progress'),
     nav: document.querySelector('.wiz-nav'),
-    rest: rest
+    chooser: document.getElementById('applicant-category-section')
   };
 }
 
+/* No <dialog> support, or no dialog in the document: show the form inline, as
+   it was before any of this. An applicant on an old phone gets the long form
+   rather than no form. */
+function avDialogUsable() {
+  var d = document.getElementById('apply-dialog');
+  return !!(d && typeof d.showModal === 'function');
+}
+
+var avApplyLastCard = null;
+
 function avGateClose() {
   var p = avGateParts();
-  if (!p.rest.length) return;                 // nothing to gate; leave it alone
-  if (p.progress) p.progress.style.display = 'none';
-  if (p.nav) p.nav.style.display = 'none';
-  p.rest.forEach(function (el) { el.style.display = 'none'; });
+  if (!p.dialog) return;
+  if (p.dialog.open) {
+    /* change fires on blur, so a field being typed into when the dialog is
+       dismissed has not been saved yet. One call costs nothing and is the
+       difference between keeping and losing what they were typing. */
+    if (typeof saveProgress === 'function') { try { saveProgress(); } catch (e) {} }
+    p.dialog.close();
+  }
   document.body.dataset.applyGate = 'closed';
 }
 
 function avGateOpen() {
-  if (document.body.dataset.applyGate !== 'closed') return;
   var p = avGateParts();
-  if (p.progress) p.progress.style.display = '';
-  if (p.nav) p.nav.style.display = '';
-  p.rest.forEach(function (el) { el.style.display = ''; });
+  if (!p.dialog) return;
+
+  if (!avDialogUsable()) {
+    // Old browser: put the form on the page and let them get on with it.
+    p.dialog.setAttribute('open', '');
+    document.body.dataset.applyGate = 'open';
+    avPrefillFromLast();
+    return;
+  }
+
+  if (!p.dialog.open) {
+    avApplyLastCard = document.activeElement;
+    p.dialog.showModal();
+    document.documentElement.classList.add('apply-dialog-open');
+  }
   document.body.dataset.applyGate = 'open';
   avPrefillFromLast();
-  // Put them at the top of the form they just unlocked, not halfway down it.
-  var head = document.getElementById('applicant-category-section');
-  if (head && head.scrollIntoView) head.scrollIntoView({block: 'start'});
+
+  // At the top of the form they just opened, not halfway down it.
+  if (p.dialog.scrollTo) p.dialog.scrollTo(0, 0); else p.dialog.scrollTop = 0;
 }
+
+/* The dialog's title says which of the three they picked, because once it is
+   over the page the chooser behind it is no longer there to remind them. */
+function avApplyDialogTitle(key) {
+  var el = document.getElementById('apply-dialog-title');
+  if (!el) return;
+  var cfg = typeof avCategoryConfig === 'function' ? avCategoryConfig() : null;
+  var c = cfg && cfg.categories ? cfg.categories[key] : null;
+  el.textContent = (c && c.label) ? c.label : 'Your application';
+}
+
+/* Escape and the close button both land on the element's own close event. */
+(function avApplyDialogWiring() {
+  function wire() {
+    var d = document.getElementById('apply-dialog');
+    if (!d) return;
+
+    var btn = document.getElementById('apply-dialog-close');
+    if (btn) btn.addEventListener('click', function () { avGateClose(); });
+
+    d.addEventListener('close', function () {
+      document.documentElement.classList.remove('apply-dialog-open');
+      document.body.dataset.applyGate = 'closed';
+      if (typeof saveProgress === 'function') { try { saveProgress(); } catch (e) {} }
+      /* Back to the card they chose. That card, specifically, rather than
+         whatever happened to hold focus when the panel opened: the panel can
+         be opened from the keyboard, or reopened from a link, and the chosen
+         path is the thing the page is about when it closes. Whatever was
+         focused before is only the fallback. */
+      var sel = window.avCategorySelected;
+      var card = sel
+        ? document.querySelector('input[name="applicant_category"][value="' + sel + '"]')
+        : null;
+      if (!card && avApplyLastCard && avApplyLastCard.isConnected) card = avApplyLastCard;
+      if (card && card.focus) card.focus();
+    });
+
+    /* Deliberately no backdrop-click-to-close: a part-filled loan application
+       is not something to lose to a stray tap beside the panel. Escape and the
+       close button are both explicit, and both keep the draft. */
+  }
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', wire);
+  } else {
+    wire();
+  }
+})();
 
 /** True when this person's employer has put them on Avesta's register. */
 function avIsEnrolled() {
@@ -5326,6 +5544,7 @@ function avCategoryRender() {
 
 function avCategoryChoose(key) {
   avRepaymentVisibility(key);
+  avApplyDialogTitle(key);
   avGateOpen();
   var cfg = avCategoryConfig();
   if (!cfg || !cfg.categories[key]) return;

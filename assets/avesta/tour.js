@@ -38,19 +38,27 @@
       body: 'Employer check-off, formally employed, or self-employed against security. '
           + 'Your answer decides what the rest of the form asks you for.',
     },
+    /* These two stops had their steps and their targets crossed: the cost
+       panel is in step three, not step two, so goToStep(2) left #cc-total in
+       a hidden panel and the spotlight measured a zero-size box and landed
+       off screen. Step two is the amount; step three is what it costs and
+       when it is due. */
     {
       step: 2,
-      target: '#cc-total',
-      title: 'See the full cost before you commit',
-      body: 'Interest is flat, from 15% for one week to 30% for four. This panel shows '
-          + 'what you borrow, what it costs and what you repay in total — before you go on.',
+      target: '#loan_amt',
+      title: 'Say how much, and what for',
+      body: 'The amount and the purpose. Put in what you actually need — the cost '
+          + 'is worked out from this, and you will see it in full on the next step '
+          + 'before you commit to anything.',
     },
     {
       step: 3,
-      target: '#first_payment',
-      title: 'Check the repayment dates',
-      body: 'Choose how often you repay and the dates fill in. Look at them properly: '
-          + 'these are the days the money has to be there.',
+      target: '#cc-total',
+      title: 'See the full cost, and the dates',
+      body: 'Interest is flat: 15% over one week, rising to 55% over eight. This panel '
+          + 'shows what you borrow, what it costs and what you repay in total, and the '
+          + 'schedule under it gives the dates. Look at those properly — they are the '
+          + 'days the money has to be there.',
     },
     {
       step: 4,
@@ -61,7 +69,9 @@
     },
     {
       step: 5,
-      target: '#wiz-5',
+      /* The whole panel is close to three screens tall, so a ring round it
+         spotlights nothing. This is the part the stop is about. */
+      target: '#review-content',
       title: 'Review, then sign',
       body: 'Every figure is shown again here. Submitting sends it to Avesta for '
           + 'assessment — an application is not an approval, and nothing is owed until '
@@ -73,6 +83,14 @@
   try { still = window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (_) { still = true; }
 
   let at = 0, ui = null, returnTo = 1, opener = null, onKey = null, onMove = null;
+  /* Since 29 November the application lives in a <dialog> that is closed
+     until a way of applying is chosen, and four of the six stops below point
+     at things inside it. A closed dialog has no layout, so without this the
+     spotlight would land on nothing and the card would dim the whole page.
+     The tour opens the panel to show them and puts it back exactly as it
+     found it, which is the same promise it already makes about which wizard
+     step the applicant was on. It never chooses a path on their behalf. */
+  let dialogWasOpen = false;
 
   const store = (key, value) => {
     try { if (value === undefined) return window.localStorage.getItem(key); window.localStorage.setItem(key, value); }
@@ -102,6 +120,32 @@
     try { if (typeof window.goToStep === 'function') window.goToStep(step); } catch (_) {}
   }
 
+  /** The application panel, or null on a page that has none. */
+  function panel() {
+    try { return D.getElementById('apply-dialog'); } catch (_) { return null; }
+  }
+
+  /* Show it without touching the chooser. showModal() would trap focus
+     inside the form and the tour's own Next button sits outside it, so the
+     panel is opened non-modally — visible and measurable, with the tour
+     still in charge of where focus goes. */
+  function revealPanel(want) {
+    const d = panel();
+    if (!d) return;
+    if (want && !d.open) d.setAttribute('open', '');
+    if (!want && d.open && !dialogWasOpen) d.removeAttribute('open');
+  }
+
+  /** Does this stop point at something inside the panel? */
+  function insidePanel(target) {
+    const d = panel();
+    if (!d || !target) return false;
+    try {
+      const el = D.querySelector(target);
+      return !!el && d.contains(el);
+    } catch (_) { return false; }
+  }
+
   function place(target) {
     const ring = ui.ring, card = ui.card;
     const el = target ? D.querySelector(target) : null;
@@ -112,10 +156,26 @@
      * returns, so the rectangle measured below would be the one from before
      * the scroll — the spotlight lands off screen and the dimming covers the
      * whole page, including the thing it is meant to be pointing at. */
-    try { el.scrollIntoView({block: 'center', behavior: 'auto'}); } catch (_) {}
+    /* Centre a normal element; a tall one is scrolled to its top instead,
+       because centring something three screens high puts its start above the
+       window and its end below it. */
+    let overlong = false;
+    try {
+      const h = el.getBoundingClientRect().height;
+      overlong = h > (window.innerHeight || 800) * 0.8;
+      el.scrollIntoView({block: overlong ? 'start' : 'center', behavior: 'auto'});
+    } catch (_) {}
     let box = {top: 0, left: 0, width: 0, height: 0};
     try { box = el.getBoundingClientRect(); } catch (_) {}
     const pad = 8;
+    /* Keep the ring on screen. A ring drawn 2,500px high reads as no ring at
+       all: the dimming covers the page and nothing is picked out. */
+    if (overlong) {
+      const vh = window.innerHeight || 800;
+      const top = Math.max(box.top, 0);
+      box = {top: top, left: box.left, width: box.width,
+             height: Math.min(box.height - (top - box.top), vh - top - 24)};
+    }
     ring.style.top = (box.top - pad) + 'px';
     ring.style.left = (box.left - pad) + 'px';
     ring.style.width = (box.width + pad * 2) + 'px';
@@ -140,6 +200,10 @@
     ui.count.textContent = (at + 1) + ' of ' + steps.length;
     ui.back.disabled = at === 0;
     ui.next.textContent = at === steps.length - 1 ? 'Finish' : 'Next';
+    /* Open the panel before moving the wizard and before measuring: a closed
+       dialog has no layout, so goToStep and getBoundingClientRect would both
+       be working on nothing. */
+    revealPanel(insidePanel(stop.target));
     land(stop.step);
     place(stop.target);
   }
@@ -204,6 +268,8 @@
         if (ui) return;
         opener = D.activeElement;
         returnTo = here();
+        const d = panel();
+        dialogWasOpen = !!(d && d.open);
         at = 0;
         build();
         draw();
@@ -231,6 +297,7 @@
         }
         if (ui && ui.wrap && ui.wrap.parentNode) ui.wrap.parentNode.removeChild(ui.wrap);
         ui = null;
+        revealPanel(false);          // back to however it was found
         land(returnTo);
         if (opener && typeof opener.focus === 'function') opener.focus();
         opener = null;

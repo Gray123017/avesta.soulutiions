@@ -47,8 +47,21 @@ function boot({reduce = false, storage = true} = {}) {
   w.happyDOM.setWindowSize({width: 1100, height: 900});
   w.document.body.innerHTML =
     section('<div class="loan-start-card"', '<!-- RESUME BANNER -->') +
-    section('<div class="wizard-progress" id="wizard-progress">', '<!-- ═══ STEP 4: DOCUMENTS') +
-    '</div><div class="wiz-panel" id="wiz-4"></div><div class="wiz-panel" id="wiz-5"></div>'
+    /* The chooser left step one on 29 November, when the application became a
+       panel opening over it. The tour's first stop still points at it, so the
+       harness has to assemble the page the way the page is now: chooser
+       outside, the rest inside the dialog. */
+    section('<div class="f-section" id="applicant-category-section">', '<dialog id="apply-dialog"') +
+    '<dialog id="apply-dialog">' +
+    section('<div class="wizard-progress" id="wizard-progress">', '<!-- ═══ STEP 4: DOCUMENTS')
+    /* wiz-4 and wiz-5 are stubs — the real ones are thousands of lines — but
+       whatever the tour points at inside them has to be the real element, or
+       this test cannot do the one job it exists for, which is catching a
+       rename. So the stub carries the genuine markup, sliced from the page. */
+    + '</div><div class="wiz-panel" id="wiz-4"></div>'
+    + '<div class="wiz-panel" id="wiz-5">'
+    + section('<div id="review-content">', '</div>') + '</div>'
+    + '</div>'
     // The footer nav and the card wrapper live outside the slice above, but
     // the real goToStep reaches for them, so the harness has to supply them.
     + '<div class="form-card"></div>'
@@ -254,4 +267,87 @@ test('with reduced motion the spotlight stops moving and nothing fades', async (
 test('the tour is small enough not to be felt on a metered connection', () => {
   const bytes = tourJs.length + tourCss.length;
   assert.ok(bytes < 20000, 'the tour is ' + bytes + ' bytes uncompressed; keep it under 20 kB');
+});
+
+/* The application moved into a <dialog> on 29 November, and four of the six
+ * stops point at things inside it. A closed dialog has no layout at all, so
+ * without opening it the spotlight would measure a zero-size box, land off
+ * screen, and dim the whole page including the thing it is pointing at.
+ *
+ * The tour already promises not to write to the application and to put the
+ * applicant back on the step they were on. Opening the panel has to keep that
+ * promise: found closed, left closed — and never a path chosen on their
+ * behalf, because which of the three they are is the one thing on this page
+ * that is theirs to say. */
+test('THE ONE THAT MATTERS: the tour opens the application panel to show it, and leaves it as it found it', async () => {
+  const {w, d} = boot();
+  const dialog = d.getElementById('apply-dialog');
+  assert.ok(dialog, 'the harness should carry the panel');
+  assert.equal(dialog.open, false, 'found closed');
+
+  w.AvestaTour.open();
+
+  /* Walk every stop. Whenever one points inside the panel, the panel has to
+   * be open by the time it is measured, or the spotlight is pointing at
+   * nothing. */
+  for (let i = 0; i < w.AvestaTour.steps.length; i++) {
+    const stop = w.AvestaTour.steps[i];
+    const el = stop.target ? d.querySelector(stop.target) : null;
+    if (el && dialog.contains(el)) {
+      assert.equal(dialog.open, true,
+        `stop ${i + 1} ("${stop.title}") points inside the panel, so it must be open`);
+    }
+    if (i < w.AvestaTour.steps.length - 1) w.AvestaTour.next();
+  }
+
+  w.AvestaTour.close();
+  assert.equal(dialog.open, false, 'left closed, exactly as it was found');
+
+  // And nothing was chosen on the applicant's behalf.
+  const chosen = [...d.querySelectorAll('input[name="applicant_category"]')].filter(r => r.checked);
+  assert.deepEqual(chosen, [], 'the tour must not pick a way of applying');
+  await w.happyDOM.close();
+});
+
+test('a panel the applicant already had open is still open when the tour ends', async () => {
+  const {w, d} = boot();
+  const dialog = d.getElementById('apply-dialog');
+  dialog.setAttribute('open', '');          // they were part way through it
+
+  w.AvestaTour.open();
+  w.AvestaTour.next();
+  w.AvestaTour.close();
+
+  assert.equal(dialog.open, true,
+    'closing the tour must not shut a form the applicant was filling in');
+  await w.happyDOM.close();
+});
+
+/* A stop declares which wizard step to move to, and separately what to point
+ * at. Nothing checked the two agreed, so one stop sat on step 2 while its
+ * target lived in step 3: goToStep(2) left that element in a hidden panel,
+ * the spotlight measured a zero-size box, and the stop pointed at nothing and
+ * dimmed the whole page. The existing test checks the step numbers run 1..5
+ * in order, which that bug satisfied perfectly. This one checks they are
+ * about the right thing. */
+test('THE ONE THAT MATTERS: each stop points at something in the step it moves to', async () => {
+  const {w, d} = boot();
+  d.getElementById('apply-dialog').setAttribute('open', '');
+
+  const wrong = [];
+  for (const stop of w.AvestaTour.steps) {
+    if (!stop.target || !stop.step) continue;
+    const el = d.querySelector(stop.target);
+    if (!el) continue;                       // covered by the missing-target test
+    const panel = el.closest ? el.closest('.wiz-panel') : null;
+    if (!panel) continue;                    // outside the wizard, so no step to agree with
+    const lives = Number(String(panel.id).replace('wiz-', ''));
+    if (lives !== stop.step) {
+      wrong.push(`"${stop.title}" moves to step ${stop.step} but ${stop.target} is in step ${lives}`);
+    }
+  }
+  assert.deepEqual(wrong, [],
+    'these stops move to one step and point at another, so the spotlight lands '
+    + 'on a hidden element:\n  ' + wrong.join('\n  '));
+  await w.happyDOM.close();
 });
