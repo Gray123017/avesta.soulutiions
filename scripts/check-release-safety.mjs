@@ -19,8 +19,25 @@ for (const path of ['assets/avesta/services.json', 'assets/avesta/help.json']) {
   JSON.parse(readFileSync(path, 'utf8'));
 }
 const home = readFileSync('index.php', 'utf8');
+
+/* Since 29 November the homepage asks for one bundle instead of naming eight
+ * stylesheets and four scripts, so a plain string search for styles.css finds
+ * nothing even though the browser still receives it. The guard asks the same
+ * question of the resolved list: expand every av_bundle_*() call through
+ * asset-bundles.php, which is the file the page itself reads. */
+const manifest = JSON.parse(execFileSync('php', ['-r',
+  "require 'asset-bundles.php'; echo json_encode(av_bundles());"], { encoding: 'utf8' }));
+
+const reaches = (page, asset) => {
+  if (page.includes(asset)) return true;
+  for (const [, kind, name] of page.matchAll(/av_bundle_(css|js)\('([a-z0-9-]+)'\)/g)) {
+    if ((manifest[name]?.[kind] || []).some(f => f === asset)) return true;
+  }
+  return false;
+};
+
 for (const asset of ['app.js', 'styles.css', 'services.json', 'help.json']) {
-  assert(home.includes(asset), `Homepage no longer references ${asset}`);
+  assert(reaches(home, asset), `Homepage no longer references ${asset}`);
 }
 /* This used to assert that four specific download URLs appeared in
  * downloads.php, and signed off with a note that the binaries "require

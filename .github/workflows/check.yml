@@ -14,6 +14,19 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npm run build
       - run: npm test
+      - name: Hand-written import versions match their files
+        # A static .js cannot call av_asset(), so an import inside one carries
+        # its cache-busting version as a literal. guide.js carried a typed
+        # date rather than a hash, so every change to it stayed invisible to
+        # returning visitors for up to a week behind Hostinger's CDN.
+        run: node scripts/check-import-versions.mjs
+      - name: Asset bundles match the files they are built from
+        # The bundles are committed, because Hostinger deploys by pulling the
+        # repository and runs no build. That makes them the one kind of file
+        # that can go stale silently: edit styles.css, forget to rebuild, and
+        # the live site keeps serving the old rules while every other check
+        # stays green — the same failure mode as a hand-written ?v= string.
+        run: node scripts/check-bundles.mjs
       - name: Guard critical frontend assets and software catalogue
         run: node scripts/check-release-safety.mjs
       - name: The published rates agree everywhere they appear

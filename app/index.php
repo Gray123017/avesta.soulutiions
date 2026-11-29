@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/../asset-version.php';
+require_once __DIR__ . '/../asset-bundles.php';
 /**
  * Second line of defence. .htaccess is not honoured by nginx, and some hosts
  * ignore it entirely — so this file guards itself rather than trusting the
@@ -173,8 +174,8 @@ echo '<script>window.AV_SITE=' . json_encode($avSite)
 <meta charset="UTF-8">
 <meta http-equiv="X-UA-Compatible" content="IE=edge">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/stack-table.css') ?>">
+<?= av_bundle_css('portal-head') ?>
+<?= av_bundle_js('portal-head') ?>
 <title><?= htmlspecialchars($avSeo['title']) ?></title>
 <meta name="description" content="<?= htmlspecialchars($avSeo['desc']) ?>">
 <meta name="keywords" content="<?= htmlspecialchars($avSeo['keys']) ?>">
@@ -1738,12 +1739,9 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
 .upload-item.is-working{opacity:.75}
 .upload-item.is-working .upload-filename{color:#946219;font-weight:600}
 </style>
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>">
-<script src="<?= av_asset('/assets/avesta/device-layout.js') ?>" defer></script>
+<?= av_bundle_css('portal-tail') ?>
 <!-- The guided walkthrough. It reads this form and points at it; it never
      writes to it. Remove these two tags to take it out entirely. -->
-<link rel="stylesheet" href="<?= av_asset('/assets/avesta/tour.css') ?>">
-<script src="<?= av_asset('/assets/avesta/tour.js') ?>" defer></script>
 </head>
 <body>
 

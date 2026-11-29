@@ -16,6 +16,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {join} from 'node:path';
+import {assetsFor} from './helpers/assets.mjs';
 
 const BASE = 'assets/avesta/device-base.css';
 
@@ -42,16 +43,24 @@ test('every page that serves HTML links the device baseline, before its own styl
   const outOfOrder = [];
   for (const path of pages) {
     const src = readFileSync(path, 'utf8');
-    const at = src.indexOf('device-base.css');
+
+    /* Pages no longer name each stylesheet: they ask for a bundle, and
+     * asset-bundles.php says what it is built from. The question is the same
+     * one it always was — does the browser get the baseline, and does it get
+     * it first — so it is asked of the resolved list. */
+    const order = assetsFor(src);
+    const at = order.findIndex((p) => p.endsWith('/device-base.css'));
     if (at === -1) { missing.push(path); continue; }
 
     /* It sets floors, so the page's own rules have to win on order. A
      * baseline loaded last would quietly beat them at equal specificity. */
-    const others = [...src.matchAll(/<link[^>]+rel="stylesheet"|<style[\s>]/g)]
-      .map((m) => m.index)
-      .filter((i) => !src.slice(i, i + 200).includes('device-base.css'));
-    const first = others.length ? Math.min(...others) : Infinity;
-    if (at > first) outOfOrder.push(path);
+    if (order.slice(0, at).some((p) => p.endsWith('.css'))) { outOfOrder.push(path); continue; }
+
+    // And it must still come before the page's own inline <style>, which a
+    // bundle split across the head and the tail makes possible to get wrong.
+    const firstStyle = src.search(/<style[\s>]/);
+    const bundleTag = src.search(/av_bundle_css\(|av_asset\('\/assets\/avesta\/device-base\.css'\)/);
+    if (firstStyle !== -1 && bundleTag !== -1 && bundleTag > firstStyle) outOfOrder.push(path);
   }
 
   assert.deepEqual(missing, [],

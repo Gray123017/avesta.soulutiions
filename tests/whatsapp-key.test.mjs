@@ -31,7 +31,7 @@ import {createServer} from 'node:net';
 const php = process.env.AVESTA_TEST_PHP || 'php';
 const hasPhp = spawnSync(php, ['-v']).status === 0;
 
-const LIBS = ['auth.php', 'asset-version.php', 'notify-lib.php', 'mailer-lib.php', 'rates-lib.php',
+const LIBS = ['auth.php', 'asset-version.php', 'asset-bundles.php', 'notify-lib.php', 'mailer-lib.php', 'rates-lib.php',
               'backup-lib.php', 'categories-lib.php', 'employers-lib.php',
               'remittance-lib.php', 'disbursement-lib.php', 'api.php', 'watchdog-lib.php'];
 
