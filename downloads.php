@@ -209,6 +209,7 @@ function av_product_actions(array $p): array
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
 <?php av_share_head('downloads', false, [
   'title' => 'Avesta Software · Applications & Downloads',
   'desc'  => 'Avesta Software hub for Avanto Sentinel, GIT Asset Tracker, G.I.T Device Health '
@@ -249,52 +250,60 @@ function av_product_actions(array $p): array
         <a class="hub-button secondary" href="mailto:info@avesta.solutions?subject=Avesta%20Software%20consultation">Request setup support</a>
       </div>
     </div>
-    <aside class="hub-hero-panel" aria-label="Software catalogue status">
-      <div class="hub-status-title">Catalogue status</div>
+    <?php /* A section, not an aside: a complementary landmark is meant to sit
+         at the top level of the document, and this one lives inside the hero
+         inside <main>. It is named by its own visible heading rather than by
+         an aria-label nobody can see. */ ?>
+    <section class="hub-hero-panel" aria-labelledby="catalogue-status-title">
+      <h2 class="hub-status-title" id="catalogue-status-title">Catalogue status</h2>
       <div class="hub-status-grid">
         <div class="hub-stat"><strong><?= count($products) ?></strong><span>Avesta software products</span></div>
-        <div class="hub-stat"><strong>Tabbed</strong><span>Compact product interface</span></div>
-        <div class="hub-stat"><strong>1</strong><span>Detail panel at a time</span></div>
+        <div class="hub-stat"><strong class="word">Pop-up</strong><span>Details open over the page</span></div>
+        <div class="hub-stat"><strong>1</strong><span>Product open at a time</span></div>
         <div class="hub-stat"><strong>x64</strong><span>Primary Windows target</span></div>
       </div>
-      <p class="hub-panel-note">Future software entries inherit the same tab, information panel and action layout automatically.</p>
-    </aside>
+      <p class="hub-panel-note">Future software entries inherit the same card, pop-up panel and action layout automatically.</p>
+    </section>
   </section>
 
   <section id="products" aria-labelledby="products-title" class="hub-catalogue">
     <div class="hub-section-head">
       <div><span class="hub-kicker">Product catalogue</span><h2 id="products-title">Avesta applications</h2></div>
-      <p>Choose one product. Its description, features and actions open below without adding extra page length.</p>
+      <p>Choose one product. Its description, features and actions open over the page, and closing returns you to this list.</p>
     </div>
 
-    <div class="hub-product-tabs" role="tablist" aria-label="Avesta software products">
+    <?php /* A real list of real elements rather than role="list" on a div of
+         bare buttons, which promises a screen reader list items it never
+         finds. The <li> is the grid cell and the button fills it. */ ?>
+    <ul class="hub-product-tabs">
       <?php foreach ($products as $index => $product): ?>
-      <button
-        class="software-tab hub-product-tab"
-        type="button"
-        role="tab"
-        id="tab-<?= htmlspecialchars($product['id']) ?>"
-        aria-controls="<?= htmlspecialchars($product['id']) ?>"
-        aria-selected="false"
-        tabindex="<?= $index === 0 ? '0' : '-1' ?>">
-        <span class="hub-tab-icon"><?= htmlspecialchars($product['icon']) ?></span>
-        <span class="hub-tab-copy"><strong><?= htmlspecialchars($product['short']) ?></strong><small><?= htmlspecialchars($product['badge']) ?></small></span>
-      </button>
+      <li>
+        <button
+          class="software-tab hub-product-tab"
+          type="button"
+          id="tab-<?= htmlspecialchars($product['id']) ?>"
+          aria-controls="<?= htmlspecialchars($product['id']) ?>"
+          aria-haspopup="dialog">
+          <span class="hub-tab-icon"><?= htmlspecialchars($product['icon']) ?></span>
+          <span class="hub-tab-copy"><strong><?= htmlspecialchars($product['short']) ?></strong><small><?= htmlspecialchars($product['badge']) ?></small></span>
+        </button>
+      </li>
       <?php endforeach; ?>
-    </div>
+    </ul>
 
     <div id="software-prompt" class="hub-product-prompt">
-      Select a software tab to view its features, version details and download or support actions.
+      Select a product to see its features, version details and download or support actions.
     </div>
 
     <div class="hub-product-panels">
       <?php foreach ($products as $product): ?>
-      <article
+      <dialog
         class="hub-product-panel<?= $product['id'] === 'sentinel' ? ' featured' : '' ?>"
-        role="tabpanel"
         id="<?= htmlspecialchars($product['id']) ?>"
-        aria-labelledby="tab-<?= htmlspecialchars($product['id']) ?>"
-        hidden>
+        aria-labelledby="tab-<?= htmlspecialchars($product['id']) ?>">
+        <form method="dialog" class="hub-dialog-close">
+          <button value="close" aria-label="Close <?= htmlspecialchars($product['short']) ?> details">&times;</button>
+        </form>
         <div class="hub-product-panel-main">
           <div class="hub-product-top">
             <div class="hub-product-icon"><?= htmlspecialchars($product['icon']) ?></div>
@@ -323,7 +332,7 @@ function av_product_actions(array $p): array
             <?php endif; ?>
           </div>
         </div>
-      </article>
+      </dialog>
       <?php endforeach; ?>
     </div>
   </section>

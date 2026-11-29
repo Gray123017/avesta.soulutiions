@@ -21,6 +21,7 @@ echo '<script>window.AV_USER=' . json_encode([
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
 <title>Avesta Enterprises — Admin Portal</title>
 <style>
 :root{
@@ -743,7 +744,7 @@ window.avFetchJson = async function (url, opts, ms) {
   padding:11px 20px;font-size:9pt;font-weight:700;letter-spacing:.4px;cursor:pointer;font-family:inherit}
 .boz-save:hover:not(:disabled){background:#1F5344}
 .boz-save:disabled{opacity:.55;cursor:default}
-.boz-link{font-size:8.5pt;font-weight:600;color:var(--av-gold-deep,#B26F26);text-decoration:none}
+.boz-link{font-size:8.5pt;font-weight:600;color:var(--av-gold-deep,#96591A);text-decoration:none}
 .boz-link:hover{text-decoration:underline}
 .boz-mid{font-size:8.5pt;color:var(--av-muted,#66766F);margin-left:auto}
 </style>
@@ -758,7 +759,7 @@ window.avFetchJson = async function (url, opts, ms) {
   color:var(--av-navy,#163E33);background:var(--av-cream,#F7F3EC);
   border:1.5px solid var(--av-line,#E3DED4);border-radius:7px;padding:8px 13px;
   cursor:pointer;font-family:inherit;white-space:nowrap}
-.book-refresh:hover:not(:disabled){border-color:var(--av-gold,#D98E3B);color:var(--av-gold-deep,#B26F26)}
+.book-refresh:hover:not(:disabled){border-color:var(--av-gold,#D98E3B);color:var(--av-gold-deep,#96591A)}
 .book-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
 @media(min-width:760px){.book-grid{grid-template-columns:repeat(4,1fr)}}
 .bk{background:var(--av-cream,#F7F3EC);border-radius:9px;padding:13px 14px;

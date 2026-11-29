@@ -1,19 +1,16 @@
-/* Shared device layout: keep content accessible instead of hiding overflow. */
-html { -webkit-text-size-adjust: 100%; }
-body { overflow-wrap: anywhere; }
-img, video, canvas, svg { max-width: 100%; }
-input, select, textarea { min-width: 0; max-width: 100%; }
+/* Shared device layout for the pages built on .wrap / .header / the grids
+   below: keep content accessible instead of hiding overflow.
+
+   The element-level rules that belong on EVERY page — text-size-adjust,
+   overflow-wrap, media max-width, the 16px form minimum — moved to
+   device-base.css, because four self-contained pages never linked this file
+   and so never got them. Only layout lives here now. */
 .main, .content, .page, .tab-panel, .card, .wrap, .form-card,
 .f-group, .field, .topbar-title, .hero-copy { min-width: 0; }
 .hero-grid > *, .card-grid > *, .calculator-layout > *, .two-col > *,
 .footer-grid > *, .form-grid > *, .f-grid > *, .stats-row > *, .detail-grid > * { min-width: 0; }
 .table-container { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .table-container table { min-width: 720px; }
-.software-tabs { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 26px; }
-.software-tab { padding: 14px 20px; border: 1px solid var(--line); border-radius: 10px; background: white; color: var(--green); text-align: left; font: inherit; font-weight: 600; }
-.software-tab[aria-selected="true"] { background: var(--green); color: white; border-color: var(--green); }
-.software-panel[hidden] { display: none; }
-.software-empty { padding: 32px 0; color: var(--muted); }
 .device-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .device-table-scroll:focus-visible { outline: 2px solid #276aac; outline-offset: -2px; }
 @media screen and (max-width: 1100px) {
@@ -81,12 +78,9 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .choice-bottom, .hero-btns, .form-actions, .enq-actions { flex-wrap: wrap; }
   .choice-bottom strong { white-space: normal; }
   .form-body, .card-body { padding: 16px; }
-  .software-tabs { display: grid; grid-template-columns: minmax(0,1fr); gap: 10px; }
-  .software-tab { width: 100%; min-height: 48px; }
-  .software-panel h2, .section-title { overflow-wrap: anywhere; }
+  .section-title { overflow-wrap: anywhere; }
   .dv-header { flex-wrap: wrap; gap: 8px; }
   .content [style*="grid-template-columns:1fr 1fr"], .modal-body [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: minmax(0,1fr) !important; }
-  input:not([type="checkbox"]):not([type="radio"]), select, textarea { font-size: 16px; }
   .chat-panel { max-height: calc(100dvh - 94px); }
 }
 @media screen and (max-width: 380px) {
@@ -106,8 +100,4 @@ input, select, textarea { min-width: 0; max-width: 100%; }
   .mobile-nav:not([hidden]){grid-template-columns:1fr}
   .header-actions .button.small{max-width:145px;text-align:center;line-height:1.15}
   .footer-toggle{font-size:15px}
-}
-@media (prefers-reduced-motion:reduce){
-  html{scroll-behavior:auto!important}
-  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }

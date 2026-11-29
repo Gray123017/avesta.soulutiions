@@ -125,3 +125,76 @@ test('the page is reachable from the site', () => {
   assert.match(source, /<a href="legal\.php\?p=rates"[\s\S]{0,80}?>Rates/,
     'it needs a tab beside the other policies');
 });
+
+/* Adopted from Standard Chartered's credit-card comparison, but done with
+ * Avesta's own published figures rather than a PDF: the cost-per-week column
+ * is what turns a price list into a comparison. 15/20/25/30/55 reads as
+ * though the one-week loan is the cheap one; per week it is the dearest of
+ * the five, and that is the fact a borrower is choosing on. */
+test('the comparison shows cost per week, computed from the published rates', () => {
+  const html = render();
+  /* rates.json carries a _comment alongside the terms; the page filters on
+   * ctype_digit, so the test has to agree with it rather than count keys. */
+  const terms = Object.fromEntries(
+    Object.entries(rates.terms).filter(([k]) => /^\d+$/.test(k)));
+
+  assert.match(html, /<th>Cost per week<\/th>/);
+
+  const termRows = [...html.matchAll(/<tr>\s*<td>(\d+) weeks?<\/td>([\s\S]*?)<\/tr>/g)];
+  assert.equal(termRows.length, Object.keys(terms).length, 'one row per published term');
+
+  let cheapestWeeks = null, cheapestCost = Infinity;
+  for (const [, weeks, body] of termRows) {
+    const cells = [...body.matchAll(/<td[^>]*>(?:<strong>)?([\d,]+\.\d\d)/g)].map(
+      (m) => Number(m[1].replace(/,/g, '')));
+    // interest, total, cost-per-week
+    assert.equal(cells.length, 3, `row for ${weeks} weeks should carry three figures`);
+    const [interest, , perWeek] = cells;
+    const expected = interest / Number(weeks);
+    assert.ok(Math.abs(perWeek - expected) < 0.01,
+      `${weeks} weeks: page says ${perWeek}/week, the published rate gives ${expected.toFixed(2)}`);
+    if (perWeek < cheapestCost) { cheapestCost = perWeek; cheapestWeeks = Number(weeks); }
+  }
+
+  /* Exactly one row is marked cheapest, and it is the arithmetic one — not a
+   * term somebody decided to push.
+   *
+   * Matched inside each row, never across them: a lazy [\s\S]*? run from the
+   * first <tr> will happily reach the marker eight rows later and report the
+   * one-week loan as the cheapest, which is the opposite of the truth. */
+  const marked = termRows
+    .filter(([, , body]) => /<td class="best">/.test(body))
+    .map(([, weeks]) => Number(weeks));
+  assert.deepEqual(marked, [cheapestWeeks],
+    'the marked row must be the one with the lowest weekly cost');
+
+  // And the page says which way the trade-off runs, so the mark is not a nudge.
+  assert.match(html.replace(/\s+/g, ' '), /smaller total and the higher weekly cost/);
+});
+
+/* Standard Chartered puts a fraud warning next to its application prompts.
+ * Advance-fee fraud works because the borrower has nothing to check a claimed
+ * fee against — this page is that something, so the warning belongs here.
+ * Every claim in it must already be published, or it is a new promise. */
+test('the advance-fee warning claims nothing the page has not already stated', () => {
+  const html = render();
+  /* Flattened: the source wraps sentences across lines, so a phrase that
+   * reads as one line in the browser is not one line in the file. */
+  const flat = (t) => t.replace(/\s+/g, ' ');
+  const warn = flat(html.slice(html.indexOf('box warn'), html.indexOf('If you pay late')));
+  assert.ok(warn.length > 200, 'the warning should be on the rates page');
+
+  // It rests on the no-fee statement directly above it.
+  assert.match(html, /no arrangement fee, no application fee and no early-settlement/);
+
+  // The two numbers and the address are the ones in the page footer; a wrong
+  // one here would send a worried borrower to whoever owns it.
+  for (const contact of ['+260971013108', '+260769974200', 'info@avesta.solutions']) {
+    assert.ok(warn.includes(contact), `the warning must name ${contact}`);
+    assert.ok(html.lastIndexOf(contact) > html.indexOf('box warn'),
+      `${contact} should also be the one in the footer`);
+  }
+
+  // It tells the reader what to do, not merely that fraud exists.
+  assert.match(warn, /call us on one of those two numbers before you pay anything/);
+});

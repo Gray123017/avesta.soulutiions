@@ -114,12 +114,17 @@ $hasUsers = count(av_load_users()) > 0;
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
 <meta name="robots" content="noindex,nofollow">
 <title>Sign in — Avesta Enterprises</title>
 <style>
 :root{
   --navy:#163E33; --navy-2:#1F5344; --ink:#12241E;
-  --gold:#D98E3B; --gold-deep:#B26F26; --gold-light:#E9B06A;
+  --gold:#D98E3B; --gold-deep:#96591A; --gold-light:#E9B06A;
+  /* #B26F26 until 29 November, which is 4.04:1 on white — under the 4.5
+     AA floor, and used for the "Forgotten your password?" link. #96591A is
+     the shade legal.php already uses, so this also stops the two pages
+     disagreeing about what the deep gold is. */
   --cream:#F7F3EC; --paper:#FFFFFF; --line:#E3DED4;
   --muted:#66766F; --danger:#C0392B; --danger-wash:#FBEAE8;
   --ok:#1E7A4C; --ok-wash:#E8F4EE;
@@ -171,11 +176,17 @@ button.go:hover{background:var(--navy-2)}
 .msg.info{background:var(--cream);color:var(--navy);border-left:3px solid var(--gold)}
 .alt{text-align:center;font-size:12.5px;color:var(--muted);margin-top:18px;
   padding-top:16px;border-top:1px solid var(--line)}
-.alt a{color:var(--gold-deep);font-weight:700;text-decoration:none}
+/* "Forgotten your password?" and "Create an account" are the two ways out of
+   a sign-in that is not working, and they were 15px tall — under the 24px
+   WCAG 2.5.8 floor, on the page where a frustrated person is tapping hardest.
+   Padded rather than enlarged, so the card keeps its proportions. */
+.alt a{display:inline-flex;align-items:center;min-height:24px;padding:3px 6px;margin:0 -6px;color:var(--gold-deep);font-weight:700;text-decoration:none}
 .alt a:hover{text-decoration:underline}
 .hint{font-size:11px;color:var(--muted);margin:-9px 0 15px}
 .foot{text-align:center;font-size:11px;color:rgba(255,255,255,.45);margin-top:20px;line-height:1.6}
-.foot a{color:rgba(255,255,255,.72)}
+/* Privacy · Terms · Complaints sits as its own row, not inside a sentence, so
+   the inline exemption does not apply to it. */
+.foot a{display:inline-flex;align-items:center;min-height:24px;padding:3px 5px;margin:0 -2px;color:rgba(255,255,255,.72)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 <link rel="manifest" href="manifest.json">
@@ -190,7 +201,7 @@ button.go:hover{background:var(--navy-2)}
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/sitewide-motion.css') ?>">
 </head>
 <body>
-<div class="wrap">
+<main class="wrap" id="main">
 
   <div class="brand">
     <div class="mark">AE</div>
@@ -304,7 +315,7 @@ button.go:hover{background:var(--navy-2)}
     Your details are held under Zambia&rsquo;s Data Protection Act.<br><a href="legal.php?p=privacy">Privacy</a> &middot; <a href="legal.php?p=terms">Terms</a> &middot; <a href="legal.php?p=complaints">Complaints</a><br>
     Trouble signing in? <a href="https://wa.me/260769974200">Message us on WhatsApp</a>
   </p>
-</div>
+</main>
 <script>
 /* Install-to-home-screen.
  *

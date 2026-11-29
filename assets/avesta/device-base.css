@@ -1,0 +1,69 @@
+/* Avesta — the device baseline.
+ *
+ * Every page the site serves loads this, and it holds only rules that are
+ * safe on any page: element selectors, no layout, no classes. There is a
+ * guard test (tests/device-base.test.mjs) that fails the build if an
+ * HTML-serving page stops linking it.
+ *
+ * It exists because these rules used to live in responsive.css, which four
+ * pages — account, downloads, employer and setup — never linked, because they
+ * are self-contained pages that do not use the shared .wrap/.header layout
+ * responsive.css is otherwise about. So on those four, on a phone:
+ *
+ *   iOS Safari inflated the text of any block it judged too narrow for the
+ *   viewport, so a heading came out at a size nobody chose and the line
+ *   beside it did not — words "distorted", in Gray's description.
+ *
+ *   Focusing a form field with text under 16px made iOS zoom the page in, and
+ *   iOS does not zoom back out afterwards. Everything from that point on is
+ *   measured against a viewport narrower than the device, which is why things
+ *   then clipped and misaligned until the page was reloaded. account.php,
+ *   employer.php and setup.php are the three pages that are mostly form.
+ *
+ *   A long unbreakable string — info@avesta.solutions, an NRC number, a URL —
+ *   had nothing letting it break, so it pushed its column wider than the
+ *   screen and the whole page scrolled sideways.
+ *
+ * None of that is visible at a desktop width, which is why it survived.
+ */
+
+/* Stop Safari resizing text on rotation, while leaving the visitor's own
+   pinch-zoom alone. `none` would disable that too and fails WCAG 1.4.4. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* anywhere, not break-word: only `anywhere` also lowers the element's
+   min-content width, which is what lets a grid or flex track shrink below its
+   longest word instead of overflowing the screen. */
+body { overflow-wrap: anywhere; }
+
+/* Nothing embedded is allowed to be wider than its column. */
+img, video, canvas, svg, iframe, embed, object { max-width: 100%; }
+img, video { height: auto; }
+
+/* A field with a fixed width or a long value is the other common way a form
+   pushes a page sideways. */
+input, select, textarea, button { min-width: 0; max-width: 100%; }
+
+/* Wide content that genuinely cannot wrap scrolls in its own box rather than
+   taking the page with it. */
+pre, table { max-width: 100%; }
+pre { overflow-x: auto; }
+
+@media screen and (max-width: 600px) {
+  /* 16px is the threshold below which iOS zooms on focus. Checkboxes, radios
+     and ranges have no text to set, and sizing them here would change the
+     control itself. */
+  input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]),
+  select,
+  textarea { font-size: 16px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto !important; }
+  *, *::before, *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

@@ -45,6 +45,7 @@ header('X-Content-Type-Options: nosniff');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
 <?php av_share_head('legal', false, [
   'title' => $titles[$page] . ' — ' . TRADING_NAME,
   'og'    => $titles[$page] . ' — ' . TRADING_NAME,
@@ -70,7 +71,12 @@ header{background:var(--navy);color:#fff;padding:26px 20px 22px}
 .hw a.back{margin-left:auto;font-size:12px;display:inline-flex;align-items:center;min-height:24px;color:#e3aa6c;text-decoration:none;font-weight:700}
 .rate-table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:.95rem}
 .rate-table th,.rate-table td{text-align:left;padding:10px 12px;border-bottom:1px solid #e3e9e5}
-.rate-table thead th{font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#5c7068;border-bottom:2px solid #d9c9a8}
+/* The generic th below paints navy with white text. This rule overrides the
+   colour and not the background, so until 29 November the rate table's own
+   headers were #5c7068 on #163e33 — a contrast of 2.24:1, which is to say
+   unreadable, on the page whose whole job is being readable. The background
+   has to be stated here too. */
+.rate-table thead th{background:transparent;font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;color:#5c7068;border-bottom:2px solid #d9c9a8}
 .rate-table tbody tr:last-child td{border-bottom:none}
 .rate-table td:nth-child(n+2),.rate-table th:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums}
 @media (max-width:560px){.rate-table{font-size:.86rem}.rate-table th,.rate-table td{padding:8px 7px}}
@@ -90,6 +96,16 @@ li{margin-bottom:7px}
 .box{background:var(--paper);border:1px solid var(--line);border-left:3px solid var(--gold);
   border-radius:9px;padding:15px 17px;margin:18px 0}
 .box strong{color:var(--navy)}
+/* The fraud warning. A heavier left rule and a warmer ground, so it reads as
+   a caution rather than another note, without shouting in red at somebody who
+   is simply reading the price list. */
+.box.warn{border-left-width:5px;border-left-color:#B4541B;background:#FFF8F0}
+.box.warn h3{margin-bottom:6px}
+.box.warn a{color:#8A3F12;font-weight:700}
+/* The cheapest week in the comparison, marked so the column is readable at a
+   glance rather than requiring the reader to scan five numbers. */
+.rate-table td.best{font-weight:800;color:var(--navy)}
+.rate-table td.best::after{content:" \2713";color:var(--gold-deep)}
 table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13px;background:var(--paper)}
 th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}
 th{background:var(--navy);color:#fff;font-size:11px;letter-spacing:.6px;text-transform:uppercase}
@@ -97,13 +113,46 @@ footer a{display:inline-flex;align-items:center;min-height:24px}
 footer{max-width:780px;margin:30px auto 0;padding:20px;border-top:1px solid var(--line);
   font-size:12px;color:var(--muted);line-height:1.8}
 footer a{color:var(--gold-deep)}
+.page-tools{max-width:780px;margin:26px auto 0;padding:0 20px;display:flex;gap:16px;
+  align-items:baseline;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.page-tools .to-top{display:inline-flex;align-items:center;min-height:24px;
+  color:var(--gold-deep);font-weight:700;text-decoration:none}
+.page-tools .to-top:hover{text-decoration:underline}
+.page-tools .print-hint{flex:1 1 320px;min-width:0}
+
+/* On paper. Standard Chartered hands out a PDF of its fees; this prints the
+   live page instead, so a copy in somebody's file can still be checked
+   against the version line it carries. Navigation, the sticky tab bar and
+   the tools row are screen furniture and come out. Tables must not break
+   across a page in the middle of a rate. */
+@media print{
+  nav.tabs,.hw a.back,.page-tools{display:none}
+  body{background:#fff;color:#000;font-size:11pt;padding:0}
+  header{background:#fff;color:#000;border-bottom:2px solid #000;padding:0 0 10pt}
+  .hw h1,.hw p{color:#000}
+  .mark{background:#fff;border:1.5pt solid #000;color:#000}
+  main{max-width:none;padding:14pt 0 0}
+  h2,h3{color:#000;break-after:avoid}
+  .box{border:1pt solid #000;border-left-width:3pt;background:#fff;break-inside:avoid}
+  .box.warn{background:#fff}
+  .rate-table{break-inside:avoid;font-size:10pt}
+  .rate-table thead{display:table-header-group}
+  .rate-table th,.rate-table td{border-bottom:.5pt solid #666}
+  .rate-table td.best::after{content:" (cheapest per week)";font-size:8pt}
+  footer{border-top:1pt solid #000;margin-top:14pt}
+  /* A printed page loses every href, so the ones that matter are spelled out.
+     Internal links would print as useless fragments, so only real ones. */
+  a[href^="http"]::after,a[href^="mailto:"]::after,a[href^="tel:"]::after{
+    content:" (" attr(href) ")";font-size:8pt;word-break:break-all}
+  a[href^="#"]::after{content:""}
+}
 @media(max-width:600px){h2{font-size:18px}main{padding:22px 16px 6px}}
 </style>
 <link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>">
 </head>
 <body>
 
-<header>
+<header id="top" tabindex="-1">
   <div class="hw">
     <div class="mark">AE</div>
     <div>
@@ -123,7 +172,27 @@ footer a{color:var(--gold-deep)}
 
 <main>
 <h2><?= $titles[$page] ?></h2>
-<p class="updated">Last updated <?= UPDATED ?></p>
+<?php
+  /* The other three pages are prose, and UPDATED is when that prose was last
+     written. The rates page is not prose: every figure on it is read out of
+     rates.json at request time, so the honest date for it is the rate table's
+     own version. It was showing "19 September 2026" above the 27 November
+     table, which is the one claim on a rates page that has to be right. */
+  $updatedLabel = UPDATED;
+  if ($page === 'rates') {
+      require_once __DIR__ . '/rates-lib.php';
+      try {
+          $v = (string) (av_rates_load()['version'] ?? '');
+          $ts = $v !== '' ? strtotime($v) : false;
+          if ($ts !== false) $updatedLabel = date('j F Y', $ts);
+      } catch (Throwable $e) {
+          // A missing rate table is the rates block's problem to report, not
+          // a reason for the page's date line to be fatal.
+          error_log('legal.php rates date: ' . $e->getMessage());
+      }
+  }
+?>
+<p class="updated">Last updated <?= htmlspecialchars($updatedLabel) ?></p>
 
 <?php if ($page === 'rates'): ?>
   <?php
@@ -158,24 +227,58 @@ footer a{color:var(--gold-deep)}
   <p>Interest is <strong>flat</strong>: worked out once on the amount you borrow and
      never compounded. Borrow <?= $r['currency'] ?? 'ZMW' ?>&nbsp;<?= number_format($example) ?>
      for the terms below and you repay:</p>
+  <?php /* The last column is the one that answers the question people
+       actually have, which is "which of these is the cheap one". A column of
+       15, 20, 25, 30, 55 reads as though the short loan is cheapest, and per
+       week it is the dearest of the five. The figure is arithmetic on the two
+       columns beside it, not a new claim. */ ?>
   <table class="rate-table">
     <thead><tr><th>Term</th><th>Flat interest</th>
-      <th>Interest on <?= number_format($example) ?></th><th>Total to repay</th></tr></thead>
+      <th>Interest on <?= number_format($example) ?></th><th>Total to repay</th>
+      <th>Cost per week</th></tr></thead>
     <tbody>
-    <?php foreach ($terms as $weeks => $pct):
+    <?php
+      $perWeek = [];
+      foreach ($terms as $weeks => $pct) $perWeek[$weeks] = ($example * $pct / 100) / $weeks;
+      $cheapest = $perWeek ? min($perWeek) : 0;
+      foreach ($terms as $weeks => $pct):
             $interest = $example * $pct / 100; ?>
       <tr>
         <td><?= $weeks ?> week<?= $weeks === 1 ? '' : 's' ?></td>
         <td><?= rtrim(rtrim(number_format($pct, 2, '.', ''), '0'), '.') ?>%</td>
         <td><?= number_format($interest, 2) ?></td>
         <td><strong><?= number_format($example + $interest, 2) ?></strong></td>
+        <td<?= $perWeek[$weeks] === $cheapest ? ' class="best"' : '' ?>><?= number_format($perWeek[$weeks], 2) ?></td>
       </tr>
     <?php endforeach ?>
     </tbody>
   </table>
+  <p>The last column is the same interest divided by the weeks you hold the
+     money. A short loan has the smaller total and the higher weekly cost; a
+     longer one costs more in total and less per week. Which is the better
+     deal depends on when you can actually repay, so borrow for the term you
+     can meet rather than the one with the smallest percentage next to it.</p>
   <p>There is no arrangement fee, no application fee and no early-settlement
      charge. Settle sooner than agreed and you pay the interest already shown
      on your schedule &mdash; nothing is added for paying early.</p>
+
+  <?php /* Advance-fee fraud works by inventing a charge that sounds plausible
+       because the borrower has nothing to check it against. This page is what
+       they check it against, so the warning belongs on it. Every claim here
+       is already published: the fees above, and the numbers in the footer. */ ?>
+  <div class="box warn">
+    <h3 style="margin-top:0">If someone asks you to pay a fee first</h3>
+    <p style="margin-bottom:8px">It is not us. The charges on this page are the
+       only charges there are, and none of them is payable before your money
+       reaches you.</p>
+    <p style="margin-bottom:0">Avesta has two numbers,
+       <a href="tel:+260971013108">+260&nbsp;971&nbsp;013&nbsp;108</a> and
+       <a href="tel:+260769974200">+260&nbsp;769&nbsp;974&nbsp;200</a>, and one
+       email address, <a href="mailto:info@avesta.solutions">info@avesta.solutions</a>.
+       If a message asks you to send money to a personal mobile-money number to
+       release a loan, stop and call us on one of those two numbers before you
+       pay anything.</p>
+  </div>
 
   <h3>If you pay late</h3>
   <p>A loan that passes its final due date is given
@@ -448,6 +551,24 @@ footer a{color:var(--gold-deep)}
   </div>
 
 <?php endif; ?>
+
+<?php /* Standard Chartered offers its fees as a PDF to download. A PDF of a
+     price list is a copy that starts going stale the moment it is made, and
+     this page is generated from the live rate table — so the way to give
+     somebody a copy to keep is to let them print this, with the print rules
+     below making it come out as a document rather than as a screenshot of a
+     website. The browser's own "save as PDF" does the rest.
+
+     A plain link, not a button: window.print() needs script, and this page
+     has none and should keep none. */ ?>
+<p class="page-tools">
+  <a class="to-top" href="#top">&uarr; Back to top</a>
+  <?php if ($page === 'rates'): ?>
+    <span class="print-hint">Want a copy to keep? Print this page &mdash; your
+      browser can save it as a PDF. It will carry today&rsquo;s rate table
+      version, so you can always tell how current it is.</span>
+  <?php endif ?>
+</p>
 </main>
 
 <footer>
