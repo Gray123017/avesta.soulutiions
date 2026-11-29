@@ -945,6 +945,20 @@ window.avFetchJson = async function (url, opts, ms) {
   background:#fff;border-radius:8px;padding:10px 12px;margin-bottom:8px;font-size:9.5pt}
 .acct-reset-row b{color:var(--av-navy,#163E33)}
 .acct-reset-row .when{font-size:8.5pt;color:var(--av-muted,#566660)}
+/* Add an account. Without this the labels and fields run inline and the
+   card reads as one long sentence with boxes in it. */
+.acct-new-grid{display:grid;gap:14px 18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+  margin:14px 0 4px}
+.acct-new-grid > div{display:flex;flex-direction:column;gap:5px;min-width:0}
+.acct-new-grid label{font-size:9pt;font-weight:600;color:var(--av-navy,#163E33)}
+.acct-new-grid input,.acct-new-grid select{width:100%;min-width:0;padding:9px 10px;font:inherit;
+  font-size:10pt;border:1px solid rgba(22,62,51,.28);border-radius:6px;background:#fff}
+.acct-new-grid input:focus-visible,.acct-new-grid select:focus-visible,
+.acct-role-select:focus-visible{outline:2px solid #D98E3B;outline-offset:2px}
+.acct-new-grid small{font-size:8pt;line-height:1.4}
+/* The role control in each row. Sized so a tapped select is a real target. */
+.acct-role-select{font:inherit;font-size:9pt;padding:6px 8px;min-height:34px;max-width:100%;
+  border:1px solid rgba(22,62,51,.28);border-radius:6px;background:#fff}
 .acct-pill{display:inline-block;font-size:7.5pt;font-weight:700;letter-spacing:.4px;
   text-transform:uppercase;padding:3px 8px;border-radius:999px}
 .acct-pill.super_admin{background:rgba(22,62,51,.14);color:var(--av-navy,#163E33);border:1px solid rgba(22,62,51,.22)}
@@ -1208,6 +1222,59 @@ window.avFetchJson = async function (url, opts, ms) {
         </div>
 
         <div id="acct-temp-output" aria-live="polite"></div>
+
+        <!-- There was no way to create an account from the portal at all:
+             createUser existed in api.php and nothing ever called it, so the
+             only accounts that could exist were the ones already there.
+             Hidden for anyone who is not a Super Admin, and the server
+             refuses it for them regardless. -->
+        <div class="card" id="acct-new-card" hidden style="margin-top:20px">
+          <h3>Add an account</h3>
+          <p class="page-sub">An administrator can see and act on everything in the loan
+             book. Only add one for somebody who needs all of it.</p>
+          <form id="acct-new-form" autocomplete="off">
+            <div class="acct-new-grid">
+              <div>
+                <label for="acct-new-name">Full name</label>
+                <input id="acct-new-name" name="name" type="text" required
+                       autocomplete="off" placeholder="Mary Banda">
+              </div>
+              <div>
+                <label for="acct-new-username">Username</label>
+                <input id="acct-new-username" name="username" type="text" required
+                       autocomplete="off" placeholder="mary.banda"
+                       pattern="[A-Za-z0-9._-]{3,32}">
+                <small class="when">3&ndash;32 letters, numbers, dot, dash or underscore.</small>
+              </div>
+              <div>
+                <label for="acct-new-email">Recovery email</label>
+                <input id="acct-new-email" name="email" type="email"
+                       autocomplete="off" placeholder="mary@example.com">
+                <small class="when">Optional, but without one they cannot reset their own
+                   password.</small>
+              </div>
+              <div>
+                <label for="acct-new-role">Role</label>
+                <select id="acct-new-role" name="role">
+                  <option value="staff" selected>Staff</option>
+                  <option value="admin">Administrator</option>
+                  <option value="super_admin">Super Admin</option>
+                </select>
+                <small class="when" id="acct-new-role-means"></small>
+              </div>
+              <div>
+                <label for="acct-new-password">First password</label>
+                <input id="acct-new-password" name="password" type="text" required
+                       autocomplete="off" placeholder="Read it to them, then they change it">
+                <small class="when">Shown as you type so you can read it out. They are asked
+                   to change it when they first sign in.</small>
+              </div>
+            </div>
+            <p><button type="submit" class="btn btn-primary" id="acct-new-go">Create the account</button></p>
+            <div id="acct-new-note" aria-live="polite"></div>
+          </form>
+        </div>
+
         <div class="table-container">
           <table>
             <thead>
@@ -4312,6 +4379,14 @@ function afxInit(){
     tb.textContent = '';
     (d.accounts || []).forEach(function (u) {
       var tr = el('tr');
+      /* Worked out once per row: the Role cell and the Actions cell both
+         need it. The server decides all of this again on every request —
+         hiding a control is a courtesy, never the boundary. */
+      var mine = window.AV_USER || {};
+      var iAmSuper = mine.role === 'super_admin';
+      var isMe = u.id === mine.id;
+      var canManage = !isMe && (u.role !== 'super_admin' || iAmSuper);
+
       tr.appendChild(el('td', null, u.name || '—'));
       tr.appendChild(el('td', null, u.username));
       var email = el('td');
@@ -4320,7 +4395,31 @@ function afxInit(){
       tr.appendChild(email);
 
       var role = el('td');
-      role.appendChild(el('span', 'acct-pill ' + u.role, u.role));
+      if (iAmSuper && canManage) {
+        /* Editable in place, because "give admin access to another person"
+           should not mean deleting their account and making a second one,
+           which is what it meant before: the portal had no way to change a
+           role at all, and no way to create an account either.
+
+           A select rather than a typed box: the role names are fixed, and a
+           typo in a promotion should not be possible in the first place.
+           The change is confirmed before it is sent, and the select snaps
+           back if the answer is no or the server refuses. */
+        var sel = el('select', 'acct-role-select');
+        sel.setAttribute('aria-label', 'Role for ' + (u.name || u.username));
+        ['super_admin', 'admin', 'staff', 'borrower', 'employer'].forEach(function (r) {
+          var o = el('option', null, ROLE_WORDS[r] || r);
+          o.value = r;
+          if (r === u.role) o.selected = true;
+          sel.appendChild(o);
+        });
+        sel.addEventListener('change', function () { changeRole(u, sel); });
+        role.appendChild(sel);
+      } else {
+        // ROLE_WORDS, not the raw value: "SUPER_ADMIN" is a database string.
+        role.appendChild(el('span', 'acct-pill ' + u.role, ROLE_WORDS[u.role] || u.role));
+        if (isMe) role.appendChild(el('div', 'when', 'Your own role'));
+      }
       tr.appendChild(role);
 
       tr.appendChild(el('td', null, when(u.created_at)));
@@ -4342,8 +4441,6 @@ function afxInit(){
       tr.appendChild(st);
 
       var act = el('td');
-      var canManage = u.id !== (window.AV_USER && window.AV_USER.id) &&
-        (u.role !== 'super_admin' || role === 'super_admin');
       if (canManage) {
         var r = el('button', 'btn btn-ghost btn-sm', 'Reset password');
         r.type = 'button';
@@ -4355,12 +4452,72 @@ function afxInit(){
         t.style.marginLeft = '6px';
         t.addEventListener('click', function () { toggle(u); });
         act.appendChild(t);
+
       } else {
-        act.appendChild(el('span', 'when', u.id === (window.AV_USER && window.AV_USER.id) ? 'This is you' : 'Super Admin only'));
+        act.appendChild(el('span', 'when', isMe ? 'This is you' : 'Super Admin only'));
       }
       tr.appendChild(act);
       tb.appendChild(tr);
     });
+  }
+
+  /* Plain words for each role. "super_admin" is a database value, not a
+     thing to put in front of somebody deciding whether to grant it. */
+  var ROLE_WORDS = {
+    super_admin: 'Super Admin',
+    admin: 'Administrator',
+    staff: 'Staff',
+    borrower: 'Borrower',
+    employer: 'Employer'
+  };
+  var ROLE_MEANS = {
+    super_admin: 'everything an administrator can do, plus taking backups, setting the '
+      + 'mailbox password and changing other people’s roles.',
+    admin: 'the whole loan book: approving and disbursing, the employer register, '
+      + 'account resets and every applicant’s documents.',
+    staff: 'day-to-day work on applications and the registers, without the settings '
+      + 'or the backup.',
+    borrower: 'their own applications and nothing else.',
+    employer: 'one company’s payroll deductions and nothing else.'
+  };
+
+  async function changeRole(u, sel) {
+    var to = sel.value;
+    var from = u.role;
+    if (to === from) return;
+
+    var ok = await avConfirm(
+      'Make ' + (u.name || u.username) + ' a ' + (ROLE_WORDS[to] || to) + '?',
+      'They are ' + (ROLE_WORDS[from] || from) + ' now. As ' + (ROLE_WORDS[to] || to)
+        + ' they will have ' + (ROLE_MEANS[to] || 'the rights of that role.')
+        + '\n\nThey will be signed out straight away and will sign in again under the '
+        + 'new role. This is written to the audit log with your name on it.',
+      { tone: to === 'admin' || to === 'super_admin' ? 'danger' : 'warn',
+        okText: 'Change the role', cancelText: 'Leave it as it is' });
+
+    // Snap back on a no, so the row never shows a role the server does not have.
+    if (!ok) { sel.value = from; return; }
+
+    sel.disabled = true;
+    try {
+      // avFetchJson resolves to { res, data }, not to the body.
+      var got = await window.avFetchJson(getScriptUrl() + '?action=setUserRole', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: u.id, role: to })
+      }, 12000);
+      if (!got.res.ok || got.data.ok === false) {
+        throw new Error(got.data.error || 'The server refused the change.');
+      }
+      u.role = to;
+      avToast((u.name || u.username) + ' is now ' + (ROLE_WORDS[to] || to), 'ok');
+      load();
+    } catch (e) {
+      // The row must never show a role the server did not accept.
+      sel.value = from;
+      avToast(e.message || 'Could not change the role', 'danger');
+    } finally {
+      sel.disabled = false;
+    }
   }
 
   async function reset(u) {
@@ -5276,6 +5433,83 @@ function afxInit(){
       })
       .catch(function () { say('Could not reach the server.', true); });
   };
+})();
+</script>
+
+<!-- ═══ ADD AN ACCOUNT (Super Admin only) ════════════════════════════════ -->
+<script>
+(function () {
+  var $ = function (id) { return document.getElementById(id); };
+  var card = $('acct-new-card');
+  if (!card) return;
+
+  /* Removed from the document rather than hidden, the same way the backup
+     card is: an administrator should not be able to find the form by opening
+     the inspector and wonder why it refuses them. api.php refuses them too —
+     that is the boundary, this is the courtesy. */
+  if (!window.AV_USER || window.AV_USER.role !== 'super_admin') {
+    card.parentNode.removeChild(card);
+    return;
+  }
+  card.hidden = false;
+
+  var MEANS = {
+    staff: 'Applications and the registers. No settings, no backup.',
+    admin: 'The whole loan book: approvals, disbursements, employers, account resets '
+      + 'and every applicant’s documents.',
+    super_admin: 'Everything an administrator can do, plus backups, the mailbox password '
+      + 'and changing other people’s roles.'
+  };
+  var roleSel = $('acct-new-role');
+  var means = $('acct-new-role-means');
+  function describe() { means.textContent = MEANS[roleSel.value] || ''; }
+  roleSel.addEventListener('change', describe);
+  describe();
+
+  $('acct-new-form').addEventListener('submit', async function (ev) {
+    ev.preventDefault();
+    var note = $('acct-new-note');
+    var body = {
+      name: $('acct-new-name').value.trim(),
+      username: $('acct-new-username').value.trim(),
+      email: $('acct-new-email').value.trim(),
+      role: roleSel.value,
+      password: $('acct-new-password').value
+    };
+
+    if (body.role === 'admin' || body.role === 'super_admin') {
+      var ok = await window.avConfirm(
+        'Create a ' + (body.role === 'admin' ? 'Administrator' : 'Super Admin') + ' account?',
+        body.name + ' will have ' + MEANS[body.role]
+          + '\n\nThis is written to the audit log with your name on it.',
+        { tone: 'danger', okText: 'Create it', cancelText: 'Cancel' });
+      if (!ok) return;
+    }
+
+    var go = $('acct-new-go');
+    go.disabled = true;
+    note.textContent = '';
+    try {
+      var got = await window.avFetchJson(location.pathname.replace(/[^/]*$/, '') + '../api.php?action=createUser', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body)
+      }, 12000);
+      if (!got.res.ok || got.data.ok === false) {
+        throw new Error(got.data.error || 'The account could not be created.');
+      }
+      window.avToast(body.name + ' can now sign in as ' + body.username, 'ok');
+      $('acct-new-form').reset();
+      describe();
+      var refresh = $('acct-refresh');
+      if (refresh) refresh.click();
+    } catch (e) {
+      note.textContent = e.message || 'The account could not be created.';
+      note.className = 'when';
+      window.avToast(e.message || 'Could not create the account', 'danger');
+    } finally {
+      go.disabled = false;
+    }
+  });
 })();
 </script>
 
