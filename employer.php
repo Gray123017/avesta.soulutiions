@@ -26,6 +26,7 @@ $employerId = av_employer_of($me);
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/avesta/device-base.css">
 <title>Payroll — Avesta Enterprises</title>
 <style>
   :root{--green:#163e33;--gold:#d98e3b;--cream:#f7f3ec;--ink:#0f2e24;--red:#b4232a}

@@ -28,6 +28,16 @@ h1,h2,h3,p{margin:0}
 h1{font-family:Fraunces,Georgia,"Times New Roman",serif;font-size:clamp(2.7rem,5.3vw,4.7rem);line-height:1.07;font-weight:500;letter-spacing:-.045em}
 h2{font-size:clamp(1.65rem,3vw,2.4rem);font-weight:650;line-height:1.2;letter-spacing:-.035em}
 h3{font-size:1.18rem;line-height:1.35;font-weight:650;letter-spacing:-.02em}
+/* The step cards on "How it works" and the cards on Contact sit directly
+   under the page's h1, so they have to be h2 or a screen reader's heading
+   list jumps a level and shows them as subsections of nothing. They are
+   still card headings, so they keep the h3 size they always had — the level
+   is about structure, the size is about the card. */
+.step-head,.card-head{font-size:1.18rem;line-height:1.35;font-weight:650;letter-spacing:-.02em}
+.card .card-head{margin:14px 0 9px}
+.steps-grid .step-head{margin-bottom:12px}
+.contact-card .card-head{margin:15px 0 12px}
+.office-address .card-head{font-family:Fraunces,Georgia,serif;font-size:2rem;font-weight:400;letter-spacing:-.02em}
 p{color:var(--muted)}
 .wrap{width:min(1184px,calc(100% - 80px));margin:0 auto}
 .skip{position:fixed;left:16px;top:-80px;background:var(--green);color:white;padding:10px;z-index:100}.skip:focus{top:10px}
@@ -42,7 +52,9 @@ p{color:var(--muted)}
 .desktop-nav a:hover,.desktop-nav a.active{color:var(--green)}
 .desktop-nav a.active:after{content:"";position:absolute;bottom:21px;left:0;right:0;height:2px;background:var(--gold)}
 .header-actions{display:flex;align-items:center;gap:22px}
-.portal-link{font-size:.87rem;color:var(--muted)}
+/* 24px is the WCAG 2.5.8 floor; this was 22 tall, so a thumb on the edge
+   of it hit the header instead. */
+.portal-link{display:inline-flex;align-items:center;min-height:24px;font-size:.87rem;color:var(--muted)}
 .button{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:48px;padding:11px 24px;background:var(--gold);color:var(--ink);font-size:.94rem;font-weight:700;border:1px solid transparent;border-radius:7px;text-decoration:none;transition:background-color .12s}
 .button:hover{background:var(--goldlight)}
 .button.small{padding:9px 18px;min-height:43px;font-size:.88rem}
@@ -146,7 +158,7 @@ details p{padding:0 0 22px}
 .about-block p+p{margin-top:18px}
 .large-quote{padding:40px;background:var(--green);color:#fff;border-radius:16px;font-family:Fraunces,Georgia,serif;font-size:2.2rem;line-height:1.35;letter-spacing:-.02em}
 .large-quote small{display:block;font-family:Arial,sans-serif;font-size:.83rem;letter-spacing:.1em;text-transform:uppercase;color:var(--goldlight);margin-top:24px}
-.service-search{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:26px}.service-search .field{flex:1;margin:0;min-width:200px}.service-search .field input{margin:0}
+.service-search{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:26px}.service-search .field{flex:1;margin:0;min-width:min(200px,100%)}.service-search .field input{margin:0}
 .filter-tabs{display:flex;gap:7px;flex-wrap:wrap}
 .filter-tabs button{border:1px solid var(--line);background:white;padding:9px 15px;border-radius:6px;color:var(--muted);font-size:.88rem}
 .filter-tabs button.active{background:var(--green);color:white;border-color:var(--green)}
@@ -183,7 +195,7 @@ details p{padding:0 0 22px}
 .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:17px;margin:24px 0 35px}
 .metric{padding:23px;border:1px solid var(--line);border-radius:12px;background:white}
 .metric span{color:var(--muted);font-size:.83rem}.metric strong{display:block;font-size:1.55rem;letter-spacing:-.04em;line-height:1.3;margin:10px 0;color:var(--green)}.metric small{color:var(--muted);font-size:.78rem}
-.portal-controls{display:flex;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}.portal-controls .field{margin:0;flex:1;min-width:180px}
+.portal-controls{display:flex;align-items:end;gap:16px;margin-bottom:22px;flex-wrap:wrap}.portal-controls .field{margin:0;flex:1;min-width:min(180px,100%)}
 .status{font-size:.78rem;line-height:1.4;padding:5px 9px;border-radius:5px;display:inline-block;background:#f1eadc;color:#815219;white-space:nowrap}
 .status.disbursed,.status.approved{background:#e5f0e9;color:#225940}.status.repaid{background:#e4edf6;color:#245c8e}.status.rejected{background:#f8e9e9;color:#923b3b}
 .record-button{font-size:.88rem;background:transparent;border:0;color:var(--green);text-decoration:underline;padding:7px;min-height:40px}
@@ -214,7 +226,7 @@ dialog h3{margin:28px 0 14px}
 @media(min-width:1500px){.hero-grid{padding:100px 0 92px}}
 @media(max-width:1140px){.header-inner{gap:18px}.desktop-nav{gap:21px}.header-actions{gap:16px}.portal-link{display:none}.hero-grid{gap:50px}.wrap{width:calc(100% - 64px)}}
 @media(max-width:900px){.desktop-nav{display:none}.menu-toggle{display:block}.header-inner{min-height:76px}.header-actions{gap:12px}.hero-grid{grid-template-columns:1fr 1fr;gap:32px;padding:56px 0}.choice-card{padding:24px}.choice-card h2{font-size:1.8rem}.choice-bottom{display:block}.choice-bottom strong{display:block;margin-top:5px}.card-grid{grid-template-columns:repeat(2,1fr)}.about-block{gap:35px}.footer-grid{grid-template-columns:1.2fr 1fr}.metrics{grid-template-columns:repeat(2,1fr)}.assistant-layout{gap:30px}}
-@media(max-width:680px){.wrap{width:calc(100% - 36px)}.header-inner{width:calc(100% - 32px);min-height:72px;gap:12px}.brand{font-size:.96rem;gap:9px}.brand small{font-size:.55rem;margin-top:5px}.brand-mark{width:37px;height:39px;font-size:1rem}.header-actions>.button{display:none}.hero-grid{grid-template-columns:1fr;padding:44px 0 32px;gap:35px}h1{font-size:3rem}.hero-copy>p{font-size:1rem;margin-top:20px}.hero-note{font-size:.8rem}.choice-card{padding:24px}.choice-card h2{font-size:2rem}.choice-top{margin-bottom:16px}.choice-bottom{display:flex}.choice-bottom strong{margin-top:0}.trust-row{grid-template-columns:1fr;gap:12px;padding:22px 0}.trust-row div{font-size:.85rem}.trust-row strong{font-size:1.2rem;min-width:58px}.section{padding:46px 0}.section-head{display:block;margin-bottom:24px}.section-head>.link{margin-top:18px}.card-grid,.steps-grid,.calculator-layout,.two-col,.about-block,.contact-grid,.contact-office,.assistant-layout{grid-template-columns:1fr;gap:21px}.card{padding:25px}.rate-row{grid-template-columns:repeat(2,1fr);gap:12px}.rate-card{padding:20px}.rate-card .rate{font-size:2.5rem}.page-head{padding:36px 0}.page-head h1{font-size:2.65rem}.page-head p{font-size:.97rem}.eyebrow{font-size:.7rem;margin-bottom:17px}.quote-card{padding:25px}.quote-total strong{font-size:2.2rem}.subnav .wrap{gap:22px}.subnav a{font-size:.83rem}.cta{padding:27px;display:block}.cta .button{margin-top:24px}.cta h2{font-size:1.5rem}.steps-grid{gap:28px}.step-number{font-size:2rem;margin-bottom:12px}.large-quote{padding:30px;font-size:1.85rem}.service-search{display:block}.filter-tabs{margin-top:14px}.filter-tabs button{padding:8px 12px}.assistant-layout{gap:28px}.office-address{padding:28px}.wizard-progress{padding:17px 13px;gap:5px}.wizard-progress span{display:block;text-align:center;font-size:.65rem;flex:1;line-height:1.3}.wizard-progress b{margin:0 auto 7px}.wizard-body{padding:25px 20px}.form-grid{grid-template-columns:1fr}.wizard-actions{flex-wrap:wrap}.step-label{display:none}.wizard-actions .button{font-size:.85rem;padding:11px 17px}.review-list{grid-template-columns:1fr}.metrics{gap:10px;margin:20px 0}.metric{padding:18px}.metric strong{font-size:1.3rem}.metric span{font-size:.77rem}.portal-head{display:block}.portal-head .actions{margin-top:18px}.empty{padding:30px 20px}.portal-controls{gap:12px}.portal-controls .field{min-width:100%;width:100%}.footer-grid{gap:32px 20px}.footer-grid>div:first-child{grid-column:1/-1}.footer-grid>div:last-child{grid-column:1/-1}.footer-bottom{gap:16px}.footer-bottom .private-label{width:100%}.footer-bottom nav{gap:18px}.how-image{max-height:250px}.input-row{align-items:stretch}.input-row .button{align-self:end}dialog{padding:28px 20px}.payment-row{align-items:start}.policies table{font-size:.84rem}.policies .table-wrap{margin-bottom:20px}}
+@media(max-width:680px){.step-head,.card-head{font-size:1.08rem}.wrap{width:calc(100% - 36px)}.header-inner{width:calc(100% - 32px);min-height:72px;gap:12px}.brand{font-size:.96rem;gap:9px}.brand small{font-size:.55rem;margin-top:5px}.brand-mark{width:37px;height:39px;font-size:1rem}.header-actions>.button{display:none}.hero-grid{grid-template-columns:1fr;padding:44px 0 32px;gap:35px}h1{font-size:3rem}.hero-copy>p{font-size:1rem;margin-top:20px}.hero-note{font-size:.8rem}.choice-card{padding:24px}.choice-card h2{font-size:2rem}.choice-top{margin-bottom:16px}.choice-bottom{display:flex}.choice-bottom strong{margin-top:0}.trust-row{grid-template-columns:1fr;gap:12px;padding:22px 0}.trust-row div{font-size:.85rem}.trust-row strong{font-size:1.2rem;min-width:58px}.section{padding:46px 0}.section-head{display:block;margin-bottom:24px}.section-head>.link{margin-top:18px}.card-grid,.steps-grid,.calculator-layout,.two-col,.about-block,.contact-grid,.contact-office,.assistant-layout{grid-template-columns:1fr;gap:21px}.card{padding:25px}.rate-row{grid-template-columns:repeat(2,1fr);gap:12px}.rate-card{padding:20px}.rate-card .rate{font-size:2.5rem}.page-head{padding:36px 0}.page-head h1{font-size:2.65rem}.page-head p{font-size:.97rem}.eyebrow{font-size:.7rem;margin-bottom:17px}.quote-card{padding:25px}.quote-total strong{font-size:2.2rem}.subnav .wrap{gap:22px}.subnav a{font-size:.83rem}.cta{padding:27px;display:block}.cta .button{margin-top:24px}.cta h2{font-size:1.5rem}.steps-grid{gap:28px}.step-number{font-size:2rem;margin-bottom:12px}.large-quote{padding:30px;font-size:1.85rem}.service-search{display:block}.filter-tabs{margin-top:14px}.filter-tabs button{padding:8px 12px}.assistant-layout{gap:28px}.office-address{padding:28px}.wizard-progress{padding:17px 13px;gap:5px}.wizard-progress span{display:block;text-align:center;font-size:.65rem;flex:1;line-height:1.3}.wizard-progress b{margin:0 auto 7px}.wizard-body{padding:25px 20px}.form-grid{grid-template-columns:1fr}.wizard-actions{flex-wrap:wrap}.step-label{display:none}.wizard-actions .button{font-size:.85rem;padding:11px 17px}.review-list{grid-template-columns:1fr}.metrics{gap:10px;margin:20px 0}.metric{padding:18px}.metric strong{font-size:1.3rem}.metric span{font-size:.77rem}.portal-head{display:block}.portal-head .actions{margin-top:18px}.empty{padding:30px 20px}.portal-controls{gap:12px}.portal-controls .field{min-width:100%;width:100%}.footer-grid{gap:32px 20px}.footer-grid>div:first-child{grid-column:1/-1}.footer-grid>div:last-child{grid-column:1/-1}.footer-bottom{gap:16px}.footer-bottom .private-label{width:100%}.footer-bottom nav{gap:18px}.how-image{max-height:250px}.input-row{align-items:stretch}.input-row .button{align-self:end}dialog{padding:28px 20px}.payment-row{align-items:start}.policies table{font-size:.84rem}.policies .table-wrap{margin-bottom:20px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 @media print{.header,#subnav,.footer,.wizard-actions,#toast,dialog,.no-print{display:none!important}body{color:#000;background:white;font-size:12px}.wrap{width:100%}.section,.page-head{padding:12px 0;background:white}.print-summary{display:block}h1{font-size:26px}.card,.form-shell{box-shadow:none}.wizard-progress{display:none}.wizard-body{padding:0}.form-grid{grid-template-columns:1fr 1fr}a{color:#000}.notice{background:white}}
 
@@ -237,7 +249,7 @@ dialog h3{margin:28px 0 14px}
 .chat-window-controls button:hover{background:#ffffff1c;border-radius:8px}
 
 /* Compact service and footer sections on phones. */
-.compact-toggle{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
+.compact-toggle{display:flex;align-items:center;gap:12px;width:100%;min-height:24px;border:0;background:transparent;color:inherit;font:inherit;text-align:left;cursor:pointer;padding:0}
 .compact-toggle:focus-visible{outline:3px solid #2686bf;outline-offset:4px;border-radius:4px}
 .compact-sign{margin-left:auto;flex-shrink:0;font-size:1.3rem;line-height:1}
 .service-card .service-heading{margin:0 0 14px}

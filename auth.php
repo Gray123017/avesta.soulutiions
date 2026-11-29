@@ -695,8 +695,8 @@ function av_require_login(array $roles = [], string $loginPage = 'login.php'): a
            . 'color:#163E33;line-height:1.6">'
            . '<h1 style="font-size:1.3rem">This area is for staff</h1>'
            . '<p>Your account does not have access to this page.</p>'
-           . '<p><a href="index.php" style="color:#B26F26">Back to the site</a> &middot; '
-           . '<a href="logout.php" style="color:#B26F26">Sign in as someone else</a></p></div>';
+           . '<p><a href="index.php" style="color:#96591A">Back to the site</a> &middot; '
+           . '<a href="logout.php" style="color:#96591A">Sign in as someone else</a></p></div>';
         exit;
     }
     return $u;

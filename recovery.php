@@ -61,14 +61,15 @@ $challenge = !$done && !empty($_SESSION[$slot]);
 $esc = function ($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); };
 ?><!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="<?= av_asset('/assets/avesta/device-base.css') ?>">
 <meta name="robots" content="noindex,nofollow"><title>Account recovery · Avesta Enterprises</title>
 <link rel="icon" href="/icons/icon-192.png">
 <style>
 *{box-sizing:border-box}body{margin:0;background:#163E33;color:#12241E;font:15px/1.6 system-ui,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 16px}
-main{width:100%;max-width:440px}header{color:#fff;text-align:center;margin-bottom:20px}header a{color:#E9B06A}h1{font-size:23px;margin:0}h2{font-size:clamp(30px,8vw,48px);line-height:1.04;letter-spacing:-.04em;margin:6px 0 24px;color:#12241E}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#B26F26;margin:0 0 20px}
+main{width:100%;max-width:440px}header{color:#fff;text-align:center;margin-bottom:20px}header a{color:#E9B06A}h1{font-size:23px;margin:0}h2{font-size:clamp(30px,8vw,48px);line-height:1.04;letter-spacing:-.04em;margin:6px 0 24px;color:#12241E}.eyebrow{font-size:12px;font-weight:800;letter-spacing:.28em;text-transform:uppercase;color:#96591A;margin:0 0 20px}
 .card{background:#fff;border-radius:16px;padding:26px;border-top:4px solid #D98E3B;box-shadow:0 18px 44px #0004}p{margin:8px 0 18px}label{display:block;font-size:13px;font-weight:650;margin-bottom:6px}
 input{font:inherit;width:100%;padding:12px;border:1.5px solid #E3DED4;border-radius:9px;margin-bottom:16px}input:focus{outline:3px solid #D98E3B55;border-color:#D98E3B}
-button{font:inherit;font-weight:700;background:#163E33;color:#E9B06A;padding:12px;border:0;border-radius:9px;width:100%;cursor:pointer}a{color:#B26F26}small{display:block;color:#66766F;margin-bottom:16px}
+button{font:inherit;font-weight:700;background:#163E33;color:#E9B06A;padding:12px;border:0;border-radius:9px;width:100%;cursor:pointer}a{color:#96591A}small{display:block;color:#66766F;margin-bottom:16px}
 .msg{padding:16px;border-radius:12px;background:#E8F4EE;margin-bottom:20px;line-height:1.65}.msg strong{display:block;color:#163E33;margin-bottom:3px}.error{background:#FBEAE8;color:#9d2a20}.help{border-top:1px solid #E3DED4;margin-top:22px;padding-top:16px;font-size:13px}
 </style><link rel="stylesheet" href="<?= av_asset('/assets/avesta/responsive.css') ?>"><link rel="stylesheet" href="<?= av_asset('/assets/avesta/sitewide-motion.css') ?>">
 </head><body><main><header><h1>Avesta Enterprises</h1><a href="/">Back to the website</a></header><section class="card">

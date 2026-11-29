@@ -30,6 +30,7 @@ if (!$done && $_SERVER['REQUEST_METHOD'] === 'POST') {
 ?><!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="/assets/avesta/device-base.css">
 <meta name="robots" content="noindex,nofollow">
 <title>Set up Avesta</title>
 <style>
@@ -51,7 +52,7 @@ button{width:100%;padding:13px;border:none;border-radius:9px;background:#163E33;
 .bad{background:#FBEAE8;color:#C0392B;border-left:3px solid #C0392B}
 .good{background:#E8F4EE;color:#1E7A4C;border-left:3px solid #1E7A4C}
 .hint{font-size:11px;color:#66766F;margin:-9px 0 15px}
-a{color:#B26F26;font-weight:700}
+a{color:#96591A;font-weight:700}
 </style></head><body>
 <div class="card">
 <?php if ($done): ?>

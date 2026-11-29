@@ -43,10 +43,11 @@ body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);fo
 .hub-button.secondary{background:rgba(255,255,255,.74);border-color:var(--hub-line);color:var(--hub-green)}
 .hub-hero-panel{border:1px solid var(--hub-line);border-radius:var(--hub-radius);padding:25px;background:linear-gradient(155deg,#21493b,#17372e);color:white;box-shadow:var(--hub-shadow);position:relative;overflow:hidden}
 .hub-hero-panel:after{content:"";position:absolute;width:230px;height:230px;border-radius:50%;right:-95px;top:-90px;background:rgba(198,166,76,.18)}
-.hub-status-title{font:700 13px/1.2 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:#eadcae;position:relative;z-index:1}
+.hub-status-title{margin:0;font:700 13px/1.2 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.1em;color:#eadcae;position:relative;z-index:1}
 .hub-status-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:22px;position:relative;z-index:1}
 .hub-stat{padding:17px;border-radius:16px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.10)}
 .hub-stat strong{font:800 30px/1 "Manrope",sans-serif;display:block;margin-bottom:7px}
+.hub-stat strong.word{font-size:21px;letter-spacing:-.02em}
 .hub-stat span{font-size:12px;color:#dbe6df}
 .hub-panel-note{position:relative;z-index:1;margin-top:18px;font-size:13px;line-height:1.55;color:#dbe6df}
 .hub-section-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin:30px 0 18px}
@@ -76,7 +77,9 @@ body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);fo
 .hub-support h2{font:800 22px/1.2 "Manrope",sans-serif;margin:0 0 7px}
 .hub-support p{margin:0;color:var(--hub-muted);line-height:1.6;font-size:14px}
 .hub-footer{border-top:1px solid var(--hub-line);margin-top:52px;padding:25px 0 0;display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap;color:var(--hub-muted);font-size:13px}
-.hub-footer a{color:var(--hub-green);font-weight:700}
+/* These sat at 17px tall. Padding rather than font-size, so the footer
+   keeps its scale and the hit area still clears 24px. */
+.hub-footer a{display:inline-flex;align-items:center;min-height:24px;padding:2px 4px;margin:0 -4px;color:var(--hub-green);font-weight:700}
 @media(max-width:900px){.hub-hero{grid-template-columns:1fr}.hub-products{grid-template-columns:1fr 1fr}.hub-nav a:not(.hub-home){display:none}.hub-main{padding-top:36px}.hub-hero-copy{padding-top:20px}.hub-hero h1{font-size:clamp(40px,10vw,64px)}}
 @media(max-width:640px){.hub-topbar-inner{padding:0 16px;min-height:68px}.hub-main{padding:28px 16px 48px}.hub-brand small{display:none}.hub-products{grid-template-columns:1fr}.hub-section-head{align-items:flex-start;flex-direction:column;gap:8px}.hub-status-grid{grid-template-columns:1fr 1fr}.hub-support{grid-template-columns:1fr}.hub-support .hub-button{width:100%}.hub-product{min-height:0}.hub-hero p{font-size:16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hub-button,.hub-product{transition:none}.hub-product:hover,.hub-button:hover{transform:none}}
@@ -84,18 +87,22 @@ body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);fo
 
 /* Compact, reusable product tab system */
 .hub-catalogue{scroll-margin-top:92px}
-.hub-product-tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:9px;border:1px solid var(--hub-line);border-radius:18px;background:rgba(255,255,255,.48);box-shadow:0 8px 28px rgba(24,53,44,.04)}
-.hub-product-tab{border:1px solid transparent;background:transparent;color:var(--hub-muted);border-radius:14px;min-height:72px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
+.hub-product-tabs{list-style:none;margin:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:9px;border:1px solid var(--hub-line);border-radius:18px;background:rgba(255,255,255,.48);box-shadow:0 8px 28px rgba(24,53,44,.04)}
+.hub-product-tabs>li{display:flex;min-width:0}
+.hub-product-tab{flex:1 1 auto;width:100%;min-width:0;border:1px solid transparent;background:transparent;color:var(--hub-muted);border-radius:14px;min-height:72px;padding:12px 14px;display:flex;align-items:center;gap:12px;text-align:left;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease,box-shadow .18s ease}
 .hub-product-tab:hover,.hub-product-tab:focus-visible{background:rgba(255,255,255,.76);color:var(--hub-green);outline:none}
-.hub-product-tab.active{background:var(--hub-green);color:white;border-color:var(--hub-green);box-shadow:0 10px 22px rgba(35,79,63,.14)}
 .hub-tab-icon{width:38px;height:38px;flex:0 0 38px;border-radius:12px;display:grid;place-items:center;background:#edf0e7;color:var(--hub-green);font:800 14px/1 "Manrope",sans-serif}
-.hub-product-tab.active .hub-tab-icon{background:rgba(198,166,76,.18);color:#f0d878}
 .hub-tab-copy{min-width:0;display:grid;gap:3px}
-.hub-tab-copy strong{font:800 14px/1.2 "Manrope",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hub-tab-copy strong{font:800 14px/1.2 "Manrope",sans-serif;overflow-wrap:anywhere}
 .hub-tab-copy small{font:600 10px/1.2 "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.05em;opacity:.76}
 .hub-product-panels{margin-top:14px}
-.hub-product-panel{border:1px solid var(--hub-line);background:rgba(252,250,245,.9);border-radius:var(--hub-radius);padding:24px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(300px,.75fr);gap:30px;box-shadow:0 10px 30px rgba(24,53,44,.05)}
-.hub-product-panel[hidden]{display:none}
+/* A closed <dialog> is display:none by the browser's own stylesheet. Setting
+   any display on the bare class overrides that and lays all nine panels out
+   at the foot of the page, stacked on each other — which is exactly what
+   happened when these stopped being <article>s. The geometry therefore lives
+   on [open] and nowhere else, and this says so out loud. */
+.hub-product-panel:not([open]){display:none}
+.hub-product-panel{border:1px solid var(--hub-line);background:rgba(252,250,245,.9);border-radius:var(--hub-radius);box-shadow:0 10px 30px rgba(24,53,44,.05)}
 .hub-product-panel.featured{background:linear-gradient(150deg,#204c3c,#17382f);color:white;border-color:#315f4e}
 .hub-product-panel.featured .hub-product-desc,.hub-product-panel.featured .hub-meta,.hub-product-panel.featured .hub-feature-list{color:#dbe6df}
 .hub-product-panel.featured .hub-chip{background:rgba(255,255,255,.11);border-color:rgba(255,255,255,.14);color:#f2e8c9}
@@ -103,13 +110,12 @@ body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);fo
 .hub-product-panel.featured .hub-button.primary{background:var(--hub-gold);color:#17382f;box-shadow:none}
 .hub-product-panel.featured .hub-button.secondary{background:rgba(255,255,255,.09);border-color:rgba(255,255,255,.15);color:white}
 .hub-product-panel h3{font:800 30px/1.1 "Manrope",sans-serif;margin:18px 0 10px;letter-spacing:-.03em}
-.hub-product-panel-side{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--hub-line);padding-left:30px}
-.hub-product-panel.featured .hub-product-panel-side{border-left-color:rgba(255,255,255,.14)}
+.hub-product-panel-side{display:flex;flex-direction:column}
 .hub-product-panel .hub-product-actions{margin-top:14px}
-@media(max-width:760px){.hub-product-tabs{display:flex;overflow-x:auto;scrollbar-width:none;padding:7px}.hub-product-tabs::-webkit-scrollbar{display:none}.hub-product-tab{min-width:160px;min-height:64px}.hub-product-panel{grid-template-columns:1fr;gap:18px;padding:20px}.hub-product-panel-side{border-left:0;border-top:1px solid var(--hub-line);padding:18px 0 0}.hub-product-panel.featured .hub-product-panel-side{border-top-color:rgba(255,255,255,.14)}}
+@media(max-width:760px){.hub-product-tabs{padding:7px}}
 
 @media(max-width:1000px){.hub-product-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.hub-product-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible}.hub-product-tab{min-width:0;width:100%;min-height:60px}.hub-tab-copy strong{white-space:normal}}
+@media(max-width:760px){.hub-product-tabs{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-product-tab{min-height:60px}}
 @media(max-width:420px){.hub-product-tabs{grid-template-columns:1fr}.hub-status-grid{grid-template-columns:1fr}}
 
 /* ── status, and what a card is honestly offering ───────────────────────── */
@@ -149,14 +155,14 @@ body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);fo
 /* Only ever an entrance: it runs once when a tab is opened, so nothing on
    this page is permanently in motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .hub-product-panel:not([hidden]) { animation: hub-enter 420ms cubic-bezier(.22,.61,.36,1) both; }
-  .hub-product-panel:not([hidden]) .hub-feature-list li {
+  .hub-product-panel[open] { animation: hub-enter 420ms cubic-bezier(.22,.61,.36,1) both; }
+  .hub-product-panel[open] .hub-feature-list li {
     animation: hub-enter 380ms cubic-bezier(.22,.61,.36,1) both;
   }
-  .hub-product-panel:not([hidden]) .hub-feature-list li:nth-child(1) { animation-delay: 90ms; }
-  .hub-product-panel:not([hidden]) .hub-feature-list li:nth-child(2) { animation-delay: 160ms; }
-  .hub-product-panel:not([hidden]) .hub-feature-list li:nth-child(3) { animation-delay: 230ms; }
-  .hub-tab:hover .hub-product-icon, .hub-product-panel:not([hidden]) .hub-product-icon {
+  .hub-product-panel[open] .hub-feature-list li:nth-child(1) { animation-delay: 90ms; }
+  .hub-product-panel[open] .hub-feature-list li:nth-child(2) { animation-delay: 160ms; }
+  .hub-product-panel[open] .hub-feature-list li:nth-child(3) { animation-delay: 230ms; }
+  .hub-product-tab:hover .hub-product-icon, .hub-product-panel[open] .hub-product-icon {
     transition: transform 320ms cubic-bezier(.22,.61,.36,1);
   }
   .hub-tab:hover .hub-product-icon { transform: translateY(-2px) rotate(-3deg); }
@@ -164,4 +170,57 @@ body.software-hub-page{margin:0;background:var(--hub-bg);color:var(--hub-ink);fo
 @keyframes hub-enter {
   from { opacity: 0; transform: translateY(10px); }
   to   { opacity: 1; transform: none; }
+}
+
+/* ── product details as a panel over the page ─────────────────────────────
+   These were tabs whose panel opened below the row, so choosing a product
+   pushed the page down and you scrolled to read it and scrolled back to try
+   another. They are now real <dialog> elements: Escape, focus held inside
+   and an inert background all come from the element rather than from script.
+   What is here is only how it looks. */
+.hub-product-panel[open]{
+  position:fixed;inset:0;margin:auto;
+  width:min(760px,calc(100vw - 32px));max-height:min(88vh,900px);
+  overflow:auto;-webkit-overflow-scrolling:touch;
+  border:none;border-radius:var(--radius,14px);padding:0 0 26px;
+  background:var(--paper,#fff);color:var(--ink,#162e27);
+  box-shadow:0 30px 90px #0b241c59;
+  /* The inline panel was a two-column grid across the full page width. In a
+     760px dialog that leaves a dead column, and the close button lands in
+     it, so the dialog stacks instead. */
+  display:block;
+}
+.hub-product-panel[open] .hub-product-panel-main,
+.hub-product-panel[open] .hub-product-panel-side{padding:0 26px}
+.hub-product-panel[open] .hub-product-panel-side{margin-top:22px;padding-top:22px;border-top:1px solid var(--hub-line)}
+.hub-product-panel.featured .hub-product-panel-side{border-top-color:rgba(255,255,255,.14)}
+.hub-product-panel::backdrop{background:#0d2a2199;backdrop-filter:blur(2px)}
+@media (prefers-reduced-motion: no-preference){
+  .hub-product-panel[open]{animation:hub-panel-in .18s cubic-bezier(.22,1,.36,1)}
+  .hub-product-panel::backdrop{animation:hub-fade-in .18s ease}
+}
+@keyframes hub-panel-in{from{opacity:0;transform:translateY(10px) scale(.99)}to{opacity:1;transform:none}}
+@keyframes hub-fade-in{from{opacity:0}to{opacity:1}}
+
+/* The close control, pinned so it stays reachable while the panel scrolls. */
+.hub-dialog-close{position:sticky;top:0;z-index:3;display:flex;justify-content:flex-end;
+  padding:10px 10px 0;margin:0;background:linear-gradient(var(--paper,#fff) 70%,transparent)}
+.hub-dialog-close button{
+  width:40px;height:40px;min-width:40px;border-radius:50%;cursor:pointer;
+  border:1px solid var(--line,#dbe4df);background:var(--paper,#fff);
+  color:var(--ink,#162e27);font-size:1.4rem;line-height:1;
+}
+.hub-dialog-close button:hover{background:var(--green,#163e33);color:#fff;border-color:var(--green,#163e33)}
+.hub-dialog-close button:focus-visible{outline:3px solid var(--gold,#d98e3b);outline-offset:2px}
+
+/* The page behind must not scroll under the panel; <dialog> does not do this. */
+html.hub-dialog-open,html.hub-dialog-open body{overflow:hidden}
+
+/* The trigger is a button that opens a panel, not a tab that reveals one. */
+.hub-product-tab[aria-haspopup="dialog"]{cursor:pointer}
+
+@media (max-width:620px){
+  /* Full height on a phone: a centred box with slivers of page either side
+     is harder to read and easier to dismiss by accident. */
+  .hub-product-panel[open]{width:100vw;max-height:100vh;height:100vh;border-radius:0}
 }

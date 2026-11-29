@@ -94,7 +94,7 @@
   color: var(--green);
 }
 .av-rotator-controls button:hover { border-color: var(--gold); }
-.av-rotator-dots { display: flex; gap: 2px; margin-left: auto; }
+.av-rotator-dots { display: flex; flex-wrap: wrap; gap: 2px; margin-left: auto; }
 /* The dot you see is 9px; the thing you tap is 24px. A 9px target is
    unhittable on a phone, and 24x24 is the floor WCAG 2.5.8 sets. */
 .av-rotator-dots button {
