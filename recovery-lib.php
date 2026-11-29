@@ -107,7 +107,25 @@ function av_recovery_issue(string $identifier, string $purpose = 'reset', ?array
     });
     if (!empty($issued['ok']) && empty($issued['limited']) && $user && filter_var($email, FILTER_VALIDATE_EMAIL)) {
         $accepted = av_recovery_send($email, $code, $purpose);
-        av_audit($accepted ? 'recovery.code_requested' : 'recovery.mail_failed', $user['username'], ['purpose' => $purpose]);
+
+        /* When it fails, record WHY alongside the fact.
+         *
+         * The visitor is told "Email could not be sent. Contact the office to
+         * check outgoing mail", which is the right amount to tell a stranger
+         * and no use at all to the office: a missing mailbox password, a
+         * wrong one, and a mail server that would not answer all read the
+         * same. The reason went only to PHP's error log, in hPanel, which is
+         * nowhere near where anybody is when they hear about this.
+         *
+         * av_mail_describe() reports the state of the transport, which covers
+         * the usual cause — no mailbox password configured on the server —
+         * and turns the audit entry into something that names the fix. */
+        $why = [];
+        if (!$accepted && function_exists('av_mail_describe')) {
+            $why['transport'] = av_mail_describe();
+        }
+        av_audit($accepted ? 'recovery.code_requested' : 'recovery.mail_failed',
+            $user['username'], ['purpose' => $purpose] + $why);
         if (!$accepted) {
             av_recovery_locked(function (&$state) use ($challenge) {
                 unset($state['challenges'][$challenge]);
