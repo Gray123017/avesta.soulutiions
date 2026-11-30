@@ -26,7 +26,8 @@ const manifest = JSON.parse(readFileSync(MANIFEST, 'utf8'));
 const now = sourceHashes();
 const changed = SOURCES.filter(f => manifest.builtFrom?.[f] !== now[f]);
 
-const missing = Object.keys(ROUTES).filter(r => !existsSync(`prerendered/${r}.html`));
+const missing = Object.keys(ROUTES).filter(r =>
+  !existsSync(`prerendered/${r}.html`) || !existsSync(`prerendered/${r}.critical.css`));
 const empty = Object.keys(ROUTES).filter(r =>
   existsSync(`prerendered/${r}.html`)
   && readFileSync(`prerendered/${r}.html`, 'utf8').replace(/<[^>]*>/g, '').trim().length < 200);
