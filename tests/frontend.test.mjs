@@ -1,12 +1,26 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
 import {Window} from 'happy-dom';
 import * as domain from '../assets/avesta/domain.js';
 import {createGuidedHelp} from '../assets/avesta/guided.js';
 import {guideAnswer} from '../assets/avesta/guide.js';
 const script=readFileSync('assets/avesta/app.js','utf8').replace(/^import .*$/m,'const {money,quote,rates,schedule,today,escapeHTML:e}=window.__domain;');
-const html=readFileSync('index.php','utf8').replace(/^<\?php[\s\S]*?\?>/,'').replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+/* The page as PHP actually renders it, not an approximation of it.
+ *
+ * This used to read index.php and strip the first <?php ... ?> block, which
+ * worked only while every later PHP tag happened to sit where leftover text
+ * was harmless. The signed-in header put one inside an href, and the test
+ * failed on a link to "<?= htmlspecialchars($av_home, ENT_QUOTES) ?>" — a
+ * complaint about the test's own stand-in rather than about the page.
+ *
+ * Running php is what the browser receives, so there is nothing left to
+ * approximate. With no session, $me is null and the header offers sign-in,
+ * which is the state these assertions describe. */
+const php=process.env.AVESTA_TEST_PHP||'php';
+const html=execFileSync(php,['index.php'],{encoding:'utf8'})
+  .replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
 const flush=()=>new Promise(r=>setTimeout(r,20));
 async function boot(page='',ratesFail=false,width=1024,inline=false){
  const w=new Window({url:'https://avesta.test/index.php'+(page?'?page='+page:''),settings:{enableJavaScriptEvaluation:true,disableCSSFileLoading:true,disableJavaScriptFileLoading:true,suppressInsecureJavaScriptEnvironmentWarning:true}});

@@ -162,6 +162,28 @@ function av_session_start(): void {
     }
 }
 
+/**
+ * The page a signed-in person belongs on, by role.
+ *
+ * One definition, because two places need the same answer and they were
+ * drifting: login.php chose the destination with an inline ternary and sent
+ * a borrower to index.php — the marketing page — while their actual profile
+ * sat at account.php behind av_require_login(['borrower']). The header has
+ * to point at the same place, and a second copy of this mapping would come
+ * apart the first time a role is added, with the symptom being somebody
+ * landing on a page that bounces them straight back to sign in.
+ */
+function av_home_for(string $role): string {
+    switch ($role) {
+        case 'borrower':    return 'account.php';   // their own profile and loans
+        case 'employer':    return 'employer.php';  // one company's payroll
+        case 'super_admin':
+        case 'admin':
+        case 'staff':       return 'portal.php';
+        default:            return 'index.php';
+    }
+}
+
 function av_user(): ?array {
     av_session_start();
     if (empty($_SESSION['uid'])) return null;
