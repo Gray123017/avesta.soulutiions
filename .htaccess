@@ -78,7 +78,12 @@
 # host, but by the host's own handling of dot-directories rather than by
 # anything written down here — and /.git/ is the whole history of the site,
 # which is not a thing to leave resting on somebody else's default.
-RedirectMatch 404 ^/(scripts|\.github|tests|desktop|\.git)(/|$)
+# /prerendered holds the body of each public page, which index.php reads off
+# disk with readfile() and serves inside its own <head> and layout. Fetched
+# directly it would be a bare fragment: no stylesheet, no navigation, and the
+# same words as the real page at a second URL, which is how a site competes
+# with itself in search results. PHP reads the file regardless of this rule.
+RedirectMatch 404 ^/(scripts|\.github|tests|desktop|\.git|prerendered)(/|$)
 
 # Compression. Pages are ~373 KB of text and compress to ~92 KB — the single
 # biggest thing you can do for someone on a mobile bundle.
