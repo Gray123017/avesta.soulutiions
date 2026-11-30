@@ -29,10 +29,22 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { spawn, spawnSync } from 'node:child_process';
 import { createServer } from 'node:net';
-import pw from '/opt/npm-tools/node_modules/playwright/index.js';
 
-const { chromium } = pw;
 const OUT = 'prerendered';
+
+/* Loaded inside renderAll(), not at the top of the file.
+ *
+ * check-prerender.mjs imports ROUTES, SOURCES and sourceHashes() from here to
+ * compare hashes, which needs no browser — and CI has no browser. A top-level
+ * import of Playwright made the guard unrunnable there, which is how this
+ * first reached CI: every check passed locally and the pipeline could not
+ * even load the file. */
+async function playwright() {
+  for (const spec of ['playwright', '/opt/npm-tools/node_modules/playwright/index.js']) {
+    try { return (await import(spec)).default ?? (await import(spec)); } catch { /* try the next */ }
+  }
+  throw new Error('Playwright is needed to prerender: npm i -D playwright, then rerun.');
+}
 
 /* The routes app.js knows about, from its own `views` map. A route added
  * there and not here simply keeps the old behaviour — slower, never wrong. */
@@ -76,6 +88,7 @@ async function freePort() {
 export async function renderAll() {
   const php = process.env.AVESTA_TEST_PHP || 'php';
   if (spawnSync(php, ['-v']).status !== 0) throw new Error('php is needed to prerender');
+  const { chromium } = await playwright();
 
   const port = await freePort();
   const server = spawn(php, ['-S', '127.0.0.1:' + port, '-t', '.'], { stdio: 'ignore' });
