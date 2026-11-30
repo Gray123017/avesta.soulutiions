@@ -62,11 +62,19 @@ export const ROUTES = {
 /* Everything the rendered output depends on. If any of it changes, the
  * committed HTML is stale and check-prerender.mjs says so. */
 export const SOURCES = [
+  // The markup
   'assets/avesta/app.js',
   'assets/avesta/domain.js',
   'assets/avesta/rates.json',
   'assets/avesta/categories.json',
   'assets/avesta/services.json',
+  /* And the stylesheets the critical CSS is cut from. Without these the
+   * guard would watch only half of what it produces: edit styles.css, and
+   * the inlined rules keep the old values while the full sheet that arrives
+   * a moment later has the new ones — a page that visibly changes under the
+   * reader, with every check green. */
+  'assets/avesta/b-home.css',
+  'assets/avesta/b-downloads.css',
 ];
 
 export function sourceHashes() {
@@ -94,6 +102,7 @@ export async function renderAll() {
   const server = spawn(php, ['-S', '127.0.0.1:' + port, '-t', '.'], { stdio: 'ignore' });
   const browser = await chromium.launch();
   const pages = {};
+  const critical = {};
   try {
     const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();
@@ -128,22 +137,103 @@ export async function renderAll() {
       });
 
       pages[name] = html.trim();
+      critical[name] = await page.evaluate(() => {
+        /* The rules needed to paint the first screen, and nothing else.
+         *
+         * A stylesheet is render-blocking: the browser will not paint until
+         * it has arrived. Prerendering put the words in the HTML, and on a
+         * poor connection they then sat there unseen — the HTML landed at
+         * 662ms and nothing appeared until 2504ms, waiting on 76KB of CSS.
+         *
+         * So the handful of rules that the first screen needs are inlined
+         * in the <head>, where they cost no round trip, and the full sheet
+         * loads without blocking.
+         *
+         * A rule is kept when something it matches is inside the first
+         * viewport. Rules that cannot be matched that way are kept whole,
+         * because getting those wrong is what makes a page flash: custom
+         * properties nothing would "match", @font-face, and the
+         * element-level baseline. */
+        const FOLD = window.innerHeight;
+        const keep = [];
+        const inView = (sel) => {
+          // A pseudo-class describes a state the first paint does not have;
+          // the element it hangs off still has to be found.
+          const base = sel.replace(/::?(hover|focus|focus-visible|focus-within|active|visited|target|checked|disabled|before|after|placeholder|selection|marker|backdrop|first-line|first-letter)(\([^)]*\))?/g, '').trim();
+          if (!base) return false;
+          let els;
+          try { els = document.querySelectorAll(base); } catch { return true; }
+          for (const el of els) {
+            const r = el.getBoundingClientRect();
+            if (r.top < FOLD && r.bottom > -1 && (r.width > 0 || r.height > 0)) return true;
+          }
+          return false;
+        };
+
+        const walk = (rules, sink) => {
+          for (const rule of rules) {
+            // 1 = style, 4 = media, 5 = font-face, 7 = keyframes, 12 = supports
+            if (rule.type === 1) {
+              const sels = rule.selectorText.split(',').map(s => s.trim());
+              // :root and html/body carry the custom properties everything
+              // else reads; dropping one leaves every colour undefined.
+              const always = sels.some(s => /^(:root|html|body|\*)\b/.test(s));
+              const hit = always || sels.some(inView);
+              if (hit) sink.push(rule.cssText);
+            } else if (rule.type === 4) {
+              if (!window.matchMedia(rule.conditionText || rule.media.mediaText).matches) continue;
+              const inner = [];
+              walk(rule.cssRules, inner);
+              if (inner.length) sink.push(`@media ${rule.conditionText || rule.media.mediaText}{${inner.join('')}}`);
+            } else if (rule.type === 12) {
+              const inner = [];
+              walk(rule.cssRules, inner);
+              if (inner.length) sink.push(`@supports ${rule.conditionText}{${inner.join('')}}`);
+            } else if (rule.type === 5 || rule.type === 7) {
+              sink.push(rule.cssText);
+            }
+          }
+        };
+
+        for (const sheet of document.styleSheets) {
+          /* Skip the critical CSS this script produced last time.
+           *
+           * Once index.php inlines it, the builder's own output is a
+           * stylesheet in the page it reads, so each run folds the previous
+           * run back in and the file grows every build — 11KB to 34KB in a
+           * single pass before the size assertion caught it. The full
+           * bundle already contains every one of those rules. */
+          if (sheet.ownerNode && sheet.ownerNode.id === 'av-critical') continue;
+
+          let rules;
+          try { rules = sheet.cssRules; } catch { continue; }   // cross-origin
+          if (!rules) continue;
+          walk(rules, keep);
+        }
+        // Order is preserved, but a rule reached through two sheets would
+        // otherwise be written twice.
+        return [...new Set(keep)].join('\n');
+      });
     }
   } finally {
     await browser.close();
     server.kill();
   }
-  return pages;
+  return { pages, critical };
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   if (!existsSync(OUT)) mkdirSync(OUT);
-  const pages = await renderAll();
+  const { pages, critical } = await renderAll();
   const hashes = sourceHashes();
   for (const [name, html] of Object.entries(pages)) {
     writeFileSync(`${OUT}/${name}.html`, html + '\n');
     const words = html.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim().split(' ').length;
     console.log(`${(OUT + '/' + name + '.html').padEnd(34)} ${String(html.length).padStart(7)} bytes  ${String(words).padStart(4)} words`);
+  }
+  for (const [name, css] of Object.entries(critical)) {
+    writeFileSync(`${OUT}/${name}.critical.css`, css + '\n');
+    console.log(`${(OUT + '/' + name + '.critical.css').padEnd(34)} ${String(css.length).padStart(7)} bytes`);
   }
   writeFileSync(`${OUT}/manifest.json`,
     JSON.stringify({ builtFrom: hashes, routes: Object.keys(pages) }, null, 2) + '\n');

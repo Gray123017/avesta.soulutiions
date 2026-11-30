@@ -1,6 +1,22 @@
 <?php
 require_once __DIR__ . '/asset-version.php';
 require_once __DIR__ . '/asset-bundles.php';
+
+/* Which prerendered page and critical stylesheet this request wants.
+ *
+ * Settled here, before anything is written, because the <head> needs the
+ * critical CSS and the <body> needs the page, and they must agree: the
+ * first screen's rules inlined for one route with another route's markup
+ * under them is worse than no inlining at all.
+ *
+ * A fixed list. The query parameter never reaches the filesystem as a path. */
+$av_routes = [
+    '' => 'home', 'lending' => 'lending', 'how-it-works' => 'how-it-works',
+    'calculator' => 'calculator', 'about' => 'about', 'contact' => 'contact',
+    'it' => 'it', 'currency' => 'currency',
+];
+$av_page  = (string) ($_GET['page'] ?? '');
+$av_route = $av_routes[$av_page] ?? '';
 require_once __DIR__ . '/share-tags.php';
 // Public presentation; existing PHP account and loan workflows remain authoritative.
 require_once __DIR__ . '/auth.php';
@@ -31,7 +47,15 @@ header('Referrer-Policy: same-origin');
      connection and the same markup, so the wait was the round trips and not
      the bytes — responsive.css alone took 1160ms to deliver 2KB.
      The parts and their order are in asset-bundles.php. */ ?>
-<?= av_bundle_css('home') ?>
+<?php
+/* The first screen's rules in the document, the rest fetched without
+   blocking. Only safe because the route's own critical file exists; if it
+   does not, av_bundle_css_async() goes back to a blocking link rather than
+   let the page paint unstyled. */
+$av_crit = $av_route === '' ? '' : av_critical_css($av_route);
+echo $av_crit;
+echo $av_crit === '' ? av_bundle_css('home') : av_bundle_css_async('home');
+?>
 <?= av_bundle_js('home') ?>
 <?php /* Title, description, canonical, preview card and structured data, all
      server-side: WhatsApp and the other preview fetchers never run the scripts. */
@@ -109,15 +133,7 @@ header('Referrer-Policy: same-origin');
  *
  * The route is matched against a fixed list; it never reaches the
  * filesystem as a path. */
-$av_prerender = [
-    '' => 'home', 'lending' => 'lending', 'how-it-works' => 'how-it-works',
-    'calculator' => 'calculator', 'about' => 'about', 'contact' => 'contact',
-    'it' => 'it', 'currency' => 'currency',
-];
-$av_page = (string) ($_GET['page'] ?? '');
-$av_file = isset($av_prerender[$av_page])
-    ? __DIR__ . '/prerendered/' . $av_prerender[$av_page] . '.html'
-    : '';
+$av_file = $av_route === '' ? '' : __DIR__ . '/prerendered/' . $av_route . '.html';
 
 if ($av_file !== '' && is_file($av_file)) {
     readfile($av_file);

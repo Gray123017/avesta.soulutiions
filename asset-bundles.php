@@ -143,6 +143,49 @@ function av_bundle_css(string $name): string
     return $out;
 }
 
+/**
+ * The rules needed to paint the first screen, inlined.
+ *
+ * A stylesheet is render-blocking. Prerendering put the words in the HTML,
+ * and on a poor connection they then sat there unseen: the HTML landed at
+ * 662ms and nothing appeared until 2504ms, the browser waiting on 76KB of
+ * CSS before it would paint a single line.
+ *
+ * scripts/build-prerender.mjs works out which rules the first screen
+ * actually needs — about 11KB of that 76KB — and they go here, in the
+ * document, costing no round trip at all. av_bundle_css_async() then loads
+ * the full sheet without blocking.
+ *
+ * Returns '' when there is no critical file, and av_bundle_css() stays
+ * blocking in that case: a page with no inlined rules must not be allowed
+ * to paint before its stylesheet arrives.
+ */
+function av_critical_css(string $name): string
+{
+    $path = __DIR__ . '/prerendered/' . $name . '.critical.css';
+    if (!is_file($path)) return '';
+    return "<style id=\"av-critical\">" . file_get_contents($path) . "</style>";
+}
+
+/**
+ * The full stylesheet, loaded without holding up the first paint.
+ *
+ * media="print" is not a trick for its own sake: the browser still fetches
+ * the file at normal priority but does not treat it as render-blocking,
+ * and the onload hands it back to every medium once it has arrived. The
+ * <noscript> copy covers a visitor with JavaScript turned off, who would
+ * otherwise keep the print stylesheet for ever.
+ */
+function av_bundle_css_async(string $name): string
+{
+    $path = av_bundle_path($name, 'css');
+    if (!is_file(__DIR__ . $path)) return av_bundle_css($name);   // falls back to blocking
+    $url = av_asset($path);
+    return '<link rel="stylesheet" href="' . $url . '" media="print" '
+         . 'onload="this.media=\'all\';this.onload=null">'
+         . '<noscript><link rel="stylesheet" href="' . $url . '"></noscript>';
+}
+
 /** The <script> tag for a bundle. Deferred, as every part of it was. */
 function av_bundle_js(string $name): string
 {
