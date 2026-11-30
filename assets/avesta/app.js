@@ -54,7 +54,14 @@ function freshUpdates(file){
 const updateDate=iso=>new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'long',year:'numeric',timeZone:'Africa/Lusaka'}).format(new Date(iso+'T12:00:00Z'));
 function updatesStrip(){
  if(!updates.length)return '';
- return `<section class="section soft"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Latest from Avesta</div><h2>What has changed.</h2></div></div><div class="update-grid">${
+ /* data-av-fresh: the one block on the public site whose content depends on
+    when you look at it — freshUpdates() drops anything older than the file's
+    _staleAfterDays against Date.now(). scripts/build-prerender.mjs removes
+    this section from the server-rendered copy, because a prerender is made
+    once and served for weeks: an update that expired yesterday would keep
+    appearing to anyone whose JavaScript had not arrived yet. The strip is
+    below the fold, and render() puts the correct one in on hydration. */
+ return `<section class="section soft" data-av-fresh><div class="wrap"><div class="section-head"><div><div class="eyebrow">Latest from Avesta</div><h2>What has changed.</h2></div></div><div class="update-grid">${
   updates.map(u=>`<article class="update-card"><time datetime="${e(u.date)}">${e(updateDate(u.date))}</time><h3>${e(u.title)}</h3>${u.body?`<p>${e(u.body)}</p>`:''}${u.href?`<a class="link" href="${e(u.href)}">${e(u.label||'Read more')}</a>`:''}</article>`).join('')
  }</div></div></section>`;
 }

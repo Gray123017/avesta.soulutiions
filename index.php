@@ -94,7 +94,39 @@ header('Referrer-Policy: same-origin');
      "IT support" redirected to /index.php?page=it — a page that needs the
      very script that has not loaded, so it landed the visitor back here.
      Everything below is server-rendered and works with no script at all. */ ?>
-<main id="main" tabindex="-1"><div class="loading">Welcome to Avesta Enterprises. <a href="/legal.php?p=rates">Rates &amp; fees</a> &middot; <a href="/loans.php">Lending portal</a> &middot; <a href="/downloads.php">Software downloads</a> &middot; <a href="/login.php">Sign in</a><br>Lending <a href="tel:+260971013108">0971 013 108</a> &middot; IT <a href="tel:+260769974200">0769 974 200</a></div></main>
+<main id="main" tabindex="-1"><?php
+/* The page's own words, written here rather than waiting for JavaScript.
+ *
+ * Measured on the live site at phone width: the HTML arrived at 843ms and
+ * the visitor could read nothing until 2041ms, because every sentence came
+ * from app.js building it into main.innerHTML. On a poor connection that
+ * wait was 2015ms. Without JavaScript the page served 164 words.
+ *
+ * scripts/build-prerender.mjs runs the real app.js in a browser and keeps
+ * what it produced, so there is still one copy of this content and not a
+ * second one rewritten in PHP. render() replaces it with the identical
+ * markup once app.js arrives.
+ *
+ * The route is matched against a fixed list; it never reaches the
+ * filesystem as a path. */
+$av_prerender = [
+    '' => 'home', 'lending' => 'lending', 'how-it-works' => 'how-it-works',
+    'calculator' => 'calculator', 'about' => 'about', 'contact' => 'contact',
+    'it' => 'it', 'currency' => 'currency',
+];
+$av_page = (string) ($_GET['page'] ?? '');
+$av_file = isset($av_prerender[$av_page])
+    ? __DIR__ . '/prerendered/' . $av_prerender[$av_page] . '.html'
+    : '';
+
+if ($av_file !== '' && is_file($av_file)) {
+    readfile($av_file);
+} else {
+    // No prerender for this route: the old fallback, which is still correct,
+    // just slower to say anything.
+    ?><div class="loading">Welcome to Avesta Enterprises. <a href="/legal.php?p=rates">Rates &amp; fees</a> &middot; <a href="/loans.php">Lending portal</a> &middot; <a href="/downloads.php">Software downloads</a> &middot; <a href="/login.php">Sign in</a><br>Lending <a href="tel:+260971013108">0971 013 108</a> &middot; IT <a href="tel:+260769974200">0769 974 200</a></div><?php
+}
+?></main>
 <footer class="footer">
  <div class="wrap footer-grid"><div><a class="brand" href="/"><span class="brand-mark">AE<span></span></span><span>AVESTA<small>ENTERPRISES</small></span></a><p>Finance when you need it.<br>Technology that keeps you moving.</p><span class="footer-note">Kansenshi, Ndola · Serving Zambia</span></div><div class="footer-group"><h2><button type="button" class="compact-toggle footer-toggle" data-compact-toggle aria-expanded="true" aria-controls="footer-section-0"><svg class="footer-section-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="m16 8-2.5 5.5L8 16l2.5-5.5L16 8Z"/></svg><span>Explore</span><span class="compact-sign" aria-hidden="true">−</span></button></h2><div class="footer-details" id="footer-section-0"><a href="/index.php?page=lending">Avesta Lending</a><a href="/index.php?page=calculator">Loan calculator</a><a href="/index.php?page=it">Avesta Consulting</a><a href="/index.php?page=about">About Avesta</a></div></div><div class="footer-group"><h2><button type="button" class="compact-toggle footer-toggle" data-compact-toggle aria-expanded="true" aria-controls="footer-section-1"><svg class="footer-section-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M5 4h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-6 4v-4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2Z"/><path d="M7 9h10M7 13h6"/></svg><span>Let’s talk</span><span class="compact-sign" aria-hidden="true">−</span></button></h2><div class="footer-details" id="footer-section-1"><a href="tel:+260971013108">0971 013 108</a><a href="tel:+260769974200">0769 974 200</a><a href="mailto:info@avesta.solutions">info@avesta.solutions</a><span>Mon–Sat, 08:00–17:00</span></div></div><div class="footer-group"><h2><button type="button" class="compact-toggle footer-toggle" data-compact-toggle aria-expanded="true" aria-controls="footer-section-2"><svg class="footer-section-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M20 10c0 6-8 11-8 11S4 16 4 10a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Visit us</span><span class="compact-sign" aria-hidden="true">−</span></button></h2><div class="footer-details" id="footer-section-2"><p>House No. 3, Thom Avenue<br>Kansenshi, Ndola<br>Zambia</p><a href="/index.php?page=contact">Contact & directions</a></div></div></div>
  <div class="wrap footer-bottom"><span>© <span id="year"></span> Avesta Enterprises</span><nav aria-label="Policies"><a href="/legal.php?p=rates">Rates &amp; Fees</a><a href="/legal.php?p=privacy">Privacy</a><a href="/legal.php?p=terms">Terms</a><a href="/legal.php?p=complaints">Complaints</a></nav><span class="private-label">Avesta Enterprises</span></div>

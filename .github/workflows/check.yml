@@ -20,6 +20,12 @@ jobs:
         # date rather than a hash, so every change to it stayed invisible to
         # returning visitors for up to a week behind Hostinger's CDN.
         run: node scripts/check-import-versions.mjs
+      - name: Prerendered pages match what app.js would render
+        # Committed, like the bundles, because Hostinger runs no build. Edit a
+        # sentence in app.js without re-rendering and the site serves the old
+        # one to every visitor whose JavaScript has not arrived, and to every
+        # crawler and link preview, which never run it.
+        run: node scripts/check-prerender.mjs
       - name: Asset bundles match the files they are built from
         # The bundles are committed, because Hostinger deploys by pulling the
         # repository and runs no build. That makes them the one kind of file
