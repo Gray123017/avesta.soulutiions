@@ -106,9 +106,36 @@ echo $av_crit === '' ? av_bundle_css('home') : av_bundle_css_async('home');
   <nav class="desktop-nav" aria-label="Main navigation">
    <a href="/index.php?page=lending" data-nav="lending">Lending</a><a href="/index.php?page=it" data-nav="it">IT Consulting</a><a href="/index.php?page=about" data-nav="about">About Avesta</a><a href="/index.php?page=contact" data-nav="contact">Contact</a>
   </nav>
-  <div class="header-actions"><a href="/login.php" class="portal-link">Sign in / Portal</a><a class="button small" href="/apply.php">Apply for a loan</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button></div>
+  <div class="header-actions"><?php
+  /* Who is signed in, and the way back to their own page.
+   *
+   * $me was read on line 24 and then never used, so this header invited a
+   * signed-in borrower to "Sign in / Portal" and offered no link to
+   * account.php anywhere on the public site. Signing in changed nothing a
+   * visitor could see, which is why it was reported as not working.
+   *
+   * av_home_for() is the same mapping login.php redirects with, so the
+   * header can never point somewhere the sign-in would not have. */
+  if ($me) {
+      $av_first = trim(explode(' ', trim((string) ($me['name'] ?? '')))[0]);
+      if ($av_first === '') $av_first = (string) ($me['username'] ?? 'your account');
+      $av_home = av_home_for((string) ($me['role'] ?? ''));
+      ?><a href="/<?= htmlspecialchars($av_home, ENT_QUOTES) ?>" class="portal-link account-link">My account<span class="account-who"><?= htmlspecialchars($av_first, ENT_QUOTES) ?></span></a><a href="/logout.php" class="portal-link signout-link">Sign out</a><?php
+  } else {
+      ?><a href="/login.php" class="portal-link">Sign in / Portal</a><?php
+  }
+  ?><a class="button small" href="/apply.php">Apply for a loan</a><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="mobile-nav" aria-label="Open navigation"><span></span><span></span></button></div>
  </div>
- <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="/">Home</a><a href="/index.php?page=lending">Lending</a><a href="/index.php?page=how-it-works">How it works</a><a href="/index.php?page=calculator">Loan calculator</a><a href="/index.php?page=currency">Currency converter</a><a href="/apply.php">Loan application</a><a href="/index.php?page=it">IT Consulting</a><a href="/index.php?page=about">About Avesta</a><a href="/index.php?page=contact">Contact</a><a href="/login.php">Sign in / Portal</a></nav>
+ <nav id="mobile-nav" class="mobile-nav" aria-label="Mobile navigation" hidden><a href="/">Home</a><a href="/index.php?page=lending">Lending</a><a href="/index.php?page=how-it-works">How it works</a><a href="/index.php?page=calculator">Loan calculator</a><a href="/index.php?page=currency">Currency converter</a><a href="/apply.php">Loan application</a><a href="/index.php?page=it">IT Consulting</a><a href="/index.php?page=about">About Avesta</a><a href="/index.php?page=contact">Contact</a><?php
+ /* The same choice in the phone menu. Leaving this one as "Sign in" was how
+    a signed-in borrower on a phone — which is most of them — would still
+    have had no route to their account. */
+ if ($me) {
+     ?><a href="/<?= htmlspecialchars(av_home_for((string) ($me['role'] ?? '')), ENT_QUOTES) ?>">My account</a><a href="/logout.php">Sign out</a><?php
+ } else {
+     ?><a href="/login.php">Sign in / Portal</a><?php
+ }
+ ?></nav>
 </header>
 <div id="subnav"></div>
 <?php /* What is on screen until the router runs, and all there is if it

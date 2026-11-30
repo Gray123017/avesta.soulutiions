@@ -356,6 +356,15 @@ p{color:var(--muted)}
 /* 24px is the WCAG 2.5.8 floor; this was 22 tall, so a thumb on the edge
    of it hit the header instead. */
 .portal-link{display:inline-flex;align-items:center;min-height:24px;font-size:.87rem;color:var(--muted)}
+/* The signed-in header. Both links are .portal-link as well, so they are
+   already styled by the rules inlined for the first paint — the critical CSS
+   is extracted from a signed-out render, and a rule that only a signed-in
+   page matches is never in it. These two only refine. */
+.account-link{gap:6px;font-weight:600}
+.account-who{font-weight:400;opacity:.72}
+.account-who::before{content:"· "}
+.signout-link{margin-left:14px}
+@media (max-width:620px){.account-who{display:none}}
 .button{display:inline-flex;justify-content:center;align-items:center;gap:9px;min-height:48px;padding:11px 24px;background:var(--gold);color:var(--ink);font-size:.94rem;font-weight:700;border:1px solid transparent;border-radius:7px;text-decoration:none;transition:background-color .12s}
 .button:hover{background:var(--goldlight)}
 .button.small{padding:9px 18px;min-height:43px;font-size:.88rem}

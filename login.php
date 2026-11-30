@@ -93,14 +93,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($r['ok']) {
             $to = (string) ($_POST['next'] ?? '');
             if ($to === '' || !preg_match('#^/?[A-Za-z0-9._/-]*$#', $to)) {
-                // A company's login has its own page, and nothing to do on the
-                // others. super_admin was falling through to index.php, which
-                // was always wrong — it belongs in the portal with the rest of
-                // the staff roles.
-                $role = $r['user']['role'];
-                $to = $role === 'employer' ? 'employer.php'
-                    : (in_array($role, ['super_admin', 'admin', 'staff'], true)
-                        ? 'portal.php' : 'index.php');
+                /* av_home_for() in auth.php, so the header and this agree.
+                 *
+                 * A borrower used to be sent to index.php here — the public
+                 * marketing page, which looks exactly the same signed in as
+                 * out and links nowhere near their account. They would sign
+                 * in, see no change at all, and reasonably conclude it had
+                 * not worked. Their profile is account.php. */
+                $to = av_home_for((string) $r['user']['role']);
             }
             header('Location: ' . $to);
             exit;
