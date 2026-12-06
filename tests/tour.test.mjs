@@ -46,12 +46,17 @@ function boot({reduce = false, storage = true} = {}) {
                                    suppressInsecureJavaScriptEnvironmentWarning: true}});
   w.happyDOM.setWindowSize({width: 1100, height: 900});
   w.document.body.innerHTML =
-    section('<div class="loan-start-card"', '<!-- RESUME BANNER -->') +
     /* The chooser left step one on 29 November, when the application became a
        panel opening over it. The tour's first stop still points at it, so the
        harness has to assemble the page the way the page is now: chooser
-       outside, the rest inside the dialog. */
-    section('<div class="f-section" id="applicant-category-section">', '<dialog id="apply-dialog"') +
+       outside, the rest inside the dialog.
+
+       And on 6 December the chooser moved above the checklist card, so that
+       the question deciding what the whole form asks for is the first thing
+       on the tab rather than the fourth. This harness follows that order,
+       because the tour walks the page in the order an applicant meets it. */
+    section('<div class="f-section" id="applicant-category-section">', '<div class="loan-start-card"') +
+    section('<div class="loan-start-card"', '<dialog id="apply-dialog"') +
     '<dialog id="apply-dialog">' +
     section('<div class="wizard-progress" id="wizard-progress">', '<!-- ═══ STEP 4: DOCUMENTS')
     /* wiz-4 and wiz-5 are stubs — the real ones are thousands of lines — but
