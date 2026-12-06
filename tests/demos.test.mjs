@@ -67,13 +67,23 @@ test('the drawings never claim more than the service page does', () => {
    * a claim could creep in. Nothing here may promise an outcome, and
    * nothing may describe us as licensed while that licence number does not
    * exist. */
-  const forbidden = /\blicen[sc]ed\b|\bguarantee|\bapproved\b|\bcertified\b|\binstant\b|\bno credit check\b/i;
+  /* "licensed software" is the customer's own licence for what we are
+     installing, and is fine. What must never appear is this business
+     describing itself as licensed or registered, because the Money Lenders
+     Licence number does not exist yet. So the word is only a problem when
+     it is about us. */
+  const forbidden = /\bguarantee|\bapproved\b|\bcertified\b|\binstant\b|\bno credit check\b/i;
+  const aboutUs = /\b(we are|we're|avesta is|fully|duly)\s+(licen[sc]ed|registered|certified)\b|\blicen[sc]ed\s+(lender|money ?lender|and registered)\b/i;
   for (const d of demos.demos) {
     for (const s of d.scenes) {
       assert.doesNotMatch(s.caption, forbidden,
         `${d.id}: "${s.caption}" makes a claim this business cannot make yet`);
+      assert.doesNotMatch(s.caption, aboutUs,
+        `${d.id}: "${s.caption}" calls Avesta licensed or registered, and the `
+        + 'Money Lenders Licence number does not exist yet');
     }
     assert.doesNotMatch(d.title, forbidden, `${d.id}: the title makes a claim`);
+    assert.doesNotMatch(d.title, aboutUs, `${d.id}: the title claims a licence`);
   }
 });
 
@@ -138,5 +148,85 @@ test('the fonts resolve from the inlined critical CSS too', () => {
     assert.doesNotMatch(text, /url\((['"]?)fonts\//,
       `${f} asks for a font relative to the page it is inlined into, which is `
       + 'the site root, not assets/avesta — so it 404s');
+  }
+});
+
+test('THE ONE THAT MATTERS: every scene the data asks for actually draws', () => {
+  /* The shield scene inset every coordinate by hand, and on its innermost
+     layer two of those subtractions went negative and produced "-36 --4" —
+     not a number. The browser rejected the path and drew nothing, silently:
+     no exception, no missing file, just an empty panel behind a caption
+     that described something. Only the console said so.
+   *
+   * So every scene in demos.json is built here and the output checked, by
+   * the same builders the page uses. A scene that draws nothing, or emits a
+   * coordinate that is not a number, fails before it reaches anybody. */
+  const src = readFileSync('assets/avesta/demo-scenes.js', 'utf8');
+  const sandbox = { window: {}, matchMedia: () => ({ matches: false }) };
+  new Function('window', src)(sandbox.window);
+  const S = sandbox.window.avDemoScenes;
+  assert.ok(S && typeof S.draw === 'function', 'the scene builders should load');
+
+  for (const d of demos.demos) {
+    for (const [i, s] of d.scenes.entries()) {
+      assert.ok(S.types.includes(s.scene.type),
+        `${d.id} scene ${i + 1} asks for "${s.scene.type}", which no builder draws`);
+
+      const out = S.draw(s.scene);
+      assert.ok(out && out.length > 40,
+        `${d.id} scene ${i + 1} (${s.scene.type}) drew nothing`);
+
+      for (const m of out.matchAll(/\sd="([^"]*)"/g)) {
+        assert.doesNotMatch(m[1], /--|NaN|undefined|Infinity/,
+          `${d.id} scene ${i + 1} (${s.scene.type}) emitted a path the browser `
+          + `cannot read: ${m[1].replace(/\s+/g, ' ').slice(0, 70)}`);
+      }
+      // The space matters: without it this matches inside stroke-dasharray.
+      for (const m of out.matchAll(/\s(?:x|y|cx|cy|r|width|height)="([^"]*)"/g)) {
+        assert.ok(/^-?[\d.]+$/.test(m[1]),
+          `${d.id} scene ${i + 1} (${s.scene.type}) has a bad coordinate: "${m[1]}"`);
+        assert.ok(Number.isFinite(Number(m[1])) ,
+          `${d.id} scene ${i + 1}: "${m[1]}" is not a number`);
+      }
+      assert.doesNotMatch(out, /width="-|height="-/,
+        `${d.id} scene ${i + 1} (${s.scene.type}) has a negative size, which draws nothing`);
+    }
+  }
+});
+
+test('a gradient stroke on a flat line still paints', () => {
+  /* The gradient was objectBoundingBox, the SVG default. A perfectly
+     horizontal or vertical line has a bounding box with no area, so there is
+     nothing for such a gradient to map onto and the stroke paints nothing at
+     all — no error, no warning, just a missing mark.
+   *
+   * It silently blanked the CCTV survey path, the links between network
+   * nodes and the fault marks on a device, and every test still passed,
+   * because the markup was all perfectly correct. Only looking at it showed
+   * anything was wrong. userSpaceOnUse takes absolute coordinates and works
+   * whatever shape it is painting. */
+  const src = readFileSync('assets/avesta/demo-scenes.js', 'utf8');
+  const sandbox = { window: {} };
+  new Function('window', src)(sandbox.window);
+  const S = sandbox.window.avDemoScenes;
+
+  assert.match(S.defs(), /gradientUnits="userSpaceOnUse"/,
+    'a bounding-box gradient disappears on any axis-aligned line');
+  assert.match(S.defs(), /x1="\d+"[^>]*y1="\d+"[^>]*x2="\d+"[^>]*y2="\d+"/,
+    'userSpaceOnUse needs coordinates in the viewBox, not 0-to-1 fractions');
+
+  /* And the scenes that depend on it: a stroke painted with the gradient on
+     a line that is flat in one direction. */
+  for (const spec of [{ type: 'site', cameras: 0, survey: true },
+                      { type: 'network', nodes: 4, weak: 0 },
+                      { type: 'device', state: 'fault' },
+                      { type: 'printer', connected: true, queue: 1 }]) {
+    const out = S.draw(spec);
+    const flat = [...out.matchAll(/<path d="(M[\d.]+ [\d.]+ ?[HV][\d.]+)"[^>]*stroke="([^"]+)"/g)];
+    for (const [, d, stroke] of flat) {
+      if (!stroke.includes('url(')) continue;
+      assert.ok(S.defs().includes('userSpaceOnUse'),
+        `${spec.type} paints "${d}" with a gradient stroke, which needs userSpaceOnUse`);
+    }
   }
 });
