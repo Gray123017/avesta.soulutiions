@@ -2908,13 +2908,18 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
         <div id="step3-err-banner" class="step-error-banner"><span class="seb-icon">⚠️</span><span id="step3-err-text"></span></div>
         <div class="f-section">
           <div class="f-head">3. Repayment Terms</div>
-          <div class="f-sub" data-req="1">Choose Loan Duration <span style="color:#c0392b">*</span></div>
-          <div class="dur-rate-row">
-            <div class="dur-tile" onclick="selectDur(this,1,15)"><div class="dt-weeks">1 Week</div><div class="dt-rate">15%</div><div class="dt-tag">Interest</div></div>
-            <div class="dur-tile" onclick="selectDur(this,2,20)"><div class="dt-weeks">2 Weeks</div><div class="dt-rate">20%</div><div class="dt-tag">Interest</div></div>
-            <div class="dur-tile" onclick="selectDur(this,3,25)"><div class="dt-weeks">3 Weeks</div><div class="dt-rate">25%</div><div class="dt-tag">Interest</div></div>
-            <div class="dur-tile" onclick="selectDur(this,4,30)"><div class="dt-weeks">4 Weeks</div><div class="dt-rate">30%</div><div class="dt-tag">Interest</div></div>
-            <div class="dur-tile" id="dur-tile-custom" onclick="selectLongTermDur(this)"><div class="dt-weeks">More than 1 Month</div><div class="dt-rate" id="dt-rate-long">Longer term</div><div class="dt-tag">Custom Term</div></div>
+          <div class="f-sub" id="dur-legend" data-req="1">Choose Loan Duration <span style="color:#c0392b" aria-hidden="true">*</span></div>
+          <?php /* A radiogroup, not five loose boxes. These were <div>s with an
+                   onclick: nothing in the group could take keyboard focus and a
+                   screen reader was told neither what they were nor which was
+                   chosen — on the field that sets the rate and the total, which
+                   the step cannot be left without. */ ?>
+          <div class="dur-rate-row" role="radiogroup" aria-labelledby="dur-legend" aria-required="true">
+            <div class="dur-tile" onclick="selectDur(this,1,15)" role="radio" aria-checked="false" tabindex="0"><div class="dt-weeks">1 Week</div><div class="dt-rate">15%</div><div class="dt-tag">Interest</div></div>
+            <div class="dur-tile" onclick="selectDur(this,2,20)" role="radio" aria-checked="false" tabindex="-1"><div class="dt-weeks">2 Weeks</div><div class="dt-rate">20%</div><div class="dt-tag">Interest</div></div>
+            <div class="dur-tile" onclick="selectDur(this,3,25)" role="radio" aria-checked="false" tabindex="-1"><div class="dt-weeks">3 Weeks</div><div class="dt-rate">25%</div><div class="dt-tag">Interest</div></div>
+            <div class="dur-tile" onclick="selectDur(this,4,30)" role="radio" aria-checked="false" tabindex="-1"><div class="dt-weeks">4 Weeks</div><div class="dt-rate">30%</div><div class="dt-tag">Interest</div></div>
+            <div class="dur-tile" id="dur-tile-custom" onclick="selectLongTermDur(this)" role="radio" aria-checked="false" tabindex="-1"><div class="dt-weeks">More than 1 Month</div><div class="dt-rate" id="dt-rate-long">Longer term</div><div class="dt-tag">Custom Term</div></div>
           </div>
           <div class="f-grid" id="custom-dur-detail" style="display:none;margin-top:10px;margin-bottom:4px">
             <div class="f-group"><label for="custom_weeks">Number of Weeks <span style="color:#6a6a6a;font-weight:normal">(5 or more)</span></label><input id="custom_weeks" type="number" min="5" step="1" placeholder="e.g. 8" oninput="updateLongTermDur()"></div>
@@ -4738,9 +4743,50 @@ function showRepayDetail(radio) {
   const detail = getMethodDetail(radio.value);
   box.innerHTML = detail; box.style.display = detail ? 'block' : 'none';
 }
+/* The selected state, in one place, because there are two ways in: the four
+ * fixed terms and the custom one. Written separately they drift, and the one
+ * nobody is looking at is the one that stops announcing itself.
+ *
+ * Also moves the single tab stop onto the chosen tile, so coming back to the
+ * group with Tab lands on the answer rather than on the first option. */
+function avDurSelected(tile) {
+  document.querySelectorAll('.dur-tile').forEach(function (t) {
+    var on = t === tile;
+    t.setAttribute('aria-checked', String(on));
+    t.setAttribute('tabindex', on ? '0' : '-1');
+  });
+}
+
+/* Arrow keys move and choose, the way a radio group does. Without this the
+ * group takes focus and then nothing happens, which is worse than before:
+ * it looks operable and is not. */
+document.addEventListener('DOMContentLoaded', function () {
+  var row = document.querySelector('.dur-rate-row');
+  if (row) row.addEventListener('keydown', avDurKeys);
+});
+
+function avDurKeys(ev) {
+  var tiles = [...document.querySelectorAll('.dur-rate-row .dur-tile')];
+  var at = tiles.indexOf(document.activeElement);
+  if (at === -1) return;
+
+  var to = null;
+  if (ev.key === 'ArrowRight' || ev.key === 'ArrowDown') to = (at + 1) % tiles.length;
+  else if (ev.key === 'ArrowLeft' || ev.key === 'ArrowUp') to = (at - 1 + tiles.length) % tiles.length;
+  else if (ev.key === 'Home') to = 0;
+  else if (ev.key === 'End') to = tiles.length - 1;
+  else if (ev.key === ' ' || ev.key === 'Enter') { ev.preventDefault(); tiles[at].click(); return; }
+  else return;
+
+  ev.preventDefault();
+  tiles[to].focus();
+  tiles[to].click();          // a radio group selects as it moves
+}
+
 function selectDur(tile, weeks, rate) {
   document.querySelectorAll('.dur-tile').forEach(t => t.classList.remove('active'));
   tile.classList.add('active');
+  avDurSelected(tile);
   const labels = {1:'1 Week (15% interest)',2:'2 Weeks (20% interest)',3:'3 Weeks (25% interest)',4:'4 Weeks (30% interest)'};
   document.getElementById('sel_dur').value = labels[weeks];
   document.getElementById('int_rate').value = rate;
@@ -4785,6 +4831,7 @@ function avLongTerms() {
 function selectLongTermDur(tile) {
   document.querySelectorAll('.dur-tile').forEach(t => t.classList.remove('active'));
   tile.classList.add('active');
+  avDurSelected(tile);
   const durErr = document.getElementById('dur-err');
   if (durErr) durErr.style.display = 'none';
   document.getElementById('custom-dur-detail').style.display = '';
