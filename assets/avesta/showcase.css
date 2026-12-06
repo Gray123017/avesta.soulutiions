@@ -124,10 +124,16 @@
  * descendant selector stretches it across the whole frame. */
 .av-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .av-scene { opacity: 0; }
+/* Six, not four. These rules reveal a scene by number, and they stopped at
+   four because the lending walkthrough has four scenes. A five-scene demo
+   would play, count up the progress strip and quietly draw nothing on the
+   fifth — a blank panel and no error anywhere. */
 [data-av-explainer][data-av-scene="1"] .av-scene-1,
 [data-av-explainer][data-av-scene="2"] .av-scene-2,
 [data-av-explainer][data-av-scene="3"] .av-scene-3,
-[data-av-explainer][data-av-scene="4"] .av-scene-4 { opacity: 1; }
+[data-av-explainer][data-av-scene="4"] .av-scene-4,
+[data-av-explainer][data-av-scene="5"] .av-scene-5,
+[data-av-explainer][data-av-scene="6"] .av-scene-6 { opacity: 1; }
 .av-motion .av-scene { transition: opacity 420ms ease; }
 
 .av-poster {
@@ -203,3 +209,4 @@
     opacity: 1 !important;
   }
 }
+

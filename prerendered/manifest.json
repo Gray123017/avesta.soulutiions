@@ -1,11 +1,11 @@
 {
   "builtFrom": {
-    "assets/avesta/app.js": "bcaa9bdf84bc3333",
+    "assets/avesta/app.js": "cbaeab124a9a9df4",
     "assets/avesta/domain.js": "8e76ab0997251084",
     "assets/avesta/rates.json": "3eb2a0593b39f7d8",
     "assets/avesta/categories.json": "e94ea14ebd4d57ad",
     "assets/avesta/services.json": "a0f58046d5ba5d89",
-    "assets/avesta/b-home.css": "c5f0c59f47b209c7",
+    "assets/avesta/b-home.css": "58a7467f1f61628f",
     "assets/avesta/b-downloads.css": "992d33fbcb338984"
   },
   "routes": [

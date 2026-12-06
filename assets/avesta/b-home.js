@@ -208,6 +208,108 @@
   }
 })();
 
+/* explainer.js */
+;/* The drawn-walkthrough player, in one place.
+ *
+ * It used to live inside showcase.js and drive the single lending
+ * walkthrough on the home page, found with main.querySelector — one per
+ * page, and only inside main. The service demos put the same thing inside a
+ * dialog, several per page, so the logic moved here and both callers use it:
+ * showcase.js for the one on the page, demos.js for the one in the dialog.
+ * A second copy would have been the easier change and the wrong one; two
+ * players drift, and the one nobody is looking at drifts first.
+ *
+ * What it expects to find inside the element it is given:
+ *
+ *   [data-av-transcript] li   the steps, in order. These are the captions
+ *                             AND the text somebody reads instead of
+ *                             watching, so there is no version of this that
+ *                             only works as an animation.
+ *   [data-av-caption]         where the current step is written
+ *   [data-av-bar]             one per step, for the progress strip
+ *   [data-av-play]            starts it
+ *   [data-av-step]            next step, for anyone who would rather tap
+ *   [data-av-read]            shows the steps as a list
+ *
+ * It sets data-av-scene on the element, and the stylesheet decides what that
+ * reveals. Nothing animates until play is pressed, and nothing moves at all
+ * for somebody who has asked for less movement — they get the steps, and the
+ * tap-to-advance button still works.
+ */
+(() => {
+  'use strict';
+
+  const reduce = window.matchMedia
+    && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* Four and a bit seconds a scene: long enough to read a caption of the
+     length these run to, on a phone, without feeling held up. */
+  const DWELL = 4200;
+
+  function attach(el) {
+    if (!el || el.getAttribute('data-av-ready') === 'true') return null;
+
+    const caption = el.querySelector('[data-av-caption]');
+    const transcript = el.querySelector('[data-av-transcript]');
+    const lines = transcript
+      ? [...transcript.querySelectorAll('li')].map((li) => li.textContent.trim())
+      : [];
+    const bars = [...el.querySelectorAll('[data-av-bar]')];
+    if (!caption || !lines.length) return null;
+
+    const film = { el, scene: 0, timer: null };
+    if (transcript) transcript.hidden = true;          // the player is driving now
+    el.setAttribute('data-av-ready', 'true');
+
+    const draw = () => {
+      el.setAttribute('data-av-scene', String(film.scene));
+      caption.textContent = lines[film.scene - 1] || '';
+      bars.forEach((b, i) => b.setAttribute('data-av-done', String(i < film.scene)));
+    };
+    const stop = () => { if (film.timer) clearInterval(film.timer); film.timer = null; };
+    const advance = () => {
+      if (film.scene >= lines.length) {
+        stop();
+        el.setAttribute('data-av-finished', 'true');
+        return;
+      }
+      film.scene += 1;
+      draw();
+    };
+    const play = () => {
+      el.setAttribute('data-av-playing', 'true');
+      el.removeAttribute('data-av-finished');
+      if (film.scene >= lines.length) film.scene = 0;
+      advance();
+      stop();
+      if (!reduce) film.timer = setInterval(advance, DWELL);
+    };
+
+    const button = el.querySelector('[data-av-play]');
+    if (button) button.addEventListener('click', play);
+    const step = el.querySelector('[data-av-step]');
+    if (step) step.addEventListener('click', () => { stop(); advance(); });
+    const read = el.querySelector('[data-av-read]');
+    if (read && transcript) {
+      read.addEventListener('click', () => {
+        transcript.hidden = !transcript.hidden;
+        read.setAttribute('aria-expanded', String(!transcript.hidden));
+      });
+    }
+
+    /* Handed back so a caller that throws the element away — the dialog
+       does, every time it closes — can stop the timer first. A setInterval
+       left running against detached nodes is a leak nobody sees. */
+    film.destroy = () => {
+      stop();
+      el.removeAttribute('data-av-ready');
+    };
+    return film;
+  }
+
+  window.avExplainer = { attach: attach, reduce: reduce };
+})();
+
 /* showcase.js */
 ;/* Avesta presentation layer: reveal on scroll, a rotating advert, a drawn
  * explainer and a total that counts up.
@@ -367,54 +469,21 @@
   let film = null;
 
   function teardownExplainer() {
-    if (film && film.timer) clearInterval(film.timer);
+    // destroy() stops the timer and releases the element for a re-attach;
+    // the timer check stays for a film from before this moved out.
+    if (film && film.destroy) film.destroy();
+    else if (film && film.timer) clearInterval(film.timer);
     film = null;
   }
 
+  /* The player moved to explainer.js, so the dialog of service demos and
+     this one walkthrough on the page run the same code. */
   function setupExplainer() {
     const el = main.querySelector('[data-av-explainer]');
     if (film && film.el === el) return;
     teardownExplainer();
-    if (!el) return;
-
-    const caption = el.querySelector('[data-av-caption]');
-    const transcript = el.querySelector('[data-av-transcript]');
-    const lines = transcript ? [...transcript.querySelectorAll('li')].map(li => li.textContent.trim()) : [];
-    const bars = [...el.querySelectorAll('[data-av-bar]')];
-    if (!caption || !lines.length) return;
-
-    film = {el, scene: 0, timer: null};
-    if (transcript) transcript.hidden = true;          // the script is driving now
-    el.setAttribute('data-av-ready', 'true');
-
-    const draw = () => {
-      el.setAttribute('data-av-scene', String(film.scene));
-      caption.textContent = lines[film.scene - 1] || '';
-      bars.forEach((b, i) => b.setAttribute('data-av-done', String(i < film.scene)));
-    };
-    const stop = () => { if (film.timer) clearInterval(film.timer); film.timer = null; };
-    const advance = () => {
-      if (film.scene >= lines.length) { stop(); el.setAttribute('data-av-finished', 'true'); return; }
-      film.scene += 1; draw();
-    };
-    const play = () => {
-      el.setAttribute('data-av-playing', 'true');
-      el.removeAttribute('data-av-finished');
-      if (film.scene >= lines.length) film.scene = 0;
-      advance();
-      stop();
-      if (!reduce) film.timer = setInterval(advance, 4200);
-    };
-
-    const button = el.querySelector('[data-av-play]');
-    if (button) button.addEventListener('click', play);
-    const step = el.querySelector('[data-av-step]');
-    if (step) step.addEventListener('click', () => { stop(); advance(); });
-    const read = el.querySelector('[data-av-read]');
-    if (read && transcript) read.addEventListener('click', () => {
-      transcript.hidden = !transcript.hidden;
-      read.setAttribute('aria-expanded', String(!transcript.hidden));
-    });
+    if (!el || !window.avExplainer) return;
+    film = window.avExplainer.attach(el);
   }
 
   /* ── the counting total ───────────────────────────────────────────────── */
@@ -554,4 +623,159 @@
   } else {
     start();
   }
+})();
+
+/* demos.js */
+;/* The cards on the home page, and the panel that opens when one is tapped.
+ *
+ * Nothing here runs on arrival beyond one click listener. The drawings, the
+ * captions and the scene builders are fetched the first time somebody asks
+ * for one — the landing page is 435ms to readable content and most visitors
+ * are paying for their data by the megabyte, so a visitor who never taps a
+ * card pays nothing for the fact that these exist.
+ *
+ * The panel is a <dialog>, built fresh each time and taken apart on close,
+ * and the player inside it is the same explainer.js the lending walkthrough
+ * on the page uses. Every demo is readable as text — the captions ARE the
+ * transcript — so somebody who would rather not watch an animation, or who
+ * has asked for less movement, loses nothing.
+ */
+(() => {
+  'use strict';
+
+  const D = document;
+  let cache = null;          // demos.json, once
+  let scenesReady = false;   // demo-scenes.js, once
+  let open = null;           // { dialog, film }
+
+  function loadScript(src) {
+    return new Promise((resolve, reject) => {
+      const s = D.createElement('script');
+      s.src = src;
+      s.onload = resolve;
+      s.onerror = () => reject(new Error('could not load ' + src));
+      D.head.appendChild(s);
+    });
+  }
+
+  async function ready() {
+    if (!cache) {
+      const res = await fetch('/assets/avesta/demos.json', { credentials: 'same-origin' });
+      if (!res.ok) throw new Error('demos unavailable');
+      cache = await res.json();
+    }
+    if (!scenesReady) {
+      if (!window.avDemoScenes) await loadScript('/assets/avesta/demo-scenes.js');
+      scenesReady = !!window.avDemoScenes;
+    }
+    return cache;
+  }
+
+  function esc(s) {
+    return String(s === undefined || s === null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function markup(demo) {
+    const S = window.avDemoScenes;
+    const scenes = demo.scenes.map((s, i) =>
+      `<g class="av-scene av-scene-${i + 1}">${S.draw(s.scene)}</g>`).join('');
+
+    return `<div class="av-demo-head">
+        <h2 id="av-demo-title">${esc(demo.title)}</h2>
+        <button type="button" class="av-demo-close" data-av-demo-close
+                aria-label="Close this walkthrough">&times;</button>
+      </div>
+      <div data-av-explainer class="av-demo-body">
+        <div class="av-stage">
+          <svg viewBox="0 0 640 360" role="img"
+               aria-label="A drawing of the steps described below">
+            ${S.defs()}${S.backdrop()}${scenes}
+          </svg>
+          <button class="av-poster" type="button" data-av-play>
+            <span class="av-poster-ring"><svg viewBox="0 0 24 24" width="28" height="28"
+              fill="currentColor" aria-hidden="true"><path d="M8 5v14l11-7z"/></svg></span>
+            <span class="av-poster-label">Play the walkthrough</span>
+          </button>
+        </div>
+        <div class="av-progress">${demo.scenes.map(() =>
+          '<span data-av-bar data-av-done="false"></span>').join('')}</div>
+        <div class="av-captions">
+          <p data-av-caption>Tap play, or read the steps below.</p>
+          <button type="button" data-av-step aria-label="Next step">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+              stroke-width="2" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <div class="av-explainer-foot">
+          <button type="button" data-av-read aria-expanded="false">Read the steps instead</button>
+        </div>
+        <ol data-av-transcript class="av-transcript">${
+          demo.scenes.map((s) => `<li>${esc(s.caption)}</li>`).join('')}</ol>
+      </div>`;
+  }
+
+  function close() {
+    if (!open) return;
+    /* destroy() first: the dialog is about to be removed and an interval
+       still ticking against detached nodes is a leak nobody sees. */
+    if (open.film && open.film.destroy) open.film.destroy();
+    const d = open.dialog;
+    open = null;
+    if (d.close) { try { d.close(); } catch (e) { /* already closed */ } }
+    d.remove();
+  }
+
+  async function show(id, trigger) {
+    let data;
+    try {
+      data = await ready();
+    } catch (e) {
+      /* A card that does nothing is worse than a card that says why. The
+         service pages carry the same information in words. */
+      if (trigger) {
+        trigger.setAttribute('data-av-demo-failed', 'true');
+        const note = trigger.querySelector('[data-av-demo-note]');
+        if (note) note.textContent = 'Could not load the walkthrough. The service page describes it in words.';
+      }
+      return;
+    }
+
+    const demo = (data.demos || []).find((d) => d.id === id);
+    if (!demo) return;
+    close();
+
+    const dialog = D.createElement('dialog');
+    dialog.className = 'av-demo-dialog';
+    dialog.setAttribute('aria-labelledby', 'av-demo-title');
+    dialog.innerHTML = markup(demo);
+    D.body.appendChild(dialog);
+
+    const film = window.avExplainer ? window.avExplainer.attach(dialog.querySelector('[data-av-explainer]')) : null;
+    open = { dialog, film };
+
+    dialog.addEventListener('click', (ev) => {
+      if (ev.target.closest('[data-av-demo-close]')) close();
+      else if (ev.target === dialog) close();      // the backdrop
+    });
+    dialog.addEventListener('cancel', (ev) => { ev.preventDefault(); close(); });
+    dialog.addEventListener('close', close);
+
+    if (dialog.showModal) dialog.showModal();
+    else dialog.setAttribute('open', '');
+
+    const play = dialog.querySelector('[data-av-play]');
+    if (play) play.focus();
+  }
+
+  /* One listener, delegated, so adding a card costs nothing. */
+  D.addEventListener('click', (ev) => {
+    const card = ev.target.closest('[data-av-demo]');
+    if (!card) return;
+    ev.preventDefault();
+    show(card.getAttribute('data-av-demo'), card);
+  });
+
+  window.avDemos = { show: show, close: close };
 })();

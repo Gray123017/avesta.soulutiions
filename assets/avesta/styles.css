@@ -11,8 +11,14 @@
    the second brand colour, over the gold rule it already had — which is
    more emphasis than a slant was giving it. font-style is pinned to normal
    on those lines so no browser skews the roman into a fake italic. */
-@font-face{font-family:Fraunces;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/fraunces-normal.woff2) format("woff2")}
-@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/manrope.woff2) format("woff2")}
+/* Absolute, not relative. These two rules get inlined into pages served
+   from the site root by the critical-CSS step, and a relative url(fonts/…)
+   resolved against / rather than against assets/avesta — so every first
+   visit to every public page asked for /fonts/manrope.woff2, got a 404 and
+   fell back to a system font until the async bundle arrived with a copy
+   that did resolve. An absolute path is right from both places. */
+@font-face{font-family:Fraunces;font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/avesta/fonts/fraunces-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(/assets/avesta/fonts/manrope.woff2) format("woff2")}
 :root{--green:#163e33;--green2:#205444;--ink:#162e27;--muted:#5c7068;--gold:#d98e3b;--goldlight:#f0bd81;--golddeep:#915517;--blue:#276aac;--line:#dbe4df;--paper:#fff;--soft:#f2f6f3;--cream:#faf7f1;--radius:16px;--shadow:0 14px 44px #163e330b}
 *{box-sizing:border-box}
 html{scroll-behavior:auto;scroll-padding-top:110px;scrollbar-gutter:stable}

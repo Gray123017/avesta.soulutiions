@@ -1,0 +1,137 @@
+{
+  "_comment": "Short drawn walkthroughs, fetched the first time somebody taps a card and not before — the landing page must not pay for them. Each scene's caption is also its transcript line, so the whole thing is readable without playing anything. Captions describe what the work actually involves and promise no outcome; the id matches the service slug in services.json so a card can link on to that service.",
+  "demos": [
+    {
+      "id": "cctv",
+      "title": "CCTV, from survey to your phone",
+      "scenes": [
+        {
+          "caption": "We walk the property first and count what it actually needs — the gates, the blind corners, where the cable can run.",
+          "scene": { "type": "site", "cameras": 0, "survey": true }
+        },
+        {
+          "caption": "You get the number of cameras and the cost before anything is mounted. No surprises once the ladder is out.",
+          "scene": { "type": "quote", "lines": 3 }
+        },
+        {
+          "caption": "Cameras go up, cable is run and the recorder is set to keep as many days as you asked for.",
+          "scene": { "type": "site", "cameras": 3, "survey": false }
+        },
+        {
+          "caption": "Then we put the view on your phone and show you how to find last night, so you are not calling us to do it.",
+          "scene": { "type": "phone", "feed": true }
+        }
+      ]
+    },
+    {
+      "id": "networking-wifi",
+      "title": "Wi-Fi that reaches the whole building",
+      "scenes": [
+        {
+          "caption": "We measure the signal where it drops rather than guessing — usually one room, one wall, one reason.",
+          "scene": { "type": "network", "nodes": 3, "weak": 2 }
+        },
+        {
+          "caption": "Most of the time the fix is placement and channels, not another router. We say so when that is the case.",
+          "scene": { "type": "network", "nodes": 3, "weak": 0 }
+        },
+        {
+          "caption": "Where a building really is too big, access points are wired in so one name follows you from room to room.",
+          "scene": { "type": "network", "nodes": 5, "weak": 0 }
+        },
+        {
+          "caption": "You are left with the passwords written down, and the guest network kept separate from the till.",
+          "scene": { "type": "quote", "lines": 2 }
+        }
+      ]
+    },
+    {
+      "id": "website-design",
+      "title": "A site that opens on one bar of signal",
+      "scenes": [
+        {
+          "caption": "Nearly everyone will find you on a phone, on mobile data, somewhere with almost no signal. That is the thing being designed for.",
+          "scene": { "type": "phone", "feed": false, "bars": 1 }
+        },
+        {
+          "caption": "So the page is built light: the words and the phone number arrive first, pictures after, nothing that blocks the read.",
+          "scene": { "type": "screens", "stage": "text" }
+        },
+        {
+          "caption": "It is checked at the width of a cheap phone as well as a laptop, because that is what your customers are holding.",
+          "scene": { "type": "screens", "stage": "both" }
+        },
+        {
+          "caption": "You can change your own prices and hours afterwards. We show you how, and write it down.",
+          "scene": { "type": "quote", "lines": 2 }
+        }
+      ]
+    },
+    {
+      "id": "backup-recovery",
+      "title": "A backup somebody has actually tested",
+      "scenes": [
+        {
+          "caption": "Most backups fail quietly. Nobody finds out until the morning the machine will not start.",
+          "scene": { "type": "device", "state": "fault" }
+        },
+        {
+          "caption": "We set one up that runs on its own, keeps more than one copy, and keeps one of them off the machine.",
+          "scene": { "type": "shield", "layers": 2 }
+        },
+        {
+          "caption": "Then we restore a file from it in front of you. A backup nobody has restored from is not yet a backup.",
+          "scene": { "type": "shield", "layers": 3, "restore": true }
+        },
+        {
+          "caption": "If something has already gone wrong, bring the machine in. Recovery is often possible, and we will say honestly when it is not.",
+          "scene": { "type": "device", "state": "fixed" }
+        }
+      ]
+    },
+    {
+      "id": "device-health",
+      "title": "G.I.T Device Health, watching the disks",
+      "scenes": [
+        {
+          "caption": "Windows machines usually warn you before they fail. The warnings are there — nobody is reading them.",
+          "scene": { "type": "device", "state": "fault" }
+        },
+        {
+          "caption": "G.I.T Device Health reads them for you: disk condition, temperature, memory, how long since a restart.",
+          "scene": { "type": "chart", "bars": 4, "alert": false }
+        },
+        {
+          "caption": "When a disk starts reporting errors it says so in plain words, while there is still time to copy things off it.",
+          "scene": { "type": "chart", "bars": 4, "alert": true }
+        },
+        {
+          "caption": "It is a free x64 test build, unsigned, so Windows will warn you when you run it. Setup and support from us if you want it.",
+          "scene": { "type": "quote", "lines": 2 }
+        }
+      ]
+    },
+    {
+      "id": "computer-repair",
+      "title": "Finding the actual cause first",
+      "scenes": [
+        {
+          "caption": "A slow machine, a machine that will not start, a machine that keeps turning itself off. Same first step every time.",
+          "scene": { "type": "device", "state": "fault" }
+        },
+        {
+          "caption": "We find out what it actually is — a dying disk, a full drive, heat, a failing power supply — before quoting anything.",
+          "scene": { "type": "chart", "bars": 3, "alert": true }
+        },
+        {
+          "caption": "Then you hear the cause, the cost and whether it is worth repairing at all. Sometimes the honest answer is that it is not.",
+          "scene": { "type": "quote", "lines": 3 }
+        },
+        {
+          "caption": "Repaired, serviced and handed back with your files where you left them, and the cause explained in words you can repeat.",
+          "scene": { "type": "device", "state": "fixed" }
+        }
+      ]
+    }
+  ]
+}

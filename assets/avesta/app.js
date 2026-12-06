@@ -105,6 +105,7 @@ function home(){return `
 ${updatesStrip()}
 <section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Start with what you need</div><h2>Good decisions start with clarity.</h2></div><p>Compare your options, ask a question, or take the first step. We’re here to help.</p></div><div class="card-grid"><article class="card">${icon('file')}<h3>Understand your loan</h3><p>See the process, documents and published terms before you apply.</p><a class="link" href="/how-it-works">How lending works</a></article><article class="card">${icon('clock')}<h3>Plan your repayments</h3><p>Choose an amount and term to see the full cost and repayment schedule.</p><a class="link" href="/calculator">Use the calculator</a></article><article class="card">${icon('tech')}<h3>Solve a technology problem</h3><p>Find the right service or try our practical IT help guide.</p><a class="link" href="/it#help">Find IT help</a></article></div></div></section>
 <section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">In about a minute</div><h2>How borrowing from Avesta works.</h2></div><p>Drawn rather than filmed, so it costs you no data to watch.</p></div>${explainer()}</div></section>
+${demoCards()}
 <section class="section soft"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Two sides of Avesta</div><h2>Whichever one you came for.</h2></div></div>${rotator()}</div></section>
 ${findUs()}`;}
 const adverts=[
@@ -130,6 +131,46 @@ function explainer(){return `<div data-av-explainer><div class="av-stage"><svg v
 <div class="av-captions"><p data-av-caption>Tap play for a short walkthrough of applying for a loan.</p><button type="button" data-av-step aria-label="Next step"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button></div>
 <div class="av-explainer-foot"><button type="button" data-av-read aria-expanded="false">Read the steps instead</button></div>
 <ol data-av-transcript class="av-transcript">${scenes.map(s=>`<li>${s}</li>`).join('')}</ol></div>`;}
+/* The flyers: what each piece of work actually involves, drawn.
+ *
+ * A card is a title, one line and a play affordance — text, nothing more.
+ * The drawings and the player arrive the first time somebody taps one
+ * (demos.js), so a visitor who only wants the phone number pays nothing
+ * for the fact that these exist. Grouped the way the IT page and the
+ * WhatsApp adverts already group the services, so somebody who arrived
+ * from an advert meets the same four headings.
+ *
+ * Each id matches a slug in services.json, so the card can also link on to
+ * the service itself. */
+const demoGroups=[
+ ['Repairs & setup',[
+   ['computer-repair','Finding the actual cause first','A slow or dead machine, diagnosed before anything is quoted.'],
+ ]],
+ ['Networks & CCTV',[
+   ['cctv','CCTV, from survey to your phone','We count what the property needs, then put the view in your hand.'],
+   ['networking-wifi','Wi-Fi that reaches the whole building','Usually one room, one wall, one reason \u2014 and rarely another router.'],
+ ]],
+ ['Data & websites',[
+   ['website-design','A site that opens on one bar of signal','Built for the phone and the connection your customers actually have.'],
+ ]],
+ ['Security & training',[
+   ['backup-recovery','A backup somebody has actually tested','Set up, then restored from in front of you.'],
+ ]],
+ ['Software we built',[
+   ['device-health','G.I.T Device Health, watching the disks','Windows warns you before a disk fails. This reads the warnings.'],
+ ]],
+];
+function demoCards(){return `
+<section class="section" id="walkthroughs"><div class="wrap">
+ <div class="section-head"><div><div class="eyebrow">Drawn, not filmed</div><h2>See what the work involves.</h2></div><p>Short walkthroughs of what actually happens, step by step. Nothing loads until you tap one \u2014 and every one can be read as text instead.</p></div>
+ ${demoGroups.map(([group,items])=>`<div class="demo-group"><h3>${e(group)}</h3><div class="demo-grid">${items.map(([id,title,line])=>`
+  <button type="button" class="demo-card" data-av-demo="${e(id)}">
+   <span class="dc-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
+   <span class="dc-title">${e(title)}</span>
+   <span class="dc-line">${e(line)}</span>
+   <span class="dc-note" data-av-demo-note></span>
+  </button>`).join('')}</div></div>`).join('')}
+</div></section>`;}
 function quoteControls(prefix,compact=false){
  const q=quote(1000,calcWeeks);
  return `<div class="quote-card ${compact?'compact':''}"><div class="eyebrow">Know the cost before you apply</div><h2>${compact?'A quick loan estimate':'Build your repayment plan'}</h2><label class="field" for="${prefix}-amount">Loan amount<div class="input-prefix"><span>ZMW</span><input id="${prefix}-amount" type="number" inputmode="decimal" min="1" max="1000000" step="0.01" value="1000"></div></label><div class="field"><span id="${prefix}-term-label">Loan term</span></div><div class="term-picker" role="group" aria-labelledby="${prefix}-term-label">${Object.keys(rates).map(w=>`<button type="button" data-week="${w}" class="${Number(w)===calcWeeks?'active':''}" aria-pressed="${Number(w)===calcWeeks}">${w} ${Number(w)===1?'week':'weeks'}<span>${rates[w]}% flat</span></button>`).join('')}</div>${compact?'':`<label class="field" for="${prefix}-frequency">Repayment schedule<select id="${prefix}-frequency"><option>Weekly</option><option>Bi-weekly</option><option>Monthly</option><option selected>Lump sum</option></select></label><label class="field" for="${prefix}-start">Estimated disbursement date<input id="${prefix}-start" type="date" value="${today()}"></label>`}<div id="${prefix}-error" role="alert"></div><div id="${prefix}-result" aria-live="polite"><div class="quote-total"><span>Total to repay</span><strong data-av-count="${money(q.total/100)}">${money(q.total/100)}</strong></div><div class="breakdown"><div>Principal<strong>${money(q.principal/100)}</strong></div><div>Interest · ${q.rate}%<strong>${money(q.interest/100)}</strong></div></div></div><div class="actions"><a class="button secondary" id="${prefix}-apply" href="/apply?amount=1000&weeks=${calcWeeks}">Continue to application</a></div><p class="updated">An estimate, subject to assessment and written agreement.</p></div>`;

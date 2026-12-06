@@ -54,13 +54,21 @@ function av_bundles(): array
                 'motion-safe.css',
                 'backdrop.css',
                 'showcase.css',
+                'demos.css',
                 'artwork.css',
             ],
             'js' => [
                 'device-layout.js',
                 'motion-safe.js',
+                /* Before showcase.js, which now asks it to drive the lending
+                   walkthrough on the page. */
+                'explainer.js',
                 'showcase.js',
                 'artwork.js',
+                /* One delegated click listener. demo-scenes.js and demos.json
+                   are deliberately NOT here: they are fetched on the first
+                   tap, so arriving at the page costs nothing for them. */
+                'demos.js',
             ],
         ],
 

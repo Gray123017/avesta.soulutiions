@@ -312,8 +312,14 @@ pre { overflow-x: auto; }
    the second brand colour, over the gold rule it already had — which is
    more emphasis than a slant was giving it. font-style is pinned to normal
    on those lines so no browser skews the roman into a fake italic. */
-@font-face{font-family:Fraunces;font-style:normal;font-weight:400 700;font-display:swap;src:url(fonts/fraunces-normal.woff2) format("woff2")}
-@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/manrope.woff2) format("woff2")}
+/* Absolute, not relative. These two rules get inlined into pages served
+   from the site root by the critical-CSS step, and a relative url(fonts/…)
+   resolved against / rather than against assets/avesta — so every first
+   visit to every public page asked for /fonts/manrope.woff2, got a 404 and
+   fell back to a system font until the async bundle arrived with a copy
+   that did resolve. An absolute path is right from both places. */
+@font-face{font-family:Fraunces;font-style:normal;font-weight:400 700;font-display:swap;src:url(/assets/avesta/fonts/fraunces-normal.woff2) format("woff2")}
+@font-face{font-family:Manrope;font-style:normal;font-weight:400 800;font-display:swap;src:url(/assets/avesta/fonts/manrope.woff2) format("woff2")}
 :root{--green:#163e33;--green2:#205444;--ink:#162e27;--muted:#5c7068;--gold:#d98e3b;--goldlight:#f0bd81;--golddeep:#915517;--blue:#276aac;--line:#dbe4df;--paper:#fff;--soft:#f2f6f3;--cream:#faf7f1;--radius:16px;--shadow:0 14px 44px #163e330b}
 *{box-sizing:border-box}
 html{scroll-behavior:auto;scroll-padding-top:110px;scrollbar-gutter:stable}
@@ -1039,10 +1045,16 @@ html[data-site="it"] .service-tabs [role="tab"][aria-selected="true"],
  * descendant selector stretches it across the whole frame. */
 .av-stage > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .av-scene { opacity: 0; }
+/* Six, not four. These rules reveal a scene by number, and they stopped at
+   four because the lending walkthrough has four scenes. A five-scene demo
+   would play, count up the progress strip and quietly draw nothing on the
+   fifth — a blank panel and no error anywhere. */
 [data-av-explainer][data-av-scene="1"] .av-scene-1,
 [data-av-explainer][data-av-scene="2"] .av-scene-2,
 [data-av-explainer][data-av-scene="3"] .av-scene-3,
-[data-av-explainer][data-av-scene="4"] .av-scene-4 { opacity: 1; }
+[data-av-explainer][data-av-scene="4"] .av-scene-4,
+[data-av-explainer][data-av-scene="5"] .av-scene-5,
+[data-av-explainer][data-av-scene="6"] .av-scene-6 { opacity: 1; }
 .av-motion .av-scene { transition: opacity 420ms ease; }
 
 .av-poster {
@@ -1118,6 +1130,65 @@ html[data-site="it"] .service-tabs [role="tab"][aria-selected="true"],
     opacity: 1 !important;
   }
 }
+
+/* demos.css */
+/* The walkthrough cards on the home page, and the panel one opens.
+ *
+ * Separate from showcase.css on purpose: that file is the home page's own
+ * movement — the reveal, the rotator, the counting total — and it carries a
+ * size budget a test enforces, because it loads on every landing. These are
+ * the demo cards, a different job. The cards are on the page so their styles
+ * ship with it; the drawings and the player data do not, and arrive only
+ * when somebody taps one.
+ */
+/* ── the walkthrough cards, and the panel one opens ──────────────────────
+   A card is text until it is tapped. Everything below is layout for that
+   text plus the dialog the drawing arrives in. */
+.demo-group { margin-top: 26px; }
+.demo-group h3 {
+  font-family: Georgia, serif; font-size: 13.5pt; font-weight: 400;
+  margin: 0 0 12px; color: var(--ink, #14382d);
+}
+.demo-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); }
+.demo-card {
+  display: grid; grid-template-columns: auto 1fr; gap: 4px 12px;
+  align-content: start; text-align: left;
+  padding: 15px 16px; border: 1px solid rgba(20,56,45,.16);
+  border-radius: 12px; background: #fff; cursor: pointer;
+  font: inherit; color: inherit;
+  transition: border-color 160ms ease, transform 160ms ease;
+}
+.demo-card:hover { border-color: rgba(20,56,45,.42); }
+.av-motion .demo-card:hover { transform: translateY(-2px); }
+.demo-card:focus-visible { outline: 3px solid #d98e3b; outline-offset: 2px; }
+.dc-play {
+  grid-row: 1 / span 2; width: 30px; height: 30px; border-radius: 50%;
+  display: inline-flex; align-items: center; justify-content: center;
+  background: #14382d; color: #f0bd81;
+}
+.dc-title { font-weight: 700; font-size: 10.5pt; align-self: center; }
+.dc-line { grid-column: 2; font-size: 9.5pt; color: rgba(20,56,45,.72); line-height: 1.55; }
+.dc-note { grid-column: 2; font-size: 9pt; color: #b4402e; }
+.dc-note:empty { display: none; }
+
+.av-demo-dialog {
+  width: min(620px, calc(100vw - 24px)); max-height: calc(100vh - 36px);
+  padding: 0; border: 0; border-radius: 14px; overflow: auto;
+  background: #14382d; color: #fff;
+}
+.av-demo-dialog::backdrop { background: rgba(8,24,19,.62); }
+.av-demo-head {
+  display: flex; align-items: center; gap: 12px;
+  padding: 14px 16px 0;
+}
+.av-demo-head h2 { margin: 0; flex: 1 1 auto; font-family: Georgia, serif; font-size: 14pt; font-weight: 400; }
+.av-demo-close {
+  flex: 0 0 auto; width: 38px; height: 38px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.26); background: rgba(255,255,255,.08);
+  color: #fff; font-size: 20px; line-height: 1; cursor: pointer;
+}
+.av-demo-close:focus-visible { outline: 3px solid #E9B06A; outline-offset: 2px; }
+.av-demo-body { padding: 12px 16px 18px; }
 
 /* artwork.css */
 /* Avesta — the artwork band, the monogram panel and the numeric stat strip.
