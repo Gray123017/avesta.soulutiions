@@ -1,63 +1,75 @@
 [
- {
-  "description": "Diagnostics and repair for desktops and laptops, plus servicing to keep machines running.",
-  "group": "Repairs & setup",
-  "name": "Computer Repair & Maintenance"
- },
- {
-  "description": "Installation, sharing across a network, and sorting out the drivers nobody else can.",
-  "group": "Repairs & setup",
-  "name": "Printer & Scanner Setup"
- },
- {
-  "description": "Operating system installs, reinstalls and licensed software set up properly the first time.",
-  "group": "Repairs & setup",
-  "name": "Windows & Software Installation"
- },
- {
-  "description": "Camera systems installed, configured and serviced, with remote viewing where you need it.",
-  "group": "Networks & CCTV",
-  "name": "CCTV Installation & Maintenance"
- },
- {
-  "description": "Windows device health reporting software, with setup and support. Download the unsigned x64 test build and review its requirements.",
-  "download": true,
-  "group": "Networks & CCTV",
-  "name": "G.I.T Device Health Monitoring"
- },
- {
-  "description": "Wired and wireless networks for homes and offices, including routers, switches and access points.",
-  "group": "Networks & CCTV",
-  "name": "Networking & Wi-Fi Setup"
- },
- {
-  "description": "Getting information into a usable shape, and turning it into something you can make decisions from.",
-  "group": "Data & websites",
-  "name": "Data Entry & Data Analysis"
- },
- {
-  "description": "Design, setup and upkeep, so your records stay organised, searchable and safe.",
-  "group": "Data & websites",
-  "name": "Database Management"
- },
- {
-  "description": "Sites built to work on the phones your customers actually use, on the connections they actually have.",
-  "group": "Data & websites",
-  "name": "Website Design & Development"
- },
- {
-  "description": "Firewalls, endpoint protection and hardening — practical security for small organisations.",
-  "group": "Security & training",
-  "name": "Cybersecurity"
- },
- {
-  "description": "Backups that are tested, and recovery when something has already gone wrong.",
-  "group": "Security & training",
-  "name": "Data Protection, Backup & Recovery"
- },
- {
-  "description": "Training your staff can follow, and advice before you spend money rather than after.",
-  "group": "Security & training",
-  "name": "IT Training & Consultancy"
- }
+  {
+    "slug": "computer-repair",
+    "description": "Diagnostics and repair for desktops and laptops, plus servicing to keep machines running.",
+    "group": "Repairs & setup",
+    "name": "Computer Repair & Maintenance"
+  },
+  {
+    "slug": "printer-setup",
+    "description": "Installation, sharing across a network, and sorting out the drivers nobody else can.",
+    "group": "Repairs & setup",
+    "name": "Printer & Scanner Setup"
+  },
+  {
+    "slug": "windows-install",
+    "description": "Operating system installs, reinstalls and licensed software set up properly the first time.",
+    "group": "Repairs & setup",
+    "name": "Windows & Software Installation"
+  },
+  {
+    "slug": "cctv",
+    "description": "Camera systems installed, configured and serviced, with remote viewing where you need it.",
+    "group": "Networks & CCTV",
+    "name": "CCTV Installation & Maintenance"
+  },
+  {
+    "slug": "device-health",
+    "description": "Windows device health reporting software, with setup and support. Download the unsigned x64 test build and review its requirements.",
+    "download": true,
+    "group": "Networks & CCTV",
+    "name": "G.I.T Device Health Monitoring"
+  },
+  {
+    "slug": "networking-wifi",
+    "description": "Wired and wireless networks for homes and offices, including routers, switches and access points.",
+    "group": "Networks & CCTV",
+    "name": "Networking & Wi-Fi Setup"
+  },
+  {
+    "slug": "data-analysis",
+    "description": "Getting information into a usable shape, and turning it into something you can make decisions from.",
+    "group": "Data & websites",
+    "name": "Data Entry & Data Analysis"
+  },
+  {
+    "slug": "database-management",
+    "description": "Design, setup and upkeep, so your records stay organised, searchable and safe.",
+    "group": "Data & websites",
+    "name": "Database Management"
+  },
+  {
+    "slug": "website-design",
+    "description": "Sites built to work on the phones your customers actually use, on the connections they actually have.",
+    "group": "Data & websites",
+    "name": "Website Design & Development"
+  },
+  {
+    "slug": "cybersecurity",
+    "description": "Firewalls, endpoint protection and hardening — practical security for small organisations.",
+    "group": "Security & training",
+    "name": "Cybersecurity"
+  },
+  {
+    "slug": "backup-recovery",
+    "description": "Backups that are tested, and recovery when something has already gone wrong.",
+    "group": "Security & training",
+    "name": "Data Protection, Backup & Recovery"
+  },
+  {
+    "slug": "it-training",
+    "description": "Training your staff can follow, and advice before you spend money rather than after.",
+    "group": "Security & training",
+    "name": "IT Training & Consultancy"
+  }
 ]
