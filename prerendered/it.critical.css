@@ -49,7 +49,7 @@ p { color: var(--muted); }
 .hero-note span { width: 23px; height: 1px; background: var(--gold); }
 .section { padding: 76px 0px; }
 .section.soft { background: var(--soft); }
-.card { padding: 30px; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { padding: 30px; overflow-wrap: break-word; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card p { font-size: 0.95rem; }
 .card .link { margin-top: 20px; font-size: 0.89rem; }
 .notice { padding: 16px 18px; border-left: 3px solid var(--gold); border-radius: 0px 8px 8px 0px; background: var(--cream); font-size: 0.89rem; color: var(--muted); margin: 20px 0px; }

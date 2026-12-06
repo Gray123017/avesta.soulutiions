@@ -45,7 +45,7 @@ p { color: var(--muted); }
 .hero h1 em, .page-head h1 em { font-style: normal; font-weight: 600; color: var(--green2); }
 .actions { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 30px; align-items: center; }
 .section { padding: 76px 0px; }
-.card { padding: 30px; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { padding: 30px; overflow-wrap: break-word; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card p { font-size: 0.95rem; }
 .card .link { margin-top: 20px; font-size: 0.89rem; }
 .card .icon { height: 38px; width: 38px; background: var(--soft); color: var(--green); display: grid; place-items: center; border-radius: 8px; }

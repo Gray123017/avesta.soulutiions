@@ -16,6 +16,15 @@
   margin: 0 0 12px; color: var(--ink, #14382d);
 }
 .demo-grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); }
+/* Deliberately NOT two columns on a phone. .demo-card is itself a horizontal row,
+   play button beside text, so halving the card's width leaves the text about 79px
+   and one sentence becomes seven lines: measured at 360px, two columns made this
+   section 408px TALLER than one. The height here comes from .dc-line, not from the
+   row count, so the saving is in clamping that line. */
+@media (max-width: 680px) {
+  .dc-line { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical;
+             overflow: hidden; }
+}
 .demo-card {
   display: grid; grid-template-columns: auto 1fr; gap: 4px 12px;
   align-content: start; text-align: left;

@@ -506,6 +506,7 @@ nav{position:fixed;top:0;width:100%;background:rgba(22,62,51,.97);backdrop-filte
 .method-detail strong{color:var(--gold)}
 /* ── DOCUMENT UPLOADS ────────────────────────────────────────────────────── */
 .upload-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;margin-top:8px}
+@media(max-width:760px){.upload-grid{grid-template-columns:repeat(auto-fit,minmax(132px,1fr));gap:10px}.upload-item{padding:13px 9px}.upload-icon{font-size:19pt}}
 .upload-item{display:flex;flex-direction:column;align-items:center;gap:8px;border:2px dashed var(--mgray);border-radius:8px;padding:18px 12px;text-align:center;transition:all .2s;position:relative;background:white;cursor:pointer}
 .upload-item:hover{border-color:var(--gold);background:rgba(217,142,59,.05);transform:translateY(-2px);box-shadow:0 4px 16px rgba(217,142,59,.12)}
 .upload-item.has-file{border-color:#27ae60;border-style:solid;background:rgba(39,174,96,.05);box-shadow:0 2px 10px rgba(39,174,96,.12)}
@@ -2809,7 +2810,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
           <div class="f-section" id="employer-letter-section" style="display:none;margin-top:18px;border:1.5px solid var(--gold);border-radius:8px;padding:16px;background:rgba(217,142,59,.04)">
             <div class="f-sub" style="margin-top:0">Employer Confirmation Letter</div>
             <p style="font-size:8.5pt;color:#666;margin-bottom:12px">Please upload a signed letter from your employer confirming your employment status, position, and monthly salary, on company letterhead.</p>
-            <div class="upload-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr))">
+            <div class="upload-grid" >
               <div class="upload-item" id="employer-letter-box">
                 <input type="file" id="doc_employer_letter" accept="image/*,.pdf" onchange="handleUpload(this,'employer-letter-box','employer-letter-name')" aria-label="Upload Employer Confirmation Letter">
                 <div class="upload-icon">📋</div>
@@ -2832,7 +2833,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
               <div class="f-group"><label for="gtr_occupation">Guarantor Occupation / Employer</label><input id="gtr_occupation" placeholder="Job title and employer"></div>
               <div class="f-group"><label for="gtr_income">Guarantor Monthly Income (ZMW)</label><input id="gtr_income" type="number" placeholder="0.00"></div>
             </div>
-            <div class="upload-grid" style="grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-top:12px">
+            <div class="upload-grid" style="margin-top:12px">
               <div class="upload-item" id="gtr-nrc-box">
                 <input type="file" id="doc_gtr_nrc" accept="image/*,.pdf" onchange="handleUpload(this,'gtr-nrc-box','gtr-nrc-name')" aria-label="Upload Guarantor NRC Photo">
                 <div class="upload-icon">🪪</div>

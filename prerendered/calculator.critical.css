@@ -46,7 +46,7 @@ p { color: var(--muted); }
 .hero h1 em, .page-head h1 em { font-style: normal; font-weight: 600; color: var(--green2); }
 .section { padding: 76px 0px; }
 .section.soft { background: var(--soft); }
-.card { padding: 30px; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { padding: 30px; overflow-wrap: break-word; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card p { font-size: 0.95rem; }
 .quote-card { padding: 28px 30px; background: white; color: var(--ink); border-radius: var(--radius); box-shadow: rgba(6, 21, 15, 0.145) 0px 22px 60px; }
 .quote-card .eyebrow { color: var(--golddeep); margin-bottom: 10px; }
