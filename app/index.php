@@ -447,6 +447,26 @@ nav{position:fixed;top:0;width:100%;background:rgba(22,62,51,.97);backdrop-filte
   position:absolute;width:1px;height:1px;margin:0;padding:0;
   opacity:0;pointer-events:none;
 }
+
+/* The category cards are the one method grid carrying sentences rather than
+   one-word labels, and they are the first thing an applicant is asked. Two
+   across at phone width wrapped "My employer is signed up with Avesta" onto
+   four centred lines and left the third card alone on its own row, so the
+   three choices did not read as three of a kind.
+
+   Scoped to #category-grid: the other method grids on this page — security
+   type, how you will repay — have short labels that are fine as they are.
+   The id beats .method-grid on specificity, including inside the two-column
+   media query, so this holds at every width. */
+#category-grid{grid-template-columns:repeat(auto-fit,minmax(252px,1fr));gap:10px}
+#category-grid .method-card{
+  display:grid;grid-template-columns:auto 1fr;grid-auto-rows:min-content;
+  align-content:start;justify-items:start;text-align:left;
+  gap:3px 12px;padding:14px 16px;
+}
+#category-grid .mc-icon{grid-column:1;grid-row:1;font-size:19pt;line-height:1.15}
+#category-grid .mc-name{grid-column:2;grid-row:1;align-self:center}
+#category-grid .mc-desc,#category-grid .mc-why{grid-column:2}
 .method-card{position:relative}
 .method-card:focus-within{
   border-color:var(--navy);
@@ -1092,6 +1112,19 @@ html.apply-dialog-open,html.apply-dialog-open body{overflow:hidden}
 .adb-titles{display:grid;gap:2px;min-width:0}
 .adb-kicker{font-size:8pt;letter-spacing:.18em;text-transform:uppercase;color:#e3c99a}
 #apply-dialog-title{font-size:12pt;font-weight:800;letter-spacing:-.2px;overflow-wrap:anywhere}
+.adb-change{
+  margin-left:auto;flex:0 0 auto;
+  padding:0 14px;height:38px;
+  display:inline-flex;align-items:center;
+  border:1px solid rgba(255,255,255,.28);border-radius:19px;
+  background:rgba(255,255,255,.08);color:#fff;
+  font-family:Arial,sans-serif;font-size:9pt;font-weight:bold;
+  white-space:nowrap;cursor:pointer;
+}
+.adb-change:hover{background:rgba(255,255,255,.18)}
+.adb-change:focus-visible{outline:3px solid #E9B06A;outline-offset:2px}
+.adb-change + .adb-close{margin-left:8px}
+
 .adb-close{
   margin-left:auto;flex:0 0 auto;
   width:38px;height:38px;min-width:38px;
@@ -1106,7 +1139,14 @@ html.apply-dialog-open,html.apply-dialog-open body{overflow:hidden}
 /* Everything under the bar scrolls as one, so the progress bar, the step and
    the Back/Next row stay in the same relationship they had on the page. */
 .apply-dialog > :not(.apply-dialog-bar){background:var(--av-paper,#fff)}
-.apply-dialog{display:flex;flex-direction:column}
+/* [open], not bare. A <dialog> is display:none until it is opened, and that
+   browser default is the only thing keeping the form off the page — the gate
+   opens it with showModal() and nothing else hides it. Unscoped, this rule
+   beat the default and laid the whole wizard out inline, 844px of it, so the
+   three cards sat in the middle of a form already asking for date of birth.
+   avGateOpen()'s old-browser path sets the open attribute by hand, so it
+   still matches here. */
+.apply-dialog[open]{display:flex;flex-direction:column}
 .apply-dialog > .apply-dialog-bar{flex:0 0 auto}
 .apply-dialog > #wizard-progress{flex:0 0 auto}
 .apply-dialog > .form-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;min-height:0}
@@ -2603,13 +2643,6 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
         <span>Effective Date: <input type="date" id="eff_date" aria-label="Effective date of this agreement" style="background:transparent;border:none;border-bottom:1px solid var(--gold);color:var(--gold);outline:none;font-family:Arial;font-size:9pt;"></span>
       </div>
 
-      <div class="loan-start-card" aria-label="Application checklist">
-        <div><span class="lsc-kicker">Application checklist</span><h3>Know what you need before you start</h3><p>Your progress is saved on this device. You can review every figure before signing.</p></div>
-        <div class="lsc-grid">
-          <span>🪪 NRC front &amp; back</span><span>📱 Active phone number</span><span>💼 Income / employer details</span><span>📎 Security documents if applicable</span>
-        </div>
-      </div>
-
       <!-- RESUME BANNER -->
       <div class="resume-banner" id="resume-banner" style="display:none;margin:18px 28px 0">
         <p>📋 We found a saved application in progress. Would you like to continue where you left off?</p>
@@ -2646,12 +2679,30 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
         <p id="category-err" class="f-err" style="display:none;margin-top:10px"></p>
       </div>
 
+      <?php /* Below the question, not above it.
+
+           This card used to be the first thing on the tab, so the choice that
+           decides what the rest of the form asks for was the fourth block on
+           the page — a screen and a half of scrolling on a phone before the
+           only control that does anything. What to bring is worth reading,
+           but it is worth reading second: three of these four lines depend on
+           which category you are, and the list above tells you that. */ ?>
+      <div class="loan-start-card" aria-label="Application checklist">
+        <div><span class="lsc-kicker">Application checklist</span><h3>Know what you need before you start</h3><p>Your progress is saved on this device. You can review every figure before signing.</p></div>
+        <div class="lsc-grid">
+          <span>🪪 NRC front &amp; back</span><span>📱 Active phone number</span><span>💼 Income / employer details</span><span>📎 Security documents if applicable</span>
+        </div>
+      </div>
+
+
       <dialog id="apply-dialog" class="apply-dialog" aria-labelledby="apply-dialog-title">
         <div class="apply-dialog-bar">
           <div class="adb-titles">
             <span class="adb-kicker" id="apply-dialog-kicker">Loan application</span>
             <strong id="apply-dialog-title">Your application</strong>
           </div>
+          <button type="button" id="apply-dialog-change" class="adb-change"
+                  aria-label="Go back and change how you are applying">← Change</button>
           <button type="button" id="apply-dialog-close" class="adb-close"
                   aria-label="Close the application. Everything you have filled in is kept.">&times;</button>
         </div>
@@ -5415,6 +5466,9 @@ function avApplyDialogTitle(key) {
     var btn = document.getElementById('apply-dialog-close');
     if (btn) btn.addEventListener('click', function () { avGateClose(); });
 
+    var change = document.getElementById('apply-dialog-change');
+    if (change) change.addEventListener('click', function () { avCategoryChangeRequest(); });
+
     d.addEventListener('close', function () {
       document.documentElement.classList.remove('apply-dialog-open');
       document.body.dataset.applyGate = 'closed';
@@ -5539,6 +5593,47 @@ function avCategoryRender() {
   });
 
   avCategoryRememberHomes();
+}
+
+/* Changing your mind, with the one warning that matters.
+ *
+ * Documents are gathered per category: a payslip uploaded under "I am
+ * formally employed" is not what "I work for myself" asks for. Switching
+ * silently would leave an application that looks complete and is not, which
+ * is the kind of thing nobody finds until it is declined. NRC is common to
+ * all three, so it is never part of the warning. */
+function avCategoryUploadedExtras() {
+  var cfg = avCategoryConfig();
+  var key = window.avCategorySelected;
+  if (!cfg || !key || !cfg.categories[key]) return [];
+  var common = ['doc_nrc_front', 'doc_nrc_back'];
+  return (cfg.categories[key].documents || []).filter(function (field) {
+    if (common.indexOf(field) !== -1) return false;
+    var el = document.getElementById(field);
+    return !!(el && el.files && el.files.length);
+  });
+}
+
+function avCategoryChangeRequest() {
+  var extras = avCategoryUploadedExtras();
+  if (extras.length) {
+    var names = extras.map(function (field) {
+      return (typeof DOC_LABELS !== 'undefined' && DOC_LABELS[field] && DOC_LABELS[field].label) || field;
+    });
+    var ask = 'You have already uploaded ' + (names.length === 1 ? 'a document' : names.length + ' documents')
+      + ' for this way of applying:\n\n  ' + names.join('\n  ')
+      + '\n\nAnother category may not ask for ' + (names.length === 1 ? 'it' : 'them')
+      + ', and may ask for others instead. Your NRC is kept either way.'
+      + '\n\nChange how you are applying?';
+    if (!window.confirm(ask)) return;
+  }
+  avGateClose();
+  var section = document.getElementById('applicant-category-section');
+  if (!section) return;
+  section.scrollIntoView({ block: 'start' });
+  // Back on the question, so put the keyboard back on the answers.
+  var first = section.querySelector('.method-card');
+  if (first) first.focus();
 }
 
 function avCategoryChoose(key) {
