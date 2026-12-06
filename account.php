@@ -72,7 +72,7 @@ $me = av_require_login(['borrower'], 'login.php');
     <div class="who"><?= htmlspecialchars($me['name'] ?? '', ENT_QUOTES) ?></div>
   </div>
   <div>
-    <a href="index.php">Apply for a loan</a>
+    <a href="loans.php#apply">Apply for a loan</a>
     <a href="logout.php">Sign out</a>
   </div>
 </header>
