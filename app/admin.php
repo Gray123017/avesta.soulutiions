@@ -2515,6 +2515,18 @@ function updateStatus(key, newStatus) {
   if (!r) return;
   const prevStatus = r.status;
   r.status = newStatus;
+
+  /* Marking it Disbursed is the moment the date is known, so record it then
+     rather than waiting for somebody to remember. Today, because that is
+     what marking it today means — and it stays editable above for the loan
+     that gets marked up a day late. */
+  if (newStatus === 'Disbursed' && !r.disburse_date) {
+    const today = new Date();
+    r.disburse_date = new Date(Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()))
+      .toISOString().slice(0, 10);
+    if (!r.first_payment) r.first_payment = avAddWeeks(r.disburse_date, r.first_payment_weeks);
+    if (!r.last_payment)  r.last_payment  = avAddWeeks(r.disburse_date, r.last_payment_weeks);
+  }
   saveRecord(r);
   pushStatusToRemote(r); // sync to server
   updateNavBadge();
@@ -2658,7 +2670,7 @@ function openModal(key) {
     ${di('Amount in Words', r.loan_words || r.loan_amt_words || '—')}
     ${di('Purpose of Loan', r.loan_purpose, true)}
     ${di('Disbursement Method', r.receive_method || r.radio_disburse || '—')}
-    ${di('Disbursement Date', r.disburse_date || '—')}
+    ${diDisburseDate(r)}
   </div>`);
 
   // ── REPAYMENT TERMS ────────────────────────────────────────────────────────
@@ -2672,7 +2684,7 @@ function openModal(key) {
     ${di('No. of Installments', r.installments || r.num_inst || '—')}
     ${di('Installment Amount', (r.installment_amt||r.inst_amt) ? 'ZMW ' + parseFloat(r.installment_amt||r.inst_amt||0).toLocaleString() : '—')}
     ${di('First Payment Date', avScheduleText(r.first_payment, r.first_payment_weeks) || '—')}
-    ${di('Last Payment Date', r.last_payment || '—')}
+    ${di('Last Payment Date', avScheduleText(r.last_payment, r.last_payment_weeks) || '—')}
     ${di('Late Payment Rate', r.late_payment_rate || r.late_rate_display || '—')}
     ${di('Weeks Overdue', r.weeks_overdue || '0')}
     ${di('Late Fee Amount', r.late_fee ? 'ZMW ' + parseFloat(r.late_fee||0).toLocaleString() : '—')}
@@ -2804,6 +2816,55 @@ function openModal(key) {
 function section(title, content) {
   return `<div class="modal-section"><div class="modal-section-title">${title}</div>${content}</div>`;
 }
+
+/* The date the whole repayment schedule is counted from, editable here
+ * because this is the portal staff actually open — portal.php requires this
+ * file, and the edit modal lives in the applicant one where no staff screen
+ * can reach it.
+ *
+ * An application carries its schedule as weeks, because at application time
+ * nobody knows when the money goes out. The moment that date exists, the
+ * weeks become days. */
+function diDisburseDate(r) {
+  const v = r.disburse_date ? escHtml(String(r.disburse_date)) : '';
+  return `<div class="detail-item"><label>Disbursement Date</label>`
+    + `<span><input type="date" id="disburse-date-input" value="${v}"`
+    + ` data-key="${escHtml(String(r._key))}"`
+    + ` aria-label="Disbursement date — the repayment dates are counted from this day"`
+    + ` onchange="avSetDisburseDate(this.dataset.key, this.value)"`
+    + ` style="font:inherit;padding:4px 6px;border:1px solid #ccc;border-radius:4px"></span></div>`;
+}
+
+/** Add whole weeks to a yyyy-mm-dd date, in UTC so no timezone shifts it. */
+function avAddWeeks(date, weeks) {
+  const n = parseInt(weeks, 10);
+  if (!date || !n || n < 1) return '';
+  const d = new Date(date + 'T00:00:00Z');
+  if (isNaN(d.getTime())) return '';
+  d.setUTCDate(d.getUTCDate() + n * 7);
+  return d.toISOString().slice(0, 10);
+}
+
+function avSetDisburseDate(key, value) {
+  const r = allRecords.find(x => x._key === key);
+  if (!r) return;
+  r.disburse_date = value || '';
+
+  /* The weeks were agreed when the application was signed, so they decide
+     the dates — not a staff member typing two more dates by hand and
+     getting one of them wrong. Anything already set by hand is left alone. */
+  if (value) {
+    if (!r.first_payment) r.first_payment = avAddWeeks(value, r.first_payment_weeks);
+    if (!r.last_payment)  r.last_payment  = avAddWeeks(value, r.last_payment_weeks);
+  }
+  saveRecord(r);
+  if (typeof pushStatusToRemote === 'function') pushStatusToRemote(r);
+  if (typeof renderTable === 'function') renderTable();
+  if (typeof showToast === 'function') {
+    showToast(value ? 'Disbursement date set — repayment dates updated' : 'Disbursement date cleared', 'gold');
+  }
+}
+
 function di(label, value, fullWidth) {
   const v = value && String(value).trim() && String(value) !== '—' ? escHtml(String(value)) : '<span style="color:#ccc">—</span>';
   return `<div class="detail-item" ${fullWidth?'style="grid-column:1/-1"':''}><label>${label}</label><span>${v}</span></div>`;
