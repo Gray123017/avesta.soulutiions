@@ -15,6 +15,16 @@ require_once __DIR__ . '/../auth.php';
  * same pages with those parts removed from the document entirely. */
 $me = av_user();
 $avPublic = ($me === null);
+
+/* av_user() builds its answer from the session, which carries who you are
+   but not your email — the application form wants to pre-fill it, so read
+   the stored record once here rather than asking a signed-in applicant to
+   type an address we already hold. */
+$avAccountEmail = '';
+if ($me !== null) {
+    $avStored = av_find_user((string) ($me['username'] ?? ''));
+    $avAccountEmail = (string) ($avStored['email'] ?? '');
+}
 // Which office is being served. loans.php and it.php each set this before
 // requiring the page; opened directly it falls back to lending.
 $avSite = defined('AV_SITE') ? AV_SITE : 'lending';
@@ -164,6 +174,15 @@ echo '<script>window.AV_SITE=' . json_encode($avSite)
    . ';window.AV_EMPLOYERS=' . json_encode($avEmployers, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
    . ';window.AV_MY_EMPLOYER=' . json_encode($avMyEmployer, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
    . ';window.AV_MY_LAST=' . json_encode($avMyLast, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)
+   /* What the account itself knows, for an applicant who has never applied
+      before. Only the two fields we are sure of: the name they registered
+      and the address they sign in with. Filled through the same path as a
+      previous application, so it is announced rather than silent — a
+      prefilled form that is quietly wrong is worse than an empty one, and
+      this ends up on an agreement. */
+   . ';window.AV_ACCOUNT=' . ($avPublic ? 'null' : json_encode(
+       ['name' => (string) ($me['name'] ?? ''), 'email' => $avAccountEmail],
+       JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE))
    . ';window.AV_USER=' . ($avPublic ? 'null' : json_encode([
     'name' => $me['name'], 'username' => $me['username'], 'role' => $me['role'],
 ], JSON_UNESCAPED_SLASHES)) . ';</script>';
@@ -5324,7 +5343,28 @@ function avLastApplication() {
 function avWelcomeBack() {
   var last = avLastApplication();
   var host = document.getElementById('applicant-category-section');
-  if (!last || !host || document.getElementById('welcome-back')) return;
+  if (!host || document.getElementById('welcome-back')) return;
+
+  /* No previous application, but a signed-in account we can fill two fields
+     from. Shorter note, same promise: we say what we filled and ask them to
+     check it. Nothing is filled without being announced. */
+  if (!last) {
+    var acct = avAccountDetails();
+    if (!acct) return;
+    var fromAcct = document.createElement('div');
+    fromAcct.id = 'welcome-back';
+    fromAcct.style.cssText = 'background:#eef5f1;border-left:3px solid var(--green);'
+      + 'padding:12px 14px;font-size:9pt;color:#2b4a3e;margin:0 0 16px;line-height:1.7';
+    var h = document.createElement('strong');
+    h.textContent = 'Signed in'
+      + (acct.name ? ' as ' + String(acct.name).split(' ')[0] : '') + '.';
+    fromAcct.appendChild(h);
+    fromAcct.appendChild(document.createTextNode(
+      ' Your name and email are filled in from your account once you choose '
+      + 'below \u2014 please check they are right.'));
+    host.insertBefore(fromAcct, host.firstChild);
+    return;
+  }
 
   var when = '';
   if (last.when) {
@@ -5349,8 +5389,15 @@ function avWelcomeBack() {
   host.insertBefore(note, host.firstChild);
 }
 
+/* The account's own details, for somebody who has not applied before.
+   Two fields only, and only ones the account is sure of. */
+function avAccountDetails() {
+  var a = window.AV_ACCOUNT;
+  return (a && typeof a === 'object' && (a.name || a.email)) ? a : null;
+}
+
 function avPrefillFromLast() {
-  var last = avLastApplication();
+  var last = avLastApplication() || avAccountDetails();
   if (!last) return 0;
   var map = {b_name: 'name', b_id: 'id', b_dob: 'dob', b_phone: 'phone',
              b_email: 'email', b_address: 'address', b_occupation: 'occupation'};
@@ -6258,7 +6305,12 @@ function clearStepErrors(step) {
   panel.querySelectorAll('.method-grid.error,.method-grid.error-disburse,.dur-rate-row.error').forEach(el => {
     el.classList.remove('error','error-disburse');
   });
-  panel.querySelectorAll('.f-err').forEach(el => { el.style.display = 'none'; el.textContent = ''; });
+  /* removeProperty, not display:none. Setting it inline here outlived the
+     clear: validateStep calls this first, so every "… is required" it then
+     wrote went into an element that an inline style was keeping hidden, and
+     .f-group.error .f-err{display:block} could never beat it. The applicant
+     pressed Next, the form refused, and said nothing at all. */
+  panel.querySelectorAll('.f-err').forEach(el => { el.style.removeProperty('display'); el.textContent = ''; });
   panel.querySelectorAll('.sig-box2.error').forEach(el => el.classList.remove('error'));
   hideStepBanner(step);
 }
@@ -6500,6 +6552,18 @@ function validateStep(step) {
   } else {
     hideStepBanner(step);
   }
+  /* Being refused is no use if you cannot see where. Put the applicant on
+     the first field that needs them — on a phone the rest of the form is
+     off-screen, and an unchanged screen reads as a dead button. */
+  if (!ok) {
+    const first = panel.querySelector('.f-group.error input, .f-group.error select, .f-group.error textarea')
+               || panel.querySelector('.error');
+    if (first && typeof first.focus === 'function') {
+      try { first.focus({ preventScroll: false }); } catch (e) { first.focus(); }
+      if (first.scrollIntoView) first.scrollIntoView({ block: 'center', behavior: 'smooth' });
+    }
+  }
+
   return ok;
 }
 
