@@ -51,13 +51,14 @@ p { color: var(--muted); }
 .choice-card.tech { background: rgb(231, 238, 245); color: rgb(25, 55, 82); border: 1px solid rgb(214, 225, 236); }
 .choice-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; }
 .choice-top span { font-size: 0.77rem; letter-spacing: 0.14em; font-weight: 650; text-transform: uppercase; color: var(--goldlight); }
-.choice-top .card-number { font-family: Fraunces, Georgia, serif; font-size: 1.7rem; letter-spacing: -0.07em; opacity: 0.82; }
+.choice-top .card-number { font-family: Fraunces, Georgia, serif; font-size: 1.15rem; letter-spacing: -0.07em; opacity: 0.82; }
 .tech .choice-top span { color: var(--blue); }
 .choice-card h2 { font-family: Fraunces, Georgia, serif; font-weight: 500; font-size: 2.1rem; margin-bottom: 11px; }
 .choice-card p { font-size: 0.95rem; color: rgb(208, 223, 214); max-width: 370px; }
 .tech p { color: rgb(82, 107, 129); }
 .choice-bottom { display: flex; gap: 18px; align-items: center; justify-content: space-between; margin-top: 24px; border-top: 1px solid rgba(255, 255, 255, 0.145); padding-top: 16px; font-size: 0.84rem; color: rgb(191, 209, 199); }
 .choice-bottom strong { color: var(--goldlight); font-size: 0.94rem; font-weight: 650; }
+.tech .choice-bottom { border-color: rgba(25, 55, 82, 0.125); color: rgb(82, 107, 129); }
 .chat-launch { position: fixed; right: 22px; bottom: 22px; z-index: 70; box-shadow: rgba(22, 62, 51, 0.2) 0px 6px 24px; }
 .chat-launch { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; max-width: calc(-32px + 100vw); }
 .git-assistant-logo { display: block; flex-shrink: 0; object-fit: contain; }

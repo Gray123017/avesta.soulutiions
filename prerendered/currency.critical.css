@@ -46,7 +46,7 @@ p { color: var(--muted); }
 .hero h1 em, .page-head h1 em { font-style: normal; font-weight: 600; color: var(--green2); }
 .section { padding: 76px 0px; }
 .section.soft { background: var(--soft); }
-.card { padding: 30px; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.card { padding: 30px; overflow-wrap: break-word; background: white; border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .card p { font-size: 0.95rem; }
 .page-head { background: var(--cream); padding: 53px 0px 48px; border-bottom: 1px solid var(--line); }
 .page-head h1 { font-size: clamp(2.4rem, 4vw, 3.55rem); }

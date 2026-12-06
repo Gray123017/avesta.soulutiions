@@ -32,7 +32,8 @@
   .mobile-nav a { min-height: 46px; display: flex; align-items: center; }
   .subnav .wrap { width: min(100% - 28px,1184px); }
   .hero-grid { grid-template-columns: minmax(0,1fr); gap: 36px; padding: 52px 0 44px; }
-  .card-grid,.steps-grid,.assistant-layout,.about-block,.contact-office,.calculator-layout,.two-col { grid-template-columns: minmax(0,1fr); }
+  .steps-grid,.assistant-layout,.about-block,.contact-office,.calculator-layout,.two-col { grid-template-columns: minmax(0,1fr); }
+  .card-grid { grid-template-columns: minmax(0,1fr); }
   .about-block,.assistant-layout { gap: 34px; }
   .cta { align-items: flex-start; flex-direction: column; padding: 28px 24px; }
   .footer-grid { grid-template-columns: minmax(0,1fr); gap: 0; }
