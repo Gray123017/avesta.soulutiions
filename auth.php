@@ -293,14 +293,68 @@ function av_find_user(string $username): ?array {
     return null;
 }
 
+/* People remember the address they gave us, not whether they typed "gray",
+ * "gray.m" or "graymuyengu" when they signed up. Every message we send goes
+ * to that address and the password reset is sent there, so it is the one
+ * identifier they are sure of — it just was not accepted at the front door.
+ *
+ * Returns every match, so the caller can refuse an ambiguous address rather
+ * than sign somebody into whichever account happened to be first in the file.
+ * An empty address matches nothing: accounts are allowed to have no email,
+ * and comparing a blank submission against a blank stored value would hand
+ * the first of them to anyone who sent nothing at all. */
+function av_find_users_by_email(string $email): array {
+    $needle = strtolower(trim($email));
+    if ($needle === '' || !filter_var($needle, FILTER_VALIDATE_EMAIL)) return [];
+
+    $out = [];
+    foreach (av_load_users() as $row) {
+        $stored = strtolower(trim((string) ($row['email'] ?? '')));
+        if ($stored !== '' && $stored === $needle) $out[] = $row;
+    }
+    return $out;
+}
+
+/** Username or email, whichever they typed. */
+function av_resolve_login(string $identifier): array {
+    $identifier = trim($identifier);
+    if ($identifier === '') return ['user' => null, 'ambiguous' => false];
+
+    if ($user = av_find_user($identifier)) return ['user' => $user, 'ambiguous' => false];
+
+    $byEmail = av_find_users_by_email($identifier);
+    if (count($byEmail) === 1) return ['user' => $byEmail[0], 'ambiguous' => false];
+    if (count($byEmail) > 1)   return ['user' => null, 'ambiguous' => true];
+
+    return ['user' => null, 'ambiguous' => false];
+}
+
 function av_username_ok(string $u): bool {
     return (bool) preg_match('/^[a-zA-Z0-9._-]{3,32}$/', $u);
 }
 
+/* One list, so the sign-up page can say what the rules are before somebody
+ * guesses, and cannot drift from what this function will actually accept.
+ * Being refused for a rule you were never shown is what makes people give up.
+ *
+ * Ten characters and a blocklist, with no forced mixture of letters and
+ * digits: NIST SP 800-63B asks for a length floor and a blocklist and advises
+ * against composition rules, because a demand for a digit is answered with
+ * "Password1" rather than with a longer phrase. */
+function av_password_rules(): array {
+    return [
+        'min'    => 10,
+        'max'    => 200,
+        'common' => ['password', 'passw0rd', '1234567890', 'qwertyuiop', 'letmein123',
+                     'avesta123', 'admin12345', 'zambia123', 'iloveyou1'],
+    ];
+}
+
 /** Rejects the passwords that actually get broken, not arbitrary symbol rules. */
 function av_password_problem(string $p, string $username = ''): ?string {
-    if (strlen($p) < 10) return 'Password must be at least 10 characters.';
-    if (strlen($p) > 200) return 'Password is too long.';
+    $rules = av_password_rules();
+    if (strlen($p) < $rules['min']) return 'Password must be at least ' . $rules['min'] . ' characters.';
+    if (strlen($p) > $rules['max']) return 'Password is too long.';
     $low = strtolower($p);
 
     // Reject the username itself, and the username with trailing digits
@@ -322,9 +376,7 @@ function av_password_problem(string $p, string $username = ''): ?string {
             }
         }
     }
-    $common = ['password', 'passw0rd', '1234567890', 'qwertyuiop', 'letmein123',
-               'avesta123', 'admin12345', 'zambia123', 'iloveyou1'];
-    foreach ($common as $c) {
+    foreach ($rules['common'] as $c) {
         if ($low === $c || strpos($low, $c) !== false) return 'That password is too easy to guess.';
     }
     if (preg_match('/^(.)\1+$/', $p)) return 'That password is too easy to guess.';
@@ -347,6 +399,12 @@ function av_create_user(string $username, string $password, string $name,
     $email = strtolower(trim($email));
     if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
         return ['ok' => false, 'error' => 'Enter a valid recovery email address.'];
+    }
+    /* One address, one account. Since an address can now be used to sign in,
+       a shared one would be a question with two answers, and the honest
+       thing to do with it is refuse rather than pick. */
+    if ($email !== '' && av_find_users_by_email($email)) {
+        return ['ok' => false, 'error' => 'That email address is already on another account.'];
     }
     // 'employer' is a company's own login. It sees one employer's payroll and
     // nothing else, so an account with that role is useless — and refused
@@ -431,9 +489,16 @@ function av_resets_save(array $rows): bool {
  * out which usernames are real.
  */
 function av_request_reset(string $username, string $phone): array {
-    $username = strtolower(trim($username));
     $phone    = trim($phone);
-    $user     = av_find_user($username);
+
+    /* Email or username, as the sign-in box takes. Somebody asking for help
+       because they cannot get in is the last person who should be required
+       to produce the username they have already forgotten. The record is
+       filed under the real username once we know it, so two requests for
+       one account — one by each spelling — still count as one. */
+    $resolved = av_resolve_login($username);
+    $user     = $resolved['user'];
+    $username = $user ? strtolower((string) $user['username']) : strtolower(trim($username));
 
     $rows = av_resets_load();
     $open = 0;
@@ -613,14 +678,36 @@ function av_audit_read(int $limit = 200, string $filterUser = '', string $filter
 function av_login(string $username, string $password): array {
     av_session_start();
 
-    $wait = av_locked_for($username);
+    /* Username or email, whichever they remember. */
+    $resolved = av_resolve_login($username);
+    if ($resolved['ambiguous']) {
+        av_audit('login.ambiguous_email', $username);
+        return ['ok' => false,
+                'error' => 'That email address is on more than one account. '
+                         . 'Please sign in with your username.'];
+    }
+    $user = $resolved['user'];
+
+    /* Throttle the account, not the spelling of it.
+     *
+     * The key used to be the submitted name, which was the same thing while
+     * a username was the only way in. Now that an address works too, keying
+     * on what was typed would give every account five tries as "graym" and
+     * another five as "gray.m@example.test" — ten, and more for anyone with
+     * a second address. Resolving first and counting against the account id
+     * keeps five meaning five.
+     *
+     * An identifier that matches nothing still gets its own bucket, so an
+     * unknown name locks out exactly as a real one does and the lockout
+     * cannot be used to ask which accounts exist. */
+    $throttleId = $user ? 'uid:' . $user['id'] : strtolower(trim($username));
+
+    $wait = av_locked_for($throttleId);
     if ($wait > 0) {
         av_audit('login.locked_out', $username, ['seconds_left' => $wait]);
         return ['ok' => false, 'locked' => true,
                 'error' => 'Too many failed attempts. Try again in ' . ceil($wait / 60) . ' minute(s).'];
     }
-
-    $user = av_find_user($username);
 
     // Always run a hash comparison, even when the user does not exist, so the
     // response time cannot be used to discover which usernames are real.
@@ -633,15 +720,15 @@ function av_login(string $username, string $password): array {
     }
 
     if (!$ok) {
-        av_throttle_note($username, false);
-        $left = MAX_FAILS - (av_throttle_read()[av_throttle_key($username)]['fails'] ?? 0);
+        av_throttle_note($throttleId, false);
+        $left = MAX_FAILS - (av_throttle_read()[av_throttle_key($throttleId)]['fails'] ?? 0);
         av_audit('login.failed', $username);
         return ['ok' => false,
-                'error' => 'Incorrect username or password.'
+                'error' => 'Incorrect sign-in details.'
                          . ($left > 0 && $left <= 2 ? ' ' . $left . ' attempt(s) left before lockout.' : '')];
     }
 
-    av_throttle_note($username, true);
+    av_throttle_note($throttleId, true);
 
     // New session id on login, so a session fixed before login is worthless
     session_regenerate_id(true);

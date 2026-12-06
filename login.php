@@ -28,7 +28,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $u  = (string) ($_POST['username'] ?? '');
         $ph = (string) ($_POST['phone'] ?? '');
         if (trim($u) === '' || strlen(preg_replace('/[^0-9]/', '', $ph)) < 9) {
-            $error = 'Enter your username and the phone number on your account.';
+            $error = 'Enter your email or username, and the phone number on your account.';
         } else {
             av_request_reset($u, $ph);
             // The same answer either way: "no such user" would tell a stranger
@@ -190,6 +190,19 @@ button.go:hover{background:var(--navy-2)}
    the inline exemption does not apply to it. */
 .foot a{display:inline-flex;align-items:center;min-height:24px;padding:3px 5px;margin:0 -2px;color:rgba(255,255,255,.72)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.pw-wrap{position:relative;display:block}
+.pw-wrap input{width:100%;padding-right:72px}
+.pw-reveal{
+  position:absolute;top:0;right:6px;height:100%;
+  padding:0 10px;min-width:58px;
+  border:0;background:none;cursor:pointer;
+  font:inherit;font-size:12px;font-weight:600;
+  color:var(--muted);
+}
+.pw-reveal:hover{text-decoration:underline}
+.pw-reveal:focus-visible{outline:2px solid currentColor;outline-offset:-2px;border-radius:4px}
+.hint.pw-ok{color:#1d7a4c}
+.hint.pw-no{color:#b4402e}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#163E33">
@@ -233,15 +246,28 @@ button.go:hover{background:var(--navy-2)}
         <input type="text" id="up_username" name="username" required autocomplete="username"
                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
         <p class="hint">3&ndash;32 characters. Letters, numbers, dot, dash or underscore.</p>
-        <label for="up_email">Recovery email (optional)</label>
+        <label for="up_email">Email address</label>
         <input type="email" id="up_email" name="email" autocomplete="email" value="<?= htmlspecialchars($_POST['email'] ?? '') ?>">
-        <p class="hint">Verify this email after creating your account to enable reset codes.</p>
+        <p class="hint">You can sign in with this instead of your username, and it is how you
+           reset a forgotten password. One address per account. Leave it blank if you have none.</p>
         <label for="up_password">Password</label>
-        <input type="password" id="up_password" name="password" required
-               autocomplete="new-password" minlength="10">
-        <p class="hint">At least 10 characters. A short phrase works well.</p>
+        <div class="pw-wrap">
+          <input type="password" id="up_password" name="password" required
+                 autocomplete="new-password" minlength="<?= (int) av_password_rules()['min'] ?>"
+                 aria-describedby="up_password_help">
+          <button type="button" class="pw-reveal" data-av-reveal-for="up_password"
+                  aria-controls="up_password" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="up_password_help" aria-live="polite">At least
+           <?= (int) av_password_rules()['min'] ?> characters. A short phrase works well.</p>
         <label for="up_password2">Repeat password</label>
-        <input type="password" id="up_password2" name="password2" required autocomplete="new-password">
+        <div class="pw-wrap">
+          <input type="password" id="up_password2" name="password2" required autocomplete="new-password"
+                 aria-describedby="up_password2_help">
+          <button type="button" class="pw-reveal" data-av-reveal-for="up_password2"
+                  aria-controls="up_password2" aria-pressed="false">Show</button>
+        </div>
+        <p class="hint" id="up_password2_help" aria-live="polite"></p>
         <button class="go" type="submit">Create account</button>
       </form>
       <div class="alt">Already have one? <a href="login.php">Sign in</a></div>
@@ -253,9 +279,9 @@ button.go:hover{background:var(--navy-2)}
       <h2>Ask an administrator for help</h2>
       <form method="post" autocomplete="on">
         <input type="hidden" name="do" value="forgot">
-        <label for="fg_username">Username</label>
+        <label for="fg_username">Email or username</label>
         <input type="text" id="fg_username" name="username" required autocapitalize="none"
-               autocomplete="username" autofocus>
+               autocomplete="username" inputmode="email" autofocus>
         <label for="fg_phone">Phone number on your account</label>
         <input type="tel" id="fg_phone" name="phone" required inputmode="tel" autocomplete="tel">
         <button class="go" type="submit">Send request</button>
@@ -296,12 +322,17 @@ button.go:hover{background:var(--navy-2)}
       <form method="post" autocomplete="on">
         <input type="hidden" name="do" value="in">
         <input type="hidden" name="next" value="<?= htmlspecialchars($next) ?>">
-        <label for="in_username">Username</label>
+        <label for="in_username">Email or username</label>
         <input type="text" id="in_username" name="username" required autocomplete="username"
-               autocapitalize="none" autofocus
+               autocapitalize="none" autofocus inputmode="email"
                value="<?= htmlspecialchars($_POST['username'] ?? '') ?>">
+        <p class="hint">Whichever you remember. The address we send your messages to works.</p>
         <label for="in_password">Password</label>
-        <input type="password" id="in_password" name="password" required autocomplete="current-password">
+        <div class="pw-wrap">
+          <input type="password" id="in_password" name="password" required autocomplete="current-password">
+          <button type="button" class="pw-reveal" data-av-reveal-for="in_password"
+                  aria-controls="in_password" aria-pressed="false">Show</button>
+        </div>
         <button class="go" type="submit">Sign in</button>
       </form>
       <div class="alt"><a href="login.php?forgot=1">Forgotten your password?</a></div>
@@ -379,6 +410,101 @@ button.go:hover{background:var(--navy-2)}
     var b = document.getElementById('install-app');
     if (b) b.hidden = true;
   });
+})();
+</script>
+<script>
+/* Say what is wrong while they type, not after they submit.
+ *
+ * The rules come from av_password_rules() in auth.php, the same list the
+ * server validates against, so this cannot quietly approve something that
+ * is about to be refused. Every check below has a counterpart there; the
+ * server stays the authority and this is only here to stop people being
+ * turned away by a rule nobody showed them. */
+(function () {
+  var RULES = <?= json_encode(av_password_rules(), JSON_UNESCAPED_SLASHES) ?>;
+
+  document.querySelectorAll('.pw-reveal').forEach(function (btn) {
+    var field = document.getElementById(btn.dataset.avRevealFor);
+    if (!field) return;
+    btn.addEventListener('click', function () {
+      var shown = field.type === 'text';
+      field.type = shown ? 'password' : 'text';
+      btn.textContent = shown ? 'Show' : 'Hide';
+      btn.setAttribute('aria-pressed', String(!shown));
+      field.focus();
+    });
+  });
+
+  /* PHP's strlen counts bytes and JavaScript's .length counts UTF-16 units,
+     so "Ndaumfwa-pâté-77" is shorter here than it is there. Under the floor
+     that only makes this stricter, which is harmless; against the ceiling it
+     would approve a 200-character password the server then refuses for being
+     400 bytes. Count bytes, as the server does. */
+  function size(p) {
+    try { return new TextEncoder().encode(p).length; } catch (e) { return p.length; }
+  }
+
+  function problem(p, username) {
+    if (!p) return null;                                  // nothing typed yet
+    var n = size(p);
+    if (n < RULES.min) {
+      var short = RULES.min - n;
+      return [false, short + ' more character' + (short === 1 ? '' : 's') + ' to go.'];
+    }
+    if (n > RULES.max) return [false, 'That is too long.'];
+
+    var low = p.toLowerCase();
+    if (username) {
+      var stem = username.toLowerCase().replace(/[0-9]+$/, '');
+      var names = username.toLowerCase() === stem ? [stem] : [username.toLowerCase(), stem];
+      for (var i = 0; i < names.length; i++) {
+        if (names[i].length >= 3 && low.indexOf(names[i]) !== -1) {
+          return [false, 'Leave your username out of it.'];
+        }
+      }
+    }
+    for (var len = 2; len <= 8; len++) {
+      if (p.length >= len * 2 && p.length % len === 0) {
+        if (p.slice(0, len).repeat(p.length / len) === p) {
+          return [false, 'That is one short word repeated. A phrase is stronger.'];
+        }
+      }
+    }
+    for (var c = 0; c < RULES.common.length; c++) {
+      if (low === RULES.common[c] || low.indexOf(RULES.common[c]) !== -1) {
+        return [false, 'That one is too easy to guess.'];
+      }
+    }
+    if (/^(.)\1+$/.test(p)) return [false, 'That one is too easy to guess.'];
+    return [true, 'That will do nicely.'];
+  }
+
+  var pw   = document.getElementById('up_password');
+  var pw2  = document.getElementById('up_password2');
+  var help = document.getElementById('up_password_help');
+  var help2 = document.getElementById('up_password2_help');
+  var user = document.getElementById('up_username');
+  if (!pw || !help) return;
+
+  var resting = help.textContent;
+  function review() {
+    var verdict = problem(pw.value, user ? user.value.trim() : '');
+    help.classList.remove('pw-ok', 'pw-no');
+    if (!verdict) { help.textContent = resting; return; }
+    help.textContent = verdict[1];
+    help.classList.add(verdict[0] ? 'pw-ok' : 'pw-no');
+  }
+  function compare() {
+    if (!pw2 || !help2) return;
+    help2.classList.remove('pw-ok', 'pw-no');
+    if (!pw2.value) { help2.textContent = ''; return; }
+    var same = pw2.value === pw.value;
+    help2.textContent = same ? 'Both match.' : 'These two do not match yet.';
+    help2.classList.add(same ? 'pw-ok' : 'pw-no');
+  }
+  pw.addEventListener('input', function () { review(); compare(); });
+  if (user) user.addEventListener('input', review);
+  if (pw2) pw2.addEventListener('input', compare);
 })();
 </script>
 </body>
