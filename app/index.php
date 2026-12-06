@@ -2898,7 +2898,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
               <div id="disburse_detail" class="method-detail" style="display:none"></div>
               <div class="f-err" id="disburse-err">Please select a method</div>
             </div>
-            <div class="f-group"><label for="disburse_date">Disbursement Date</label><input id="disburse_date" type="date" onchange="updateRepaymentDates()"></div>
+            <div class="f-group"><label for="disburse_date">Disbursement Date <span style="color:#6a6a6a;font-weight:normal">(set by Avesta when funds go out)</span></label><input id="disburse_date" type="date" readonly onchange="updateRepaymentDates()"><div class="f-hint" id="disburse-date-hint">Your repayment dates are counted from this day, so they are fixed when the money is sent — not now.</div></div>
           </div>
         </div>
         </div><!-- /wiz-2 -->
@@ -4002,8 +4002,8 @@ function renderRecords(records) {
         ${half('Repayment Method', r.repay_method || r.radio_repay_method || '—')}
         ${half('No. of Installments', r.installments || r.num_inst || '—')}
         ${half('Installment Amount', (r.installment_amt||r.inst_amt) ? fmtZMW(r.installment_amt||r.inst_amt) : '—')}
-        ${half('First Payment Date', r.first_payment || '—')}
-        ${half('Last Payment Date', r.last_payment || '—')}
+        ${half('First Payment Date', avScheduleText(r.first_payment, r.first_payment_weeks) || '—')}
+        ${half('Last Payment Date', avScheduleText(r.last_payment, r.last_payment_weeks) || '—')}
         ${half('Late Payment Rate', r.late_payment_rate || r.late_rate_display || '—')}
         ${half('Weeks Overdue', r.weeks_overdue || '0')}
         ${half('Late Fee Amount', r.late_fee ? fmtZMW(r.late_fee) : '—')}
@@ -4518,7 +4518,9 @@ function openEditModal(key) {
     {key:'loan_duration',label:'Loan Duration',type:'text'},
     {key:'interest_rate',label:'Interest Rate (%)',type:'text'},
     {key:'total_repayment',label:'Total Repayment (ZMW)',type:'number'},
+    {key:'disburse_date',label:'Disbursement Date',type:'date'},
     {key:'first_payment',label:'First Payment Date',type:'date'},
+    {key:'last_payment',label:'Last Payment Date',type:'date'},
     {key:'submitted_at',label:'Submitted Date',type:'text'},
     {key:'status',label:'Status',type:'select',options:['New Application','Under Review','Approved','Disbursed','Repaid','Rejected']},
   ];
@@ -4912,6 +4914,13 @@ function updateRepaymentSchedule(changed) {
   updateRepaymentDates();
   updateFieldCounter();
   saveProgress();
+}
+
+/** The shape of the schedule, in weeks, as chosen on step three. */
+function avPlanWeeks() {
+  var plan = typeof repaymentPlan === 'function' ? repaymentPlan() : null;
+  return { first: plan ? plan.firstWeeks : 0,
+           last:  plan ? (typeof selectedDurationWeeks !== 'undefined' ? selectedDurationWeeks : 0) : 0 };
 }
 
 function updateRepaymentDates() {
@@ -6686,8 +6695,8 @@ function renderReview() {
   html += rv('Installment Amount', gv('inst_amt') ? 'ZMW ' + gv('inst_amt') : '');
   html += rv('Late Payment Interest Rate', gv('late_rate_display'));
   html += rv('Late Interest Amount', gv('late_fee') ? 'ZMW ' + gv('late_fee') : '');
-  html += rv('First Payment', gv('first_payment'));
-  html += rv('Last Payment', gv('last_payment'));
+  html += rv('First Payment', avScheduleText(gv('first_payment'), avPlanWeeks().first));
+  html += rv('Last Payment', avScheduleText(gv('last_payment'), avPlanWeeks().last));
   html += rv('Repayment Schedule', getCheckboxes('#wiz-3 .check-pills'));
   html += rv('Repayment Method', getChecked('repay_method'));
   html += `</div></div>`;
@@ -7246,6 +7255,11 @@ async function submitToSheet() {
     loan_purpose:     gv('loan_purpose'),
     receive_method:   getChecked('disburse'),
     disburse_date:    gv('disburse_date'),
+    /* The schedule as weeks, because at this point there is no disbursement
+       date to turn them into days and a guessed one would be a term nobody
+       agreed to. Staff set the date on approval and the dates follow. */
+    first_payment_weeks: String(avPlanWeeks().first || ''),
+    last_payment_weeks:  String(avPlanWeeks().last || ''),
     // Repayment
     loan_duration:    gv('sel_dur'),
     interest_rate:    gv('int_rate'),
