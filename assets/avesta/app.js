@@ -61,7 +61,7 @@ function updatesStrip(){
     once and served for weeks: an update that expired yesterday would keep
     appearing to anyone whose JavaScript had not arrived yet. The strip is
     below the fold, and render() puts the correct one in on hydration. */
- return `<section class="section soft" data-av-fresh><div class="wrap"><div class="section-head"><div><div class="eyebrow">Latest from Avesta</div><h2>What has changed.</h2></div></div><div class="update-grid">${
+ return `<section class="section soft" data-hometab="Latest" data-av-fresh><div class="wrap"><div class="section-head"><div><div class="eyebrow">Latest from Avesta</div><h2>What has changed.</h2></div></div><div class="update-grid">${
   updates.map(u=>`<article class="update-card"><time datetime="${e(u.date)}">${e(updateDate(u.date))}</time><h3>${e(u.title)}</h3>${u.body?`<p>${e(u.body)}</p>`:''}${u.href?`<a class="link" href="${e(u.href)}">${e(u.label||'Read more')}</a>`:''}</article>`).join('')
  }</div></div></section>`;
 }
@@ -98,13 +98,13 @@ function home(){return `
 <section class="hero" data-backdrop="home"><div class="wrap"><div class="hero-grid">
  <div class="hero-copy"><div class="eyebrow">Ndola roots. Zambia-wide reach.</div><h1>A little support.<br><em>A lot of possibility.</em></h1><p>Finance when you need it. Technology that keeps you moving. Avesta brings straightforward lending and practical IT support to people and businesses across Zambia.</p><div class="actions"><a class="button secondary" href="/lending">Explore our loans</a><a class="link" href="/it">Find IT support</a></div><p class="hero-note"><span></span> One company. Two ways to help you get going.</p></div>
  <div><article class="choice-card"><div class="choice-top"><span>Avesta Lending</span><span class="card-number">01</span></div><h2><a href="/lending">Your next step, funded.</a></h2><p>Short-term finance with the amount, interest and repayments clearly explained.</p><ul class="choice-links"><li><a href="/apply">Apply for a loan</a></li><li><a href="/calculator">Loan calculator</a></li><li><a href="/how-it-works">How lending works</a></li><li><a href="/currency">Currency converter</a></li></ul><div class="choice-bottom"><span>1–8 week terms · ZMW</span><a href="/lending"><strong>Explore lending</strong></a></div></article><article class="choice-card tech"><div class="choice-top"><span>Avesta Consulting</span><span class="card-number">02</span></div><h2><a href="/it">Get back to working.</a></h2><p>Repairs, networks, websites and security. Practical support for the technology you rely on.</p><ul class="choice-links"><li><a href="/it#services">All IT services</a></li><li><a href="/it#help">Try the help guide</a></li><li><a href="/it#enquiry">Request support</a></li><li><a href="/downloads.php">G.I.T software</a></li></ul><div class="choice-bottom"><span>Remote &amp; on-site</span><a href="/it"><strong>Explore IT services</strong></a></div></article></div><div class="trust-row"><div><strong>Clear</strong> Terms and costs up front</div><div><strong>Local</strong> Head office in Kansenshi, Ndola</div><div><strong>Flexible</strong> Support that fits your needs</div></div></div></section>
-<section class="section"><div class="wrap"><div class="art-band">${
+<section class="section" data-hometab="About"><div class="wrap"><div class="art-band">${
  artFigure('sculpture','A sculpted letter A in Avesta green with a brushed gold band across it, standing on pale stone',1120,896,
    {badge:artBadge('Flat interest from',lowestRate()+'%'),eager:true})
 }<div><div class="eyebrow">One company. Two ways to help.</div><h2>Built in Ndola, for the way Zambia actually works.</h2><p style="margin-top:18px">Lending with the cost written down before you sign, and IT support that explains the problem in words you can repeat to somebody else. Both run by the same small team, from the same office in Kansenshi.</p><div class="stat-strip" style="margin-top:30px"><div><strong>${lowestRate()}%</strong><span>Lowest flat rate, on a one-week loan</span></div><div><strong>1–${Math.max(...Object.keys(rates).map(Number))}</strong><span>Week terms to choose from</span></div><div><strong>2</strong><span>Divisions, one local team</span></div><div><strong class="word">Mon–Sat</strong><span>08:00–17:00, Kansenshi, Ndola</span></div></div></div></div></div></section>
 ${updatesStrip()}
-<section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Start with what you need</div><h2>Good decisions start with clarity.</h2></div><p>Compare your options, ask a question, or take the first step. We’re here to help.</p></div><div class="card-grid"><article class="card">${icon('file')}<h3>Understand your loan</h3><p>See the process, documents and published terms before you apply.</p><a class="link" href="/how-it-works">How lending works</a></article><article class="card">${icon('clock')}<h3>Plan your repayments</h3><p>Choose an amount and term to see the full cost and repayment schedule.</p><a class="link" href="/calculator">Use the calculator</a></article><article class="card">${icon('tech')}<h3>Solve a technology problem</h3><p>Find the right service or try our practical IT help guide.</p><a class="link" href="/it#help">Find IT help</a></article></div></div></section>
-<section class="section"><div class="wrap"><div class="section-head"><div><div class="eyebrow">In about a minute</div><h2>How borrowing from Avesta works.</h2></div><p>Drawn rather than filmed, so it costs you no data to watch.</p></div>${explainer()}</div></section>
+<section class="section" data-hometab="Start here"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Start with what you need</div><h2>Good decisions start with clarity.</h2></div><p>Compare your options, ask a question, or take the first step. We’re here to help.</p></div><div class="card-grid"><article class="card">${icon('file')}<h3>Understand your loan</h3><p>See the process, documents and published terms before you apply.</p><a class="link" href="/how-it-works">How lending works</a></article><article class="card">${icon('clock')}<h3>Plan your repayments</h3><p>Choose an amount and term to see the full cost and repayment schedule.</p><a class="link" href="/calculator">Use the calculator</a></article><article class="card">${icon('tech')}<h3>Solve a technology problem</h3><p>Find the right service or try our practical IT help guide.</p><a class="link" href="/it#help">Find IT help</a></article></div></div></section>
+<section class="section" data-hometab="How it works"><div class="wrap"><div class="section-head"><div><div class="eyebrow">In about a minute</div><h2>How borrowing from Avesta works.</h2></div><p>Drawn rather than filmed, so it costs you no data to watch.</p></div>${explainer()}</div></section>
 ${demoCards()}
 <section class="section soft"><div class="wrap"><div class="section-head"><div><div class="eyebrow">Two sides of Avesta</div><h2>Whichever one you came for.</h2></div></div>${rotator()}</div></section>
 ${findUs()}`;}
@@ -170,7 +170,7 @@ const demoGroups=[
  ]],
 ];
 function demoCards(){return `
-<section class="section" id="walkthroughs"><div class="wrap">
+<section class="section" data-hometab="Walkthroughs" id="walkthroughs"><div class="wrap">
  <div class="section-head"><div><div class="eyebrow">Drawn, not filmed</div><h2>See what the work involves.</h2></div><p>Short walkthroughs of what actually happens, step by step. Nothing loads until you tap one \u2014 and every one can be read as text instead.</p></div>
  ${demoGroups.map(([group,items])=>`<div class="demo-group"><h3>${e(group)}</h3><div class="demo-grid">${items.map(([id,title,line])=>`
   <button type="button" class="demo-card" data-av-demo="${e(id)}">
@@ -221,7 +221,7 @@ function bindCompactGroups(root){
  });
  syncCompactGroups(root);
 }
-compactMedia.addEventListener('change',()=>syncCompactGroups());
+compactMedia.addEventListener('change',()=>{syncCompactGroups();homeTabs();});
 bindCompactGroups($('.footer-grid'));
 function serviceCard(s){return `<article class="card service-card" data-service-slug="${e(s.slug||'')}" id="service-${e(s.slug||String(s.i))}"><h3 class="service-heading"><button class="compact-toggle service-toggle" type="button" data-compact-toggle aria-expanded="true" aria-controls="service-details-${s.i}"><span class="service-number">${String(s.i+1).padStart(2,'0')}</span><span>${e(s.name)}</span><span class="compact-sign" aria-hidden="true">−</span></button></h3><div class="service-details" id="service-details-${s.i}"><p>${e(s.description)}</p>${s.download?`<a class="link" href="/downloads.php">View software & downloads</a>`:''}<button class="record-button link" type="button" data-enquire="${s.i}">Enquire about this service</button></div></article>`;}
 function bindIT(){
@@ -322,6 +322,88 @@ async function bindFX(){
  try{const legacy=await request('/api.php?action=rates');if(legacy.ok===false)throw new Error(legacy.error||'Rates are unavailable.');data={rates:legacy.table,asOf:legacy.as_of,source:(legacy.feed||'Market feed')+(legacy.stale?' (cached; may be out of date)':'')};if(route!=='/currency')return;source.textContent='Indicative · '+data.source+' · updated '+dateLabel(data.asOf);$('#fx-form').requestSubmit();}catch(err){if(route!=='/currency')return;source.textContent=err.message;mode.value='manual';mode.dispatchEvent(new Event('change'));}
 }
 function dateLabel(value){return new Date(String(value).length===10?value+'T12:00:00Z':value).toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric',timeZone:'Africa/Lusaka'});}
+/* ── The front page on a phone ─────────────────────────────────────────────────
+   It measured 9.9 screens, and the height is content rather than buttons: the
+   hero alone is 1790px and the thirteen walkthroughs 1900px. Laying the cards
+   out horizontally made it taller, not shorter, because each card is itself a
+   horizontal row and narrowing it collapses the text column.
+
+   So the five middle sections become one horizontal strip of tabs showing a
+   section at a time. Two deliberate properties:
+
+   - Built only when scripting runs AND only at phone widths. The prerender runs
+     at 1280px, so the committed HTML keeps all five sections stacked and
+     visible. A visitor whose JavaScript never arrives gets the whole page, and
+     so does anything that reads the HTML without running it.
+   - Sections are hidden with the hidden attribute, never removed, so every
+     section stays in the document.
+
+   Returning to a wide window tears the strip down again, which is why
+   clearHomeTabs undoes every attribute it set. */
+let homeTabStrip = null;
+function clearHomeTabs(){
+ if(homeTabStrip){homeTabStrip.remove();homeTabStrip=null;}
+ $$('[data-hometab]').forEach(s=>{
+  s.hidden=false;
+  ['role','aria-labelledby','tabindex'].forEach(a=>s.removeAttribute(a));
+ });
+}
+function homeTabs(){
+ clearHomeTabs();
+ if(route!=='/'||!compactMedia.matches)return;
+ const secs=$$('[data-hometab]');
+ if(secs.length<2)return;
+ const nav=document.createElement('nav');
+ nav.className='hometabs';
+ nav.setAttribute('role','tablist');
+ nav.setAttribute('aria-label','Sections of this page');
+ const btns=secs.map((sec,i)=>{
+  if(!sec.id)sec.id='hometab-panel-'+i;
+  const b=document.createElement('button');
+  b.type='button';b.className='hometab';b.textContent=sec.dataset.hometab;
+  b.id='hometab-'+i;
+  b.setAttribute('role','tab');
+  b.setAttribute('aria-controls',sec.id);
+  sec.setAttribute('role','tabpanel');
+  sec.setAttribute('aria-labelledby',b.id);
+  sec.setAttribute('tabindex','0');
+  nav.appendChild(b);
+  return b;
+ });
+ const show=i=>{
+  secs.forEach((sec,j)=>{sec.hidden=j!==i;});
+  btns.forEach((b,j)=>{
+   b.setAttribute('aria-selected',String(j===i));
+   b.tabIndex=j===i?0:-1;
+   b.classList.toggle('on',j===i);
+  });
+ };
+ btns.forEach((b,i)=>{
+  b.onclick=()=>show(i);
+  /* Arrow keys move along the strip, as a tablist should. */
+  b.onkeydown=ev=>{
+   const d=ev.key==='ArrowRight'?1:ev.key==='ArrowLeft'?-1:0;
+   if(!d)return;
+   ev.preventDefault();
+   const n=(i+d+btns.length)%btns.length;
+   show(n);btns[n].focus();
+  };
+ });
+ secs[0].parentNode.insertBefore(nav,secs[0]);
+ homeTabStrip=nav;
+ positionHomeTabs();
+ show(0);
+}
+/* The strip pins under the sticky header, whose height depends on how the brand
+   and actions wrap, so it is measured rather than assumed. Recomputed on resize
+   because crossing the phone breakpoint is not the only thing that changes it;
+   an orientation change does too. */
+function positionHomeTabs(){
+ if(!homeTabStrip)return;
+ const hdr=$('.header');
+ homeTabStrip.style.top=(hdr?Math.round(hdr.getBoundingClientRect().height):0)+'px';
+}
+addEventListener('resize',positionHomeTabs);
 function render(){
  shell();if($('#dialog').open)$('#dialog').close();
  const views={'/':home,'/lending':lending,'/how-it-works':how,'/calculator':calculator,'/about':about,'/contact':contact,'/it':it,'/currency':currency,};
@@ -331,6 +413,7 @@ function render(){
  if(route==='/it')bindIT();
  if(route==='/currency')bindFX();
  mapLinks();
+ homeTabs();
 }
 async function start(){
  try{
