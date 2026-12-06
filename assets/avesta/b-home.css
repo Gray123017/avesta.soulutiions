@@ -711,6 +711,23 @@ html[data-site="it"] .service-tabs [role="tab"][aria-selected="true"],
 .find-band p{color:#cddcd4;margin-top:9px}
 .find-band .eyebrow.gold{color:var(--goldlight)}
 .find-actions{display:flex;flex-wrap:wrap;gap:12px}
+/* The front page's phone tab strip. The element is only ever created at phone
+   widths, so these rules need no media query; its top offset is set from the measured
+   header height in app.js, because the header is 111px on a 360px screen rather
+   than the 72px its min-height suggests. Scrolls sideways when the labels do not fit, which is safe
+   here in a way narrow card columns were not: the selected tab is always shown,
+   so nothing is silently out of reach. */
+.hometabs{position:sticky;top:0;z-index:30;display:flex;gap:2px;overflow-x:auto;
+ -webkit-overflow-scrolling:touch;background:#fff;border-bottom:1px solid var(--line);
+ padding:0 12px;scrollbar-width:none}
+.hometabs::-webkit-scrollbar{display:none}
+.hometab{flex:0 0 auto;appearance:none;background:none;border:0;cursor:pointer;
+ padding:13px 14px 11px;font:inherit;font-size:.84rem;font-weight:600;color:var(--muted,#63726c);
+ white-space:nowrap;border-bottom:3px solid transparent;min-height:44px}
+.hometab.on{color:var(--green,#163e33);font-weight:800;border-bottom-color:var(--gold,#d98e3b)}
+.hometab:focus-visible{outline:3px solid var(--gold,#d98e3b);outline-offset:-3px}
+[data-hometab][role=tabpanel]:focus-visible{outline:3px solid var(--gold,#d98e3b);outline-offset:-3px}
+
 .find-actions > *{flex:1 1 140px}
 .find-band .button.outline.light{background:transparent;border:1.5px solid #ffffff66;color:#fff}
 .find-band .button.outline.light:hover{background:#ffffff1a;border-color:#fff}
