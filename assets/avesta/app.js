@@ -173,7 +173,7 @@ function bindCompactGroups(root){
 }
 compactMedia.addEventListener('change',()=>syncCompactGroups());
 bindCompactGroups($('.footer-grid'));
-function serviceCard(s){return `<article class="card service-card"><h3 class="service-heading"><button class="compact-toggle service-toggle" type="button" data-compact-toggle aria-expanded="true" aria-controls="service-details-${s.i}"><span class="service-number">${String(s.i+1).padStart(2,'0')}</span><span>${e(s.name)}</span><span class="compact-sign" aria-hidden="true">−</span></button></h3><div class="service-details" id="service-details-${s.i}"><p>${e(s.description)}</p>${s.download?`<a class="link" href="/downloads.php">View software & downloads</a>`:''}<button class="record-button link" type="button" data-enquire="${s.i}">Enquire about this service</button></div></article>`;}
+function serviceCard(s){return `<article class="card service-card" data-service-slug="${e(s.slug||'')}" id="service-${e(s.slug||String(s.i))}"><h3 class="service-heading"><button class="compact-toggle service-toggle" type="button" data-compact-toggle aria-expanded="true" aria-controls="service-details-${s.i}"><span class="service-number">${String(s.i+1).padStart(2,'0')}</span><span>${e(s.name)}</span><span class="compact-sign" aria-hidden="true">−</span></button></h3><div class="service-details" id="service-details-${s.i}"><p>${e(s.description)}</p>${s.download?`<a class="link" href="/downloads.php">View software & downloads</a>`:''}<button class="record-button link" type="button" data-enquire="${s.i}">Enquire about this service</button></div></article>`;}
 function bindIT(){
   /* Four tabs, one open at a time, because twelve expanded cards made this
   * page enormous — which was the complaint. Search is the other way in: it
@@ -221,6 +221,34 @@ function bindIT(){
 
  $('#service-search').addEventListener('input',search);
  select(0);
+
+ /* ?s=<slug> — the WhatsApp store posts one service at a time, and each of
+  * those adverts used to land on the whole list of twelve inside four tabs.
+  * Somebody who tapped an advert about CCTV arrived looking at "Repairs &
+  * setup" and had to find it again, which is the weakest point in the walk
+  * from an advert to an enquiry and the one a visitor is least willing to
+  * work at.
+  *
+  * The slug is looked up in the service list rather than used as it
+  * arrived: it reaches a querySelector and an index, and it comes from a
+  * link anybody can edit. Unknown, and the page behaves exactly as it did
+  * before — a bad link must not be worse than no link. */
+ const wanted=new URLSearchParams(location.search).get('s');
+ if(wanted){
+  const n=services.findIndex(s=>s.slug===wanted);
+  if(n>=0){
+   const service=services[n];
+   select(groups.indexOf(service.group));
+   // Named in the enquiry form too: re-picking the service you just tapped
+   // is exactly the kind of small friction that loses an enquiry.
+   const field=$('#it-service');if(field)field.value=service.name;
+   const card=document.querySelector('[data-service-slug="'+wanted+'"]');
+   if(card){
+    card.classList.add('service-linked');
+    requestAnimationFrame(()=>card.scrollIntoView({behavior:'smooth',block:'center'}));
+   }
+  }
+ }
  $$('[data-scroll]').forEach(b=>b.addEventListener('click',ev=>{ev.preventDefault();document.getElementById(b.dataset.scroll).scrollIntoView({behavior:'smooth'});}));
  const answer=(query)=>{
   const q=query.toLowerCase().trim();let best=null,score=0;

@@ -563,6 +563,12 @@ dialog h3{margin:28px 0 14px}
 .compact-toggle:focus-visible{outline:3px solid #2686bf;outline-offset:4px;border-radius:4px}
 .compact-sign{margin-left:auto;flex-shrink:0;font-size:1.3rem;line-height:1}
 .service-card .service-heading{margin:0 0 14px}
+/* The card a WhatsApp advert linked to. Its category holds two or three
+ * others, so the eye needs telling which one the tap was about. A border and
+ * a tint, not a colour change on the words, so it still reads at a glance in
+ * sunlight on a phone. */
+.service-card.service-linked{border-color:var(--blue);box-shadow:0 0 0 2px #276aac2e;background:#276aac08}
+.service-card.service-linked .service-number{color:var(--blue)}
 .service-toggle{align-items:center;min-height:44px;font-weight:700}
 .service-toggle .service-number{font-weight:400;font-size:1.4rem;flex-shrink:0}
 .service-details{display:flex;flex-direction:column;gap:14px;flex:1}
