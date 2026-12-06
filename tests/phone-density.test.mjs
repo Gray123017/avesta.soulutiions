@@ -86,6 +86,17 @@ test('the upload boxes wrap, and no inline style can defeat it', () => {
     'an inline grid-template-columns would override the phone rule, as it did before');
 });
 
+test('the phone section padding is the rule that actually applies', () => {
+  // styles.css sets 30px inside its 680px block, but responsive.css loads after it
+  // and set 54px below 600px, so the styles.css value never reached a phone. Assert
+  // the value in the file that wins, or the saving silently disappears again.
+  const m = responsive.match(/\.section\s*\{\s*padding:\s*(\d+)px\s+0\s*;?\s*\}/);
+  assert.ok(m, 'no .section padding rule in responsive.css');
+  assert.ok(Number(m[1]) <= 34,
+    `responsive.css sets .section padding to ${m[1]}px; it loads last, so this is the `
+    + 'value a phone gets. Keep it at or under 34px.');
+});
+
 test('a phone is not given a 48px heading', () => {
   // 3rem spent a third of the first screen on two words.
   const m = styles.match(/@media\(max-width:680px\)\{[\s\S]*?\bh1\{font-size:([\d.]+)rem\}/);
