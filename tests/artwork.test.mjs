@@ -189,10 +189,22 @@ test('the tilt finds figures that appear after the first render', () => {
 /* ───────────────── the type is really served ───────────────── */
 
 test('THE ONE THAT MATTERS: the fonts exist and the stylesheet points at them', () => {
-  const faces = [...styles.matchAll(/src:url\((fonts\/[^)]+)\)/g)].map(m => m[1]);
+  /* Absolute, and it has to be. These two rules get inlined into pages
+     served from the site root by the critical-CSS step, where a relative
+     url(fonts/…) resolves against / instead of against assets/avesta. That
+     cost a 404 on every first visit to every public page — and worse, the
+     preload below asks for the absolute path, so the preloaded font was
+     being thrown away unused because the @font-face named a different URL. */
+  const faces = [...styles.matchAll(/src:url\(([^)]+)\)/g)].map(m => m[1]);
   assert.equal(faces.length, 2, 'expected two @font-face sources, found ' + faces.length);
   for (const f of faces) {
-    assert.ok(existsSync('assets/avesta/' + f), 'styles.css asks for ' + f + ', which is not in the repo');
+    assert.match(f, /^\/assets\/avesta\/fonts\//,
+      'a font path has to resolve from the site root as well as from the '
+      + 'stylesheet, because the critical CSS is inlined into pages at /');
+    assert.ok(existsSync('.' + f), 'styles.css asks for ' + f + ', which is not in the repo');
+    assert.ok(page.includes(f),
+      f + ' is not the path index.php preloads; a preload that does not match '
+        + 'the @font-face is downloaded and then ignored');
   }
   assert.doesNotMatch(styles, /fonts\.googleapis\.com|fonts\.gstatic\.com/,
     'the fonts are self-hosted on purpose; a Google request would undo that');

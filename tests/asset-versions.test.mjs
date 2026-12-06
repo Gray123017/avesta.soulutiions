@@ -124,10 +124,18 @@ test('no asset is left unreferenced by every page, and none is referenced twice 
      * read as dead weight here. It is covered by scripts/check-bundles.mjs,
      * which fails the build if one drifts from what it is built from. */
     if (/^b-[a-z-]+\.(css|js)$/.test(name)) continue;
-    const importedSomewhere = readdirSync('assets/avesta')
+    /* Two ways a file counts as reached without a tag of its own: a module
+       imports it as './name', or something loads it at runtime by its full
+       path. The second is how the service walkthroughs work — demo-scenes.js
+       is deliberately kept out of the home bundle and fetched on the first
+       tap, so that arriving at the landing page costs nothing for drawings
+       nobody has asked to see. Reached on demand is still reached. */
+    const sources = readdirSync('assets/avesta')
       .filter(f => f.endsWith('.js'))
-      .some(f => readFileSync('assets/avesta/' + f, 'utf8').includes('./' + name));
-    assert.ok(linked.has(name) || importedSomewhere,
+      .map(f => readFileSync('assets/avesta/' + f, 'utf8'));
+    const importedSomewhere = sources.some(src => src.includes('./' + name));
+    const fetchedAtRuntime = sources.some(src => src.includes('/assets/avesta/' + name));
+    assert.ok(linked.has(name) || importedSomewhere || fetchedAtRuntime,
       name + ' is in the assets folder but nothing loads it');
   }
 });

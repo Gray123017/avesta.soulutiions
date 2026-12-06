@@ -30,6 +30,11 @@ import * as domain from '../assets/avesta/domain.js';
 const appScript = readFileSync('assets/avesta/app.js', 'utf8')
   .replace(/^import .*$/m, 'const {money,quote,rates,schedule,today,escapeHTML:e}=window.__domain;');
 const showcase = readFileSync('assets/avesta/showcase.js', 'utf8');
+/* The play/step/transcript logic moved to explainer.js so the service-demo
+   dialog and this one walkthrough on the page run the same player. It loads
+   before showcase.js in the home bundle, and has to here too, or nothing is
+   wired to the play button. */
+const explainer = readFileSync('assets/avesta/explainer.js', 'utf8');
 const showcaseCss = readFileSync('assets/avesta/showcase.css', 'utf8');
 const indexHtml = readFileSync('index.php', 'utf8')
   .replace(/^<\?php[\s\S]*?\?>/, '')
@@ -83,7 +88,7 @@ async function boot({page = '', reduce = false, width = 1024, observer = true, r
 
   w.eval(appScript);
   await flush();
-  if (run) { w.eval(showcase); await flush(); }
+  if (run) { w.eval(explainer); w.eval(showcase); await flush(); }
   return {w, d: w.document, calls};
 }
 
@@ -325,6 +330,6 @@ test('the whole layer adds no network request on any public page', async () => {
 });
 
 test('the layer is small enough to be free on a metered connection', async () => {
-  const bytes = showcase.length + showcaseCss.length;
+  const bytes = showcase.length + showcaseCss.length + explainer.length;
   assert.ok(bytes < 24000, 'the showcase is ' + bytes + ' bytes uncompressed; keep it under 24 kB');
 });

@@ -156,54 +156,21 @@
   let film = null;
 
   function teardownExplainer() {
-    if (film && film.timer) clearInterval(film.timer);
+    // destroy() stops the timer and releases the element for a re-attach;
+    // the timer check stays for a film from before this moved out.
+    if (film && film.destroy) film.destroy();
+    else if (film && film.timer) clearInterval(film.timer);
     film = null;
   }
 
+  /* The player moved to explainer.js, so the dialog of service demos and
+     this one walkthrough on the page run the same code. */
   function setupExplainer() {
     const el = main.querySelector('[data-av-explainer]');
     if (film && film.el === el) return;
     teardownExplainer();
-    if (!el) return;
-
-    const caption = el.querySelector('[data-av-caption]');
-    const transcript = el.querySelector('[data-av-transcript]');
-    const lines = transcript ? [...transcript.querySelectorAll('li')].map(li => li.textContent.trim()) : [];
-    const bars = [...el.querySelectorAll('[data-av-bar]')];
-    if (!caption || !lines.length) return;
-
-    film = {el, scene: 0, timer: null};
-    if (transcript) transcript.hidden = true;          // the script is driving now
-    el.setAttribute('data-av-ready', 'true');
-
-    const draw = () => {
-      el.setAttribute('data-av-scene', String(film.scene));
-      caption.textContent = lines[film.scene - 1] || '';
-      bars.forEach((b, i) => b.setAttribute('data-av-done', String(i < film.scene)));
-    };
-    const stop = () => { if (film.timer) clearInterval(film.timer); film.timer = null; };
-    const advance = () => {
-      if (film.scene >= lines.length) { stop(); el.setAttribute('data-av-finished', 'true'); return; }
-      film.scene += 1; draw();
-    };
-    const play = () => {
-      el.setAttribute('data-av-playing', 'true');
-      el.removeAttribute('data-av-finished');
-      if (film.scene >= lines.length) film.scene = 0;
-      advance();
-      stop();
-      if (!reduce) film.timer = setInterval(advance, 4200);
-    };
-
-    const button = el.querySelector('[data-av-play]');
-    if (button) button.addEventListener('click', play);
-    const step = el.querySelector('[data-av-step]');
-    if (step) step.addEventListener('click', () => { stop(); advance(); });
-    const read = el.querySelector('[data-av-read]');
-    if (read && transcript) read.addEventListener('click', () => {
-      transcript.hidden = !transcript.hidden;
-      read.setAttribute('aria-expanded', String(!transcript.hidden));
-    });
+    if (!el || !window.avExplainer) return;
+    film = window.avExplainer.attach(el);
   }
 
   /* ── the counting total ───────────────────────────────────────────────── */
