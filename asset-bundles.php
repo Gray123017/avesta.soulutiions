@@ -83,7 +83,7 @@ function av_bundles(): array
          * The script bundle is deferred and can sit anywhere. */
         'portal-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js', 'tour.js'],
+            'js'  => ['device-layout.js', 'schedule.js', 'tour.js'],
         ],
         'portal-tail' => [
             'css' => ['responsive.css', 'tour.css'],
@@ -91,7 +91,7 @@ function av_bundles(): array
 
         'admin-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js'],
+            'js'  => ['device-layout.js', 'schedule.js'],
         ],
         'admin-tail' => [
             'css' => ['responsive.css', 'sitewide-motion.css'],
@@ -107,7 +107,7 @@ function av_bundles(): array
         // Sign-in and password recovery.
         'account-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js'],
+            'js'  => ['device-layout.js', 'schedule.js'],
         ],
         'account-tail' => [
             'css' => ['responsive.css', 'sitewide-motion.css'],
@@ -116,7 +116,7 @@ function av_bundles(): array
         // The legal and rates documents, which carry their own <style>.
         'legal-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js'],
+            'js'  => ['device-layout.js', 'schedule.js'],
         ],
         'legal-tail' => [
             'css' => ['responsive.css'],

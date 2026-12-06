@@ -2671,7 +2671,7 @@ function openModal(key) {
     ${di('Repayment Method', r.repay_method || r.radio_repay_method || '—')}
     ${di('No. of Installments', r.installments || r.num_inst || '—')}
     ${di('Installment Amount', (r.installment_amt||r.inst_amt) ? 'ZMW ' + parseFloat(r.installment_amt||r.inst_amt||0).toLocaleString() : '—')}
-    ${di('First Payment Date', r.first_payment || '—')}
+    ${di('First Payment Date', avScheduleText(r.first_payment, r.first_payment_weeks) || '—')}
     ${di('Last Payment Date', r.last_payment || '—')}
     ${di('Late Payment Rate', r.late_payment_rate || r.late_rate_display || '—')}
     ${di('Weeks Overdue', r.weeks_overdue || '0')}
