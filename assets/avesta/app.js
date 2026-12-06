@@ -145,6 +145,8 @@ function explainer(){return `<div data-av-explainer><div class="av-stage"><svg v
 const demoGroups=[
  ['Repairs & setup',[
    ['computer-repair','Finding the actual cause first','A slow or dead machine, diagnosed before anything is quoted.'],
+   ['printer-setup','Printers, talking to every machine','Usually the network rather than the printer. We put it right.'],
+   ['windows-install','Windows, installed once and properly','Your files come off first. Nothing is wiped unseen.'],
  ]],
  ['Networks & CCTV',[
    ['cctv','CCTV, from survey to your phone','We count what the property needs, then put the view in your hand.'],
@@ -152,12 +154,19 @@ const demoGroups=[
  ]],
  ['Data & websites',[
    ['website-design','A site that opens on one bar of signal','Built for the phone and the connection your customers actually have.'],
+   ['data-analysis','Turning a pile of paper into a decision','Receipts and notebooks, into something you can read.'],
+   ['database-management','Records that stay findable','For a list that has outgrown a spreadsheet.'],
  ]],
  ['Security & training',[
+   ['cybersecurity','Practical security for a small office','A reused password, an old account \u2014 not a film-style attack.'],
    ['backup-recovery','A backup somebody has actually tested','Set up, then restored from in front of you.'],
+   ['it-training','Training your staff can follow','What your office does all day, in plain language.'],
  ]],
  ['Software we built',[
    ['device-health','G.I.T Device Health, watching the disks','Windows warns you before a disk fails. This reads the warnings.'],
+ ]],
+ ['Lending',[
+   ['lending-cost','Knowing the cost before you commit','The calculator is open to anyone. No account, nobody calling you.'],
  ]],
 ];
 function demoCards(){return `

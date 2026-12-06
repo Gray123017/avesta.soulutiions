@@ -107,21 +107,34 @@
 
   /* Stacked layers, for anything protective. restore: a file coming back. */
   function shield(o) {
+    /* Each layer is the same shape drawn smaller, so the numbers are a
+       scale rather than a pile of subtractions. The first version inset
+       every coordinate by hand and the innermost layer reached "-36 --4" —
+       a double negative that is not a number, which the browser rejected
+       and drew as nothing at all. */
     const n = Math.max(1, Math.min(3, o.layers | 0));
+    const shape = (k) => {
+      const w = 100 * k, h = 34 * k, drop = 56 * k, tail = 72 * k;
+      return `M320 ${190 - h - drop / 2} L${320 + w} ${190 - drop / 2}`
+        + ` v${drop} q0 ${44 * k} -${w} ${tail}`
+        + ` q-${w} -${28 * k} -${w} -${tail}`
+        + ` v-${drop} Z`;
+    };
     let out = '';
-    for (let i = n - 1; i >= 0; i--) {
-      const inset = i * 16;
-      out += `<path d="M320 ${124 + inset} L${420 - inset} ${158 + inset}
-        v${56 - inset} q0 ${44 - inset} -${100 - inset * 2} ${72 - inset}
-        q-${100 - inset * 2} -${28 - inset} -${100 - inset * 2} -${72 - inset}
-        v-${56 - inset} Z" fill="${i === 0 ? GOLD : FAINT}"/>`;
+    for (let i = 0; i < n; i++) {
+      const k = 1 - i * 0.26;
+      // Largest and faintest first, so the gold innermost one sits on top.
+      // Painted the other way round the biggest was gold and hid the rest,
+      // and three layers looked exactly like one.
+      out += `<path d="${shape(k)}" fill="${i === n - 1 ? GOLD : FAINT}"/>`;
     }
     if (o.restore) {
-      out += line('M320 300 v-34', 'rgba(255,255,255,.9)', 4)
-           + line('M308 278 l12 -14 12 14', 'rgba(255,255,255,.9)', 4);
+      out += line('M320 304 v-34', 'rgba(255,255,255,.9)', 4)
+           + line('M308 282 l12 -14 12 14', 'rgba(255,255,255,.9)', 4);
     }
     return out;
   }
+
 
   /* A phone. feed: a camera view on it. bars: signal strength. */
   function phone(o) {
@@ -165,11 +178,74 @@
     return out;
   }
 
-  const builders = { site, network, device, chart, shield, phone, screens, quote };
+
+  /* A printer, and whether it is talking to anything. connected: the link
+     to the machine is live. queue: sheets waiting. */
+  function printer(o) {
+    const body = r(236, 162, 168, 86, 8, FAINT) + r(252, 180, 136, 26, 3, 'rgba(0,0,0,.26)');
+    const tray = r(262, 248, 116, 10, 4, SOFT);
+    const sheets = [];
+    const n = Math.max(0, Math.min(3, o.queue | 0));
+    for (let i = 0; i < n; i++) {
+      sheets.push(r(276 + i * 6, 120 - i * 10, 88, 46, 3, i === n - 1 ? GOLD : 'rgba(255,255,255,.4)'));
+    }
+    const link = o.connected
+      ? line('M196 205 H236', GOLD, 3) + c(186, 205, 11, GOLD)
+      : `<path d="M196 205 H236" fill="none" stroke="${SOFT}" stroke-width="2" stroke-dasharray="5 7"/>`
+        + `<circle cx="186" cy="205" r="11" fill="none" stroke="${SOFT}" stroke-width="2.5"/>`;
+    return sheets.join('') + body + tray + link;
+  }
+
+  /* A bar that fills. done: 0 to 1. For anything that takes a while and
+     then is simply finished. */
+  function install(o) {
+    const pct = Math.max(0, Math.min(1, typeof o.done === 'number' ? o.done : 0));
+    const track = r(200, 192, 240, 18, 9, 'rgba(255,255,255,.18)');
+    const fill = pct > 0 ? r(200, 192, Math.max(18, 240 * pct), 18, 9, GOLD) : '';
+    const box = r(236, 120, 168, 50, 8, FAINT);
+    const tick = pct >= 1 ? line('M292 145 l16 17 34 -38', GOLD, 6) : r(252, 138, 136, 14, 7, SOFT);
+    const label = pct >= 1 ? '' : r(200, 228, 120, 9, 4, SOFT);
+    return box + tick + track + fill + label;
+  }
+
+  /* Stacked records. tidy: whether they line up. count: how many. */
+  function records(o) {
+    const n = Math.max(2, Math.min(5, o.count | 0));
+    let out = '';
+    for (let i = 0; i < n; i++) {
+      const y = 256 - i * 30;
+      const skew = o.tidy ? 0 : ((i % 2 ? 1 : -1) * (10 + i * 4));
+      out += r(236 + skew, y, 168, 22, 5, i === n - 1 ? GOLD : FAINT);
+      if (o.tidy) out += r(248, y + 7, 60, 8, 4, 'rgba(0,0,0,.22)');
+    }
+    return out;
+  }
+
+  /* A board and the people in front of it. */
+  function training(o) {
+    const board = r(212, 110, 216, 118, 8, FAINT) + r(228, 126, 184, 86, 4, 'rgba(0,0,0,.24)');
+    const written = [142, 164, 186].map((y, i) =>
+      r(244, y, i === 2 ? 92 : 140, 9, 4, GOLD)).join('');
+    const n = Math.max(1, Math.min(3, o.people | 0));
+    const spots = [268, 320, 372].slice(0, n);
+    const people = spots.map((x) =>
+      c(x, 262, 13, SOFT) + `<path d="M${x - 19} 300 q19 -22 38 0 Z" fill="${SOFT}"/>`).join('');
+    return board + written + people;
+  }
+
+  const builders = { site, network, device, chart, shield, phone,
+                     screens, quote, printer, install, records, training };
 
   window.avDemoScenes = {
     /* The shared bits every demo's SVG needs once. */
-    defs: () => `<defs><linearGradient id="avd-g" x1="0" y1="0" x2="1" y2="1">`
+    /* gradientUnits="userSpaceOnUse", not the default objectBoundingBox.
+       A horizontal or vertical line has a bounding box with no area, so an
+       objectBoundingBox gradient has nothing to map onto and the stroke
+       paints nothing — which is why the CCTV survey path, the network links
+       and the fault marks were all invisible while every test passed.
+       Absolute coordinates work whatever the shape. */
+    defs: () => `<defs><linearGradient id="avd-g" gradientUnits="userSpaceOnUse"`
+      + ` x1="180" y1="96" x2="470" y2="300">`
       + `<stop offset="0" stop-color="#d98e3b"/><stop offset="1" stop-color="#f0bd81"/>`
       + `</linearGradient></defs>`,
     backdrop: () => `<g fill="rgba(255,255,255,.1)"><circle cx="112" cy="104" r="42"/>`
