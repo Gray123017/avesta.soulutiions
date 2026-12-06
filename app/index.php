@@ -2707,7 +2707,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
            but it is worth reading second: three of these four lines depend on
            which category you are, and the list above tells you that. */ ?>
       <div class="loan-start-card" aria-label="Application checklist">
-        <div><span class="lsc-kicker">Application checklist</span><h3>Know what you need before you start</h3><p>Your progress is saved on this device. You can review every figure before signing.</p></div>
+        <div><span class="lsc-kicker">Application checklist</span><h3>Know what you need before you start</h3><p>Your progress is saved on this device. You can review every figure before signing. <a href="/requirements.php" target="_blank" rel="noopener">See exactly what each way of applying asks for</a>.</p></div>
         <div class="lsc-grid">
           <span>🪪 NRC front &amp; back</span><span>📱 Active phone number</span><span>💼 Income / employer details</span><span>📎 Security documents if applicable</span>
         </div>
