@@ -6585,6 +6585,10 @@ function updateFieldCounter() {
       if (avPublishedRate(weeks) === null || weeks <= LONG_TERM_BASE_WEEKS) remaining++;
     }
     if (!document.querySelector('input[name="repay_method"]:checked')) remaining++;
+    /* validateStep(3) also requires a repayment plan, and this did not count
+       it — so the counter reported the step complete while validation
+       refused it over a schedule nobody had been asked for. */
+    if (!repaymentPlan()) remaining++;
   }
   if (currentStep === 4) {
     const nrcFront = document.getElementById('doc_nrc_front');
@@ -6592,6 +6596,18 @@ function updateFieldCounter() {
     const hasFront = nrcFront && nrcFront.files && nrcFront.files.length > 0;
     const hasBack  = nrcBack  && nrcBack.files  && nrcBack.files.length  > 0;
     if (!(hasFront && hasBack)) remaining++;
+
+    /* The NRC is not the whole list. validateStep(4) also wants whatever the
+       chosen category asks for, and a photo where the loan is secured on
+       something — so with only the two NRC sides uploaded this used to read
+       "All set for this step" while the step could not be left. Same
+       question, same source. */
+    if (typeof avCategoryMissing === 'function') remaining += avCategoryMissing().length;
+    const sec = document.querySelector('input[name="security_type"]:checked');
+    if (sec && sec.value === 'collateral') {
+      const coll1 = document.getElementById('doc_collateral1');
+      if (!(coll1 && coll1.files && coll1.files.length > 0)) remaining++;
+    }
   }
   if (currentStep === 5) {
     if (!document.getElementById('agree_terms').checked) remaining++;
@@ -6601,7 +6617,11 @@ function updateFieldCounter() {
   if (remaining === 0) {
     counter.textContent = currentStep === TOTAL_STEPS ? '✓ Ready to submit' : '✓ All set for this step';
     counter.classList.add('ok');
-    hideStepBanner(currentStep);
+    /* No hideStepBanner here. wizNav calls this on every refused Next, so
+       hiding the banner took the explanation away a moment after validation
+       wrote it — leaving a tick beside a button that would not move, which
+       reads as a broken form rather than an unfinished one. Clearing belongs
+       to validation: clearStepErrors does it at the start of each attempt. */
   } else {
     counter.textContent = remaining + ' item' + (remaining > 1 ? 's' : '') + ' remaining';
     counter.classList.remove('ok');
