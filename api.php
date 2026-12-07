@@ -1080,6 +1080,180 @@ if ($action === 'deleteRecord') {
     }
 }
 
+if ($action === 'importRecords') {
+    /* Reading a spreadsheet into the loan book.
+     *
+     * This writes applicant data, so it runs in two passes. mode=preview reads
+     * the file, works out what each row would do and returns that; nothing is
+     * saved. mode=apply does it for real. The portal never calls apply without
+     * showing the preview first, so nobody discovers what an import did by
+     * finding it already done.
+     *
+     * Two rules the import does not bend. It never overwrites: a row matching
+     * an existing application is reported as a duplicate and skipped, because
+     * silently replacing a live loan record with a spreadsheet row is how a
+     * disbursed loan loses its status. And an imported row is marked as
+     * imported, with who brought it in - it has no uploaded documents and no
+     * applicant behind it, and staff need to see that before approving one.
+     */
+    $me = requireRole(['admin']);
+    if ($method !== 'POST') jsonOut(['ok' => false, 'error' => 'POST required'], 405);
+    require_once __DIR__ . '/import-lib.php';
+
+    $mode = ($_POST['mode'] ?? 'preview') === 'apply' ? 'apply' : 'preview';
+
+    if (!isset($_FILES['file']) || ($_FILES['file']['error'] ?? 1) !== UPLOAD_ERR_OK) {
+        $why = [UPLOAD_ERR_INI_SIZE => 'That file is larger than the server accepts.',
+                UPLOAD_ERR_FORM_SIZE => 'That file is too large.',
+                UPLOAD_ERR_PARTIAL => 'The upload did not finish.',
+                UPLOAD_ERR_NO_FILE => 'No file was chosen.'];
+        jsonOut(['ok' => false, 'error' => $why[$_FILES['file']['error'] ?? 4] ?? 'The upload failed.'], 400);
+    }
+    if (($_FILES['file']['size'] ?? 0) > 12 * 1024 * 1024) {
+        jsonOut(['ok' => false, 'error' => 'That file is larger than 12 MB.'], 400);
+    }
+    $bytes = (string) @file_get_contents($_FILES['file']['tmp_name']);
+    if ($bytes === '') jsonOut(['ok' => false, 'error' => 'That file is empty.'], 400);
+
+    /* Trust the bytes, not the name: an .xlsx is a ZIP and a CSV is text, and
+     * a file called .xlsx that is really a CSV is far more often a mistake
+     * than an attack. */
+    try {
+        $rows = str_starts_with($bytes, "PK\x03\x04")
+            ? av_xlsx_rows($bytes)
+            : av_csv_rows($bytes);
+    } catch (Throwable $e) {
+        jsonOut(['ok' => false, 'error' => $e->getMessage()], 400);
+    }
+    if (count($rows) < 2) {
+        jsonOut(['ok' => false, 'error' => 'That file has a header but no rows under it.'], 400);
+    }
+
+    /* Match columns by their heading, so a file with the columns in a
+     * different order still lands in the right fields. The headings are the
+     * ones the export writes, which makes export-edit-import the obvious
+     * round trip. */
+    $known = [
+        'submitted'      => 'submitted_at',   'submitted at'   => 'submitted_at',
+        'full name'      => 'full_name',      'name'           => 'full_name',
+        'nrc / passport' => 'national_id',    'nrc'            => 'national_id',
+        'national id'    => 'national_id',    'id'             => 'national_id',
+        'date of birth'  => 'date_of_birth',  'dob'            => 'date_of_birth',
+        'phone'          => 'phone',          'mobile'         => 'phone',
+        'email'          => 'email',
+        'address'        => 'address',
+        'occupation'     => 'occupation',     'job'            => 'occupation',
+        'monthly income' => 'monthly_income', 'income'         => 'monthly_income',
+        'loan amount'    => 'loan_amount',    'amount'         => 'loan_amount',
+        'purpose'        => 'loan_purpose',
+        'term'           => 'loan_duration',  'duration'       => 'loan_duration',
+        'applying as'    => 'category',       'category'       => 'category',
+        'status'         => 'status',
+        'disbursed on'   => 'disburse_date',
+    ];
+    $header = array_shift($rows);
+    $map = [];
+    foreach ($header as $i => $h) {
+        $k = strtolower(trim(preg_replace('/\s+/', ' ', (string) $h)));
+        if (isset($known[$k])) $map[$i] = $known[$k];
+    }
+    if (!in_array('full_name', $map, true) || !in_array('loan_amount', $map, true)) {
+        jsonOut(['ok' => false,
+            'error' => 'The file needs at least a "Full name" and a "Loan amount" column. '
+                     . 'Download the Excel export and use its headings.',
+            'headings_found' => array_values(array_filter(array_map('strval', $header)))], 400);
+    }
+
+    $existing = loadRecords();
+    $seenIds = $seenNames = [];
+    foreach ($existing as $r) {
+        $id = preg_replace('/\W+/', '', strtolower((string) ($r['national_id'] ?? '')));
+        if ($id !== '') $seenIds[$id] = true;
+        $n = strtolower(trim((string) ($r['full_name'] ?? '')));
+        $a = (string) (float) ($r['loan_amount'] ?? ($r['loan_amt'] ?? 0));
+        if ($n !== '') $seenNames[$n . '|' . $a] = true;
+    }
+
+    $toAdd = [];
+    $issues = [];
+    $dupes = 0;
+    foreach ($rows as $n => $row) {
+        $lineNo = $n + 2;                       // 1 header + 1-based
+        $rec = [];
+        foreach ($map as $i => $field) {
+            $rec[$field] = trim((string) ($row[$i] ?? ''));
+        }
+        $name = $rec['full_name'] ?? '';
+        $amtRaw = str_replace([',', ' ', 'K', 'ZMW'], '', (string) ($rec['loan_amount'] ?? ''));
+
+        if ($name === '' && $amtRaw === '') continue;        // a trailing blank row
+        if ($name === '') { $issues[] = ['line' => $lineNo, 'why' => 'no name']; continue; }
+        if (!is_numeric($amtRaw) || (float) $amtRaw <= 0) {
+            $issues[] = ['line' => $lineNo, 'why' => 'the loan amount "' . $rec['loan_amount'] . '" is not a number', 'name' => $name];
+            continue;
+        }
+        $rec['loan_amount'] = (string) (float) $amtRaw;
+
+        $idKey = preg_replace('/\W+/', '', strtolower((string) ($rec['national_id'] ?? '')));
+        $nameKey = strtolower(trim($name)) . '|' . (string) (float) $amtRaw;
+        if (($idKey !== '' && isset($seenIds[$idKey])) || isset($seenNames[$nameKey])) {
+            $dupes++;
+            $issues[] = ['line' => $lineNo, 'why' => 'already in the loan book', 'name' => $name];
+            continue;
+        }
+        if ($idKey !== '') $seenIds[$idKey] = true;
+        $seenNames[$nameKey] = true;
+
+        $rec['submitted_at'] = ($rec['submitted_at'] ?? '') !== ''
+            ? $rec['submitted_at'] : date('c');
+        $rec['status'] = ($rec['status'] ?? '') !== '' ? $rec['status'] : 'New Application';
+        $rec['_key'] = 'avesta_submission_' . bin2hex(random_bytes(8));
+        /* Marked, always. An imported row has no uploaded NRC and nobody
+         * signed anything; staff must see that before they approve it. */
+        $rec['_imported'] = true;
+        $rec['_imported_at'] = date('c');
+        $rec['_imported_by'] = (string) ($me['username'] ?? '');
+        $toAdd[] = $rec;
+    }
+
+    $summary = [
+        'ok'        => true,
+        'mode'      => $mode,
+        'file'      => (string) ($_FILES['file']['name'] ?? ''),
+        'rows_read' => count($rows),
+        'to_add'    => count($toAdd),
+        'duplicates'=> $dupes,
+        'problems'  => max(0, count($issues) - $dupes),
+        'issues'    => array_slice($issues, 0, 50),
+        'columns'   => array_values($map),
+        'sample'    => array_slice(array_map(static fn ($r) => [
+            'full_name' => $r['full_name'] ?? '', 'loan_amount' => $r['loan_amount'] ?? '',
+            'national_id' => $r['national_id'] ?? '', 'status' => $r['status'] ?? '',
+        ], $toAdd), 0, 5),
+    ];
+
+    if ($mode === 'preview') {
+        av_audit('records.import_previewed', (string) ($_FILES['file']['name'] ?? ''),
+            ['would_add' => count($toAdd)]);
+        jsonOut($summary);
+    }
+
+    if (!$toAdd) {
+        jsonOut($summary + ['added' => 0,
+            'msg' => 'Nothing was added: every row was already in the loan book or could not be read.']);
+    }
+
+    av_lock_records();
+    $all = loadRecords();
+    foreach ($toAdd as $r) $all[] = $r;
+    if (!saveRecords($all)) {
+        jsonOut(['ok' => false, 'error' => 'The rows could not be saved.'], 500);
+    }
+    av_audit('records.imported', (string) ($_FILES['file']['name'] ?? ''),
+        ['added' => count($toAdd), 'duplicates' => $dupes, 'by' => $me['username'] ?? '']);
+    jsonOut($summary + ['added' => count($toAdd)]);
+}
+
 if ($action === 'exportRecords') {
     /* A download of the whole loan book is every applicant's name, NRC, phone,
      * address, income and borrowing in one file. That is the single most
