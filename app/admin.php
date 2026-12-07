@@ -59,6 +59,8 @@ button:not(:disabled):active{transform:scale(.97)}
 .nav-item:hover{background:rgba(255,255,255,.06);color:white}
 .nav-item.active{background:rgba(217,142,59,.12);color:var(--gold);border-left-color:var(--gold)}
 .nav-icon{font-size:13pt;min-width:20px;text-align:center}
+svg.nav-icon{width:18px;height:18px;vertical-align:-3px;flex:0 0 auto}
+svg.panel-icon{width:17px;height:17px;vertical-align:-2px;margin-right:7px;opacity:.75}
 .nav-badge{background:var(--red);color:white;font-size:7pt;padding:2px 6px;border-radius:20px;margin-left:auto;font-weight:700}
 .sidebar-footer{padding:14px 18px;border-top:1px solid rgba(255,255,255,.08)}
 .lock-btn{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.5);font-size:8.5pt;cursor:pointer;background:none;border:none;font-family:Arial,sans-serif;padding:0;transition:color .2s;width:100%}
@@ -85,18 +87,25 @@ button:not(:disabled):active{transform:scale(.97)}
 
 /* ── STAT CARDS ── */
 .stats-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:18px;margin-bottom:28px}
-.stat-card{background:white;border-radius:14px;padding:22px 20px;box-shadow:0 4px 16px rgba(0,0,0,.07);border-top:4px solid var(--gold);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
+/* One meaning for colour. These six cards carried top borders in gold,
+ * orange, green, blue, gold and red, which made a lending dashboard look
+ * like a toy and told the reader nothing: every card was a different colour,
+ * so no colour meant anything. Now the default is quiet, and colour is spent
+ * only where it says do something -- amber for work waiting, red for
+ * refused. The rest are counts, and counts are not a warning. */
+.stat-card{background:white;border-radius:14px;padding:16px 18px;box-shadow:0 1px 2px rgba(16,42,34,.06),0 4px 14px rgba(16,42,34,.05);border:1px solid var(--line,#dfe8e3);position:relative;overflow:hidden;transition:transform .2s,box-shadow .2s}
 .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
-.stat-card::after{content:attr(data-icon);position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32pt;opacity:.08}
+/* The emoji watermark is gone rather than redrawn: at 8% opacity behind the
+ * figure it was noise, and the label already says what the number is. */
 .sc-value{font-size:26pt;font-weight:700;color:var(--navy);line-height:1}
 /* The money card carries ten characters where the count cards carry one. */
 #s-total-amt{font-size:20pt;letter-spacing:-.015em;white-space:nowrap}
 .sc-label{font-size:8pt;color:#646464;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
 .sc-sub{font-size:8pt;color:#6a6a6a;margin-top:4px}
-.stat-card.green{border-top-color:var(--green)}.stat-card.green .sc-value{color:var(--green)}
-.stat-card.red{border-top-color:var(--red)}.stat-card.red .sc-value{color:var(--red)}
-.stat-card.orange{border-top-color:var(--orange)}.stat-card.orange .sc-value{color:var(--orange)}
-.stat-card.blue{border-top-color:var(--blue)}.stat-card.blue .sc-value{color:var(--blue)}
+.stat-card.green .sc-value{color:var(--navy)}
+.stat-card.red .sc-value{color:var(--red)}
+.stat-card.orange .sc-value{color:var(--orange)}
+.stat-card.blue .sc-value{color:var(--navy)}
 
 /* ── TABLE ── */
 .card{background:white;border-radius:14px;box-shadow:0 4px 20px rgba(0,0,0,.07),0 1px 4px rgba(0,0,0,.04);overflow:hidden;margin-bottom:24px}
@@ -571,14 +580,15 @@ body{
   border-radius:var(--av-r-lg)!important;
   transition:transform var(--av-mid) var(--av-ease),box-shadow var(--av-mid) var(--av-ease);
 }
+/* The accent bar. Neutral unless the card means something: amber for work
+ * waiting, red for refused. A count is not a warning. */
 .stat-card::before{
   content:"";position:absolute;left:0;top:0;bottom:0;width:3px;
-  background:var(--av-gold);opacity:.85;
+  background:var(--sc-accent,#d7e2dc);
 }
-.stat-card::after{
-  content:"";position:absolute;right:-28px;top:-28px;width:90px;height:90px;border-radius:50%;
-  background:radial-gradient(circle,rgba(217,142,59,.11),transparent 70%);pointer-events:none;
-}
+.stat-card.orange{--sc-accent:var(--orange)}
+.stat-card.red{--sc-accent:var(--red)}
+
 .stat-card:hover{transform:translateY(-3px);box-shadow:var(--av-e3)}
 .sc-value{
   font-variant-numeric:tabular-nums;letter-spacing:-.03em;
@@ -979,6 +989,7 @@ window.avFetchJson = async function (url, opts, ms) {
 <?= av_bundle_css('admin-tail') ?>
 </head>
 <body>
+<svg class="av-icons" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute"><symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></symbol><symbol id="i-applications" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 16h6"/></symbol><symbol id="i-company" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4zM9 9V6a3 3 0 0 1 6 0v3M9 14h6"/></symbol><symbol id="i-employers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l7-2v18M11 21h9V10h-9M7 8v0M7 12v0M7 16v0M15 13v0M15 17v0"/></symbol><symbol id="i-payroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3zM12 12a2.4 2.4 0 1 0 0-.01M6 10v0M18 14v0"/></symbol><symbol id="i-payouts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18v9H3zM3 11l3-6h12l3 6M12 20v-6M9 17l3 3 3-3"/></symbol><symbol id="i-watchdog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="i-accounts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-currency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/><circle cx="12" cy="12" r="9" opacity=".35"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></symbol></svg>
 
 <!-- ═══ APP ═══ -->
 <div id="app">
@@ -1125,38 +1136,38 @@ window.avFetchJson = async function (url, opts, ms) {
     <nav class="tabstrip" id="tabstrip" aria-label="Portal sections">
       <div class="tabstrip-inner" id="tabstrip-inner">
         <a class="nav-item active" onclick="showPage('dashboard')" href="javascript:void(0)">
-          <span class="nav-icon">📊</span> Dashboard
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-dashboard"/></svg> Dashboard
         </a>
         <a class="nav-item" onclick="showPage('applications')" href="javascript:void(0)">
-          <span class="nav-icon">📋</span> Applications
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-applications"/></svg> Applications
           <span class="nav-badge" id="nav-new-count">0</span>
         </a>
         <a class="nav-item" id="nav-company" hidden onclick="showPage('company')" href="javascript:void(0)">
-          <span class="nav-icon">&#129309;</span> Under a company
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-company"/></svg> Under a company
           <span id="nb-company" class="nav-badge" style="background:#c0392b;display:none"></span>
         </a>
         <a class="nav-item" id="nav-employers" hidden onclick="showPage('employers')" href="javascript:void(0)">
-          <span class="nav-icon">&#127970;</span> Employers
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-employers"/></svg> Employers
         </a>
         <a class="nav-item" id="nav-payroll" hidden onclick="showPage('payroll')" href="javascript:void(0)">
-          <span class="nav-icon">&#128181;</span> Payroll
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-payroll"/></svg> Payroll
         </a>
         <a class="nav-item" id="nav-payouts" hidden onclick="showPage('payouts')" href="javascript:void(0)">
-          <span class="nav-icon">&#128184;</span> Payouts
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-payouts"/></svg> Payouts
           <span id="nb-payouts" class="nav-badge" style="background:#d98e3b;display:none"></span>
         </a>
         <a class="nav-item" id="nav-watchdog" hidden onclick="showPage('watchdog')" href="javascript:void(0)">
-          <span class="nav-icon">&#128065;&#65039;</span> Needs a look
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-watchdog"/></svg> Needs a look
           <span id="nb-watchdog" class="nav-badge" style="background:#c0392b;display:none"></span>
         </a>
         <a class="nav-item" id="nav-accounts" hidden onclick="showPage('accounts')" href="javascript:void(0)">
-          <span class="nav-icon">&#128100;</span> Accounts
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-accounts"/></svg> Accounts
         </a>
         <a class="nav-item" onclick="showPage('fx')" href="javascript:void(0)">
-          <span class="nav-icon">💱</span> Currency
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-currency"/></svg> Currency
         </a>
         <a class="nav-item admin-only" onclick="showPage('settings')" href="javascript:void(0)">
-          <span class="nav-icon">⚙️</span> Settings
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-settings"/></svg> Settings
         </a>
       </div>
     </nav>
@@ -1522,13 +1533,13 @@ window.avFetchJson = async function (url, opts, ms) {
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;flex-wrap:wrap">
           <!-- Loan amounts by duration -->
           <div class="card">
-            <div class="card-header"><div class="card-title">📊 Loans by Duration</div></div>
+            <div class="card-header"><div class="card-title"><svg class="panel-icon" aria-hidden="true"><use href="#i-dashboard"/></svg> Loans by Duration</div></div>
             <div style="padding:20px"><div class="mini-bar-wrap" id="chart-duration"></div></div>
           </div>
           <!-- Recent applications -->
           <div class="card">
             <div class="card-header">
-              <div class="card-title">🕐 Recent Applications</div>
+              <div class="card-title"><svg class="panel-icon" aria-hidden="true"><use href="#i-applications"/></svg> Recent Applications</div>
               <button class="btn btn-ghost btn-sm" onclick="showPage('applications')">View All →</button>
             </div>
             <div id="recent-list" style="padding:0"></div>
@@ -1537,7 +1548,7 @@ window.avFetchJson = async function (url, opts, ms) {
 
         <!-- Disbursement methods breakdown -->
         <div class="card" style="margin-top:20px">
-          <div class="card-header"><div class="card-title">💳 Disbursement Methods Breakdown</div></div>
+          <div class="card-header"><div class="card-title"><svg class="panel-icon" aria-hidden="true"><use href="#i-payroll"/></svg> Disbursement Methods Breakdown</div></div>
           <div style="padding:20px"><div class="mini-bar-wrap" id="chart-methods"></div></div>
         </div>
       <!-- ── BORROWER NOTIFICATIONS ─────────────────────────────────────────── -->
@@ -2158,21 +2169,22 @@ function showSyncBanner(state, msg) {
     el.setAttribute('aria-live', 'polite');
     /* left:260px was the width of the sidebar; with the tab strip there is
        nothing to clear, and it sits under the strip rather than the bar. */
-    el.style.cssText = 'position:fixed;top:104px;left:0;right:0;z-index:40;padding:6px 20px;font-size:8pt;font-weight:600;text-align:center;transition:opacity .5s;display:flex;align-items:center;justify-content:center;gap:8px';
+    el.style.cssText = 'position:fixed;top:104px;left:0;right:0;z-index:40;padding:6px 20px;font-size:8pt;font-weight:600;text-align:center;transition:opacity .5s;pointer-events:none;display:flex;align-items:center;justify-content:center;gap:8px';
     document.body.appendChild(el);
   }
   clearTimeout(el._t);
+  el.hidden = false;
   if (state === 'syncing') {
     el.style.background = '#163E33'; el.style.color = '#E9B06A'; el.style.opacity = '1';
     el.innerHTML = '<span style="animation:spin 1s linear infinite;display:inline-block">⟳</span> Syncing with server…';
   } else if (state === 'ok') {
     el.style.background = '#d4edda'; el.style.color = '#155724'; el.style.opacity = '1';
     el.innerHTML = '✅ ' + (msg || 'Synced');
-    el._t = setTimeout(() => { el.style.opacity = '0'; }, 3000);
+    el._t = setTimeout(() => { el.style.opacity = '0'; el.hidden = true; }, 3000);
   } else if (state === 'error') {
     el.style.background = '#fff3cd'; el.style.color = '#856404'; el.style.opacity = '1';
     el.innerHTML = '⚠️ ' + (msg || 'Sync error');
-    el._t = setTimeout(() => { el.style.opacity = '0'; }, 6000);
+    el._t = setTimeout(() => { el.style.opacity = '0'; el.hidden = true; }, 6000);
   }
 }
 
@@ -2310,7 +2322,7 @@ function updateNavBadge() {
 
 // ─── DASHBOARD ───────────────────────────────────────────────────────────────
 function fmt(n) {
-  return 'ZMW ' + parseFloat(n||0).toLocaleString('en-ZM',{minimumFractionDigits:2,maximumFractionDigits:2});
+  return 'K' + parseFloat(n||0).toLocaleString('en-ZM',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
 /* The headline figure only: the loan book's own form, so one screen does not
  * show two money formats, and short enough not to wrap in a stat card. */
