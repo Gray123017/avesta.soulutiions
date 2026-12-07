@@ -645,3 +645,89 @@ html.hub-dialog-open,html.hub-dialog-open body{overflow:hidden}
 @media (prefers-reduced-motion: reduce) {
   [data-backdrop]::before { animation: none; }
 }
+
+/* motion.css */
+/* Motion: the 3D host and pointer depth.
+ *
+ * The host holds two layers. The drawn fallback sits underneath and is part of
+ * the HTML, so the space is never empty: not while the 134KB scene is still
+ * being fetched, not when the visitor has Save Data on, and not when the fetch
+ * fails. The canvas fades in over it only once the scene reports it is running.
+ */
+
+.av3d {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(160deg, #f4f7f5 0%, #e6eee9 100%);
+  border: 1px solid var(--line, #d8e2dc);
+}
+
+/* No aspect-ratio (older WebView): fall back to a padding box. */
+@supports not (aspect-ratio: 1) {
+  .av3d { height: 0; padding-bottom: 62.5%; }
+}
+
+.av3d canvas,
+.av3d .av3d-fallback {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.av3d canvas {
+  opacity: 0;
+  transition: opacity .45s ease;
+  touch-action: pan-y;          /* a vertical swipe still scrolls the page */
+  cursor: grab;
+}
+.av3d canvas:active { cursor: grabbing; }
+
+.av3d[data-av-3d-state="live"] canvas { opacity: 1; }
+.av3d[data-av-3d-state="live"] .av3d-fallback { opacity: 0; }
+
+.av3d .av3d-fallback {
+  transition: opacity .45s ease;
+  display: grid;
+  place-items: center;
+  padding: 14px;
+}
+.av3d .av3d-fallback svg { width: 100%; height: 100%; }
+
+.av3d-hint {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(22, 62, 51, .82);
+  color: #fff;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .01em;
+  opacity: 0;
+  transition: opacity .45s ease .35s;
+  pointer-events: none;
+}
+.av3d[data-av-3d-state="live"] .av3d-hint { opacity: 1; }
+
+/* Pointer depth. Only ever applied by motion.js on a device with a real
+   pointer, so a phone never gets a transform stuck on after a tap. */
+[data-av-tilt] {
+  transition: transform .28s cubic-bezier(.22, .8, .3, 1), box-shadow .28s ease;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+[data-av-tilt]:hover { box-shadow: 0 16px 38px rgba(14, 40, 32, .14); }
+
+@media (prefers-reduced-motion: reduce) {
+  .av3d canvas { display: none; }
+  .av3d .av3d-fallback { opacity: 1; }
+  [data-av-tilt] { transition: none; transform: none !important; }
+}
