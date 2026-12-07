@@ -1080,6 +1080,88 @@ if ($action === 'deleteRecord') {
     }
 }
 
+if ($action === 'exportRecords') {
+    /* A download of the whole loan book is every applicant's name, NRC, phone,
+     * address, income and borrowing in one file. That is the single most
+     * sensitive thing this system can emit, so it is admin only and it is
+     * written to the audit log with the name of whoever took it and how many
+     * rows went out. The Data Protection Act expects that to be answerable. */
+    $me = requireRole(['admin']);
+    require_once __DIR__ . '/export-lib.php';
+
+    $format = strtolower((string) ($_GET['format'] ?? 'xlsx'));
+    if (!in_array($format, ['xlsx', 'pdf', 'csv'], true)) {
+        jsonOut(['ok' => false, 'error' => 'Unknown format. Use xlsx, pdf or csv.'], 400);
+    }
+
+    /* The columns, and the order a person reads them in: who, how to reach
+     * them, what they asked for, where it got to. Documents are deliberately
+     * not here - an export is a spreadsheet, not a way to carry NRC scans out
+     * of the system in bulk. */
+    $cols = [
+        'submitted_at'    => 'Submitted',
+        'full_name'       => 'Full name',
+        'national_id'     => 'NRC / passport',
+        'date_of_birth'   => 'Date of birth',
+        'phone'           => 'Phone',
+        'email'           => 'Email',
+        'address'         => 'Address',
+        'occupation'      => 'Occupation',
+        'monthly_income'  => 'Monthly income',
+        'loan_amount'     => 'Loan amount',
+        'loan_purpose'    => 'Purpose',
+        'loan_duration'   => 'Term',
+        'category'        => 'Applying as',
+        'status'          => 'Status',
+        'disburse_date'   => 'Disbursed on',
+    ];
+
+    $records = loadRecords();
+    $rows = [];
+    foreach ($records as $r) {
+        $line = [];
+        foreach (array_keys($cols) as $k) {
+            $v = $r[$k] ?? ($k === 'loan_amount' ? ($r['loan_amt'] ?? '') : '');
+            if (is_array($v)) $v = implode(', ', $v);
+            $line[] = (string) $v;
+        }
+        $rows[] = $line;
+    }
+
+    av_audit('records.exported', $format, ['rows' => count($rows), 'by' => $me['username'] ?? '']);
+
+    $stamp = date('Y-m-d');
+    $name  = 'Avesta_Applications_' . $stamp;
+    $head  = array_values($cols);
+
+    if ($format === 'csv') {
+        header('Content-Type: text/csv; charset=UTF-8');
+        header('Content-Disposition: attachment; filename="' . $name . '.csv"');
+        // The BOM is what makes Excel open a UTF-8 CSV without mangling names.
+        echo "\xEF\xBB\xBF";
+        $out = fopen('php://output', 'w');
+        fputcsv($out, $head);
+        foreach ($rows as $line) fputcsv($out, $line);
+        fclose($out);
+        exit;
+    }
+
+    if ($format === 'xlsx') {
+        $body = av_xlsx($head, $rows, 'Applications');
+        header('Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+        header('Content-Disposition: attachment; filename="' . $name . '.xlsx"');
+    } else {
+        $body = av_pdf_table('Avesta Enterprises  -  loan book', $head, $rows,
+            count($rows) . ' application' . (count($rows) === 1 ? '' : 's') . '  -  exported ' . $stamp);
+        header('Content-Type: application/pdf');
+        header('Content-Disposition: attachment; filename="' . $name . '.pdf"');
+    }
+    header('Content-Length: ' . strlen($body));
+    header('Cache-Control: no-store');
+    echo $body;
+    exit;
+}
+
 if ($action === 'listDeleted') {
     requireRole(['admin']);
     av_purge_expired_deleted();
