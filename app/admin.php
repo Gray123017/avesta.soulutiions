@@ -1025,7 +1025,7 @@ window.avFetchJson = async function (url, opts, ms) {
                   aria-expanded="false" aria-controls="tb-more-menu" title="More actions">⋯</button>
           <div class="tb-more-menu" id="tb-more-menu" hidden role="menu" aria-labelledby="tb-more-btn">
             <button type="button" role="menuitem" onclick="fetchRemoteRecords(false)">🔄 Sync now</button>
-            <button type="button" role="menuitem" onclick="exportCSV()">📤 Export CSV</button>
+            <button type="button" role="menuitem" onclick="exportRecords('xlsx')">Download Excel</button><button type="button" role="menuitem" onclick="exportRecords('pdf')">Download PDF</button><button type="button" role="menuitem" onclick="exportRecords('csv')">Download CSV</button>
             <button type="button" role="menuitem" onclick="window.print()">🖨️ Print report</button>
             <button type="button" role="menuitem" class="admin-only" onclick="openBackupModal()">📦 Backup / restore</button>
             <hr>
@@ -1627,7 +1627,7 @@ window.avFetchJson = async function (url, opts, ms) {
             <div class="card-title">All Loan Applications</div>
             <div class="card-actions">
               <button class="btn btn-primary btn-sm admin-only" onclick="openBackupModal()">📦 Backup / Restore</button>
-              <button class="btn btn-gold btn-sm" onclick="exportCSV()">📤 Export CSV</button>
+              <button class="btn btn-gold btn-sm" onclick="exportRecords('xlsx')">Download Excel</button> <button class="btn btn-sm" onclick="exportRecords('pdf')">PDF</button> <button class="btn btn-sm" onclick="exportRecords('csv')">CSV</button>
               <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear Filters</button>
               <span id="app-count" style="font-size:8.5pt;color:#646464"></span>
             </div>
@@ -3157,17 +3157,26 @@ function saveScriptUrl() {
 }
 
 // ─── CSV EXPORT ───────────────────────────────────────────────────────────────
-function exportCSV() {
-  if (!allRecords.length) { avToast('Nothing to export yet. Applications appear here once someone applies.', 'info'); return; }
-  const cols = ['submitted_at','full_name','national_id','date_of_birth','phone','email','address','occupation','monthly_income','loan_amount','loan_purpose','loan_duration','interest_rate','total_repayment','repay_method','receive_method','disburse_date','status','gps_latitude','gps_longitude'];
-  const headers = cols.map(c => '"' + c.replace(/_/g,' ').replace(/\b\w/g,l=>l.toUpperCase()) + '"').join(',');
-  const rows = allRecords.map(r => cols.map(c => '"' + String(r[c]||'').replace(/"/g,'""') + '"').join(','));
-  const csv = [headers, ...rows].join('\n');
-  const blob = new Blob([csv], {type:'text/csv'});
+/* Ask the server for the file.
+ *
+ * The old exportCSV() built the file in the page from allRecords, which is
+ * this browser's cache: whatever had synced, in whatever state. The server
+ * holds the loan book, so the server writes the file - and a bulk export of
+ * every applicant's name, NRC, phone and income is the most sensitive thing
+ * this system emits, so it goes through an endpoint that records who took it.
+ *
+ * A plain link rather than fetch(), so the browser handles the download the
+ * way the person expects and a large book does not have to sit in memory. */
+function exportRecords(format) {
+  const url = getScriptUrl() + '?action=exportRecords&format=' + encodeURIComponent(format)
+            + '&t=' + Date.now();
   const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = 'Avesta_Applications_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.href = url;
+  a.rel = 'noopener';
+  document.body.appendChild(a);
   a.click();
+  a.remove();
+  showToast('Preparing the ' + format.toUpperCase() + ' download\u2026', 'green');
 }
 
 // ─── UTILS ────────────────────────────────────────────────────────────────────
@@ -3982,7 +3991,7 @@ function afxInit(){
             <div style="font-weight:700;color:#163E33;font-size:10pt">Spreadsheet Export (CSV)</div>
             <div style="font-size:8pt;color:#646464;margin-top:3px;line-height:1.6">Open in Excel, Google Sheets, or any spreadsheet app. Good for reporting and analysis. Does not include uploaded documents.</div>
           </div>
-          <button onclick="exportCSV()" style="background:#E3A157;color:#163E33;border:none;padding:10px 18px;border-radius:7px;font-size:8.5pt;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">⬇ Download</button>
+          <button onclick="exportRecords('csv')" style="background:#E3A157;color:#163E33;border:none;padding:10px 18px;border-radius:7px;font-size:8.5pt;font-weight:700;cursor:pointer;white-space:nowrap;flex-shrink:0">⬇ Download</button>
         </div>
       </div>
       <div id="admin-export-status" style="margin-top:14px;font-size:8.5pt;color:#198754;font-weight:600;text-align:center"></div>
