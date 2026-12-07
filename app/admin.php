@@ -89,6 +89,8 @@ button:not(:disabled):active{transform:scale(.97)}
 .stat-card:hover{transform:translateY(-3px);box-shadow:0 8px 24px rgba(0,0,0,.1)}
 .stat-card::after{content:attr(data-icon);position:absolute;right:16px;top:50%;transform:translateY(-50%);font-size:32pt;opacity:.08}
 .sc-value{font-size:26pt;font-weight:700;color:var(--navy);line-height:1}
+/* The money card carries ten characters where the count cards carry one. */
+#s-total-amt{font-size:20pt;letter-spacing:-.015em;white-space:nowrap}
 .sc-label{font-size:8pt;color:#646464;text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
 .sc-sub{font-size:8pt;color:#6a6a6a;margin-top:4px}
 .stat-card.green{border-top-color:var(--green)}.stat-card.green .sc-value{color:var(--green)}
@@ -2066,7 +2068,20 @@ async function fetchRemoteRecords(silent) {
     if (!json.records || !Array.isArray(json.records)) throw new Error('Server returned: ' + JSON.stringify(json).slice(0,120));
     let newCount = 0;
     json.records.forEach(r => {
-      if (!r._key) r._key = STORAGE_KEY + (r.submitted_at || Date.now()).toString().replace(/[^a-z0-9]/gi,'_');
+      /* The key must carry the prefix, not merely exist. loadRecords() finds
+       * records by scanning localStorage for STORAGE_KEY, while the loan book
+       * asks the server directly. So a record arriving with a key of another
+       * shape - a seeded demo row, an import, anything written before the
+       * prefix existed - was stored under that key, skipped by loadRecords,
+       * and counted by the loan book: the dashboard then showed 0 applications
+       * directly above a loan book reporting five loans and K19,760 out, with
+       * no error to say which was wrong. Re-key anything that does not match,
+       * keeping the original so the server is still addressed by its own id. */
+      if (!r._key || String(r._key).indexOf(STORAGE_KEY) !== 0) {
+        r._server_key = r._key || '';
+        r._key = STORAGE_KEY + String(r._server_key || r.submitted_at || Date.now())
+          .replace(/[^a-z0-9]/gi, '_');
+      }
       normalise(r);
       const existing = localStorage.getItem(r._key);
       if (!existing) {
@@ -2297,6 +2312,11 @@ function updateNavBadge() {
 function fmt(n) {
   return 'ZMW ' + parseFloat(n||0).toLocaleString('en-ZM',{minimumFractionDigits:2,maximumFractionDigits:2});
 }
+/* The headline figure only: the loan book's own form, so one screen does not
+ * show two money formats, and short enough not to wrap in a stat card. */
+function fmtK(n) {
+  return 'K' + parseFloat(n||0).toLocaleString('en-ZM',{minimumFractionDigits:2,maximumFractionDigits:2});
+}
 
 function renderDashboard() {
   loadRecords();
@@ -2316,7 +2336,7 @@ function renderDashboard() {
   document.getElementById('s-approved-amt').textContent = fmt(sumAmt(byStatus('Approved')));
   document.getElementById('s-disbursed').textContent  = byStatus('Disbursed').length;
   document.getElementById('s-disbursed-amt').textContent = fmt(sumAmt(byStatus('Disbursed')));
-  document.getElementById('s-total-amt').textContent  = fmt(totalAmt);
+  document.getElementById('s-total-amt').textContent  = fmtK(totalAmt);
   document.getElementById('s-rejected').textContent   = byStatus('Rejected').length;
   document.getElementById('s-repaid').textContent     = byStatus('Repaid').length + ' repaid';
 
