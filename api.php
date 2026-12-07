@@ -10,6 +10,14 @@
 
 // ── CONFIG ─────────────────────────────────────────────────────────────────
 define('DATA_FILE', __DIR__ . '/records_data.json');
+/* The recycle bin. A deleted application waits here for 48 hours before it
+ * and its documents are destroyed, so a delete made by mistake can be undone.
+ * It holds whole applications, NRC scans included, so it is a personal-data
+ * store like any other: it is in av_backup_allowlist(), in the .htaccess deny
+ * list and in .gitignore. tests/backup.test.mjs fails the build if it is in
+ * one and not the others. */
+define('DELETED_FILE', __DIR__ . '/records_deleted.json');
+define('AV_RECYCLE_HOURS', 48);
 define('LOCK_FILE',  __DIR__ . '/records_data.lock');
 define('DOCS_DIR',   __DIR__ . '/documents');
 define('MAX_RECORDS', 5000); // safety cap
@@ -189,6 +197,53 @@ function av_lock_records(): bool {
     // LOCK_FILE constant names: av_store_lock() derives records_data.lock from
     // records_data.json. One implementation, so a fix to one is a fix to all.
     return av_store_lock(DATA_FILE);
+}
+
+function loadDeleted(): array {
+    $data = avStoreRead(DELETED_FILE);
+    if ($data === null) { avStoreWrite(DELETED_FILE, []); return []; }
+    return is_array($data) ? $data : [];
+}
+
+function saveDeleted(array $rows): bool {
+    av_store_lock(DELETED_FILE);
+    return avStoreWrite(DELETED_FILE, $rows);
+}
+
+/**
+ * Destroy anything whose 48 hours are up, documents included.
+ *
+ * Called at the top of every action that reads or writes the bin rather than
+ * from a cron, because this is shared hosting and there is no cron we control.
+ * That means the clock only advances when somebody opens the portal, which is
+ * the honest behaviour to describe: a record is destroyed on the first admin
+ * request after its 48 hours, not at the exact minute.
+ *
+ * The documents are deleted here and nowhere else. deleteRecord used to remove
+ * them at once, which is why there was nothing to restore.
+ */
+function av_purge_expired_deleted(): int {
+    $rows = loadDeleted();
+    if (!$rows) return 0;
+    $cutoff = time() - (AV_RECYCLE_HOURS * 3600);
+    $keep = [];
+    $gone = 0;
+    foreach ($rows as $r) {
+        $at = (int) ($r['_deleted_at'] ?? 0);
+        // A row with no timestamp is not left to sit in the bin forever: it is
+        // stamped now, so it expires 48 hours from the first time it is seen.
+        if ($at <= 0) { $r['_deleted_at'] = time(); $keep[] = $r; continue; }
+        if ($at <= $cutoff) {
+            deleteDocumentsFolder((string) ($r['_key'] ?? ''));
+            av_audit('record.purged', (string) ($r['_key'] ?? ''),
+                ['deleted_at' => date('c', $at)]);
+            $gone++;
+        } else {
+            $keep[] = $r;
+        }
+    }
+    if ($gone || count($keep) !== count($rows)) saveDeleted($keep);
+    return $gone;
 }
 
 function saveRecords($records) {
@@ -986,8 +1041,10 @@ if ($action === 'deleteRecord') {
     }
 
     av_lock_records();
-    $records = loadRecords();
-    $before  = count($records);
+    av_purge_expired_deleted();
+    $records    = loadRecords();
+    $before_rows = $records;
+    $before      = count($records);
     $records = array_values(array_filter($records, function($r) use ($key) {
         return ($r['_key'] ?? '') !== $key;
     }));
@@ -996,14 +1053,92 @@ if ($action === 'deleteRecord') {
         jsonOut(['ok' => false, 'msg' => 'Record not found'], 404);
     }
 
-    av_audit('record.deleted', $key);
-    deleteDocumentsFolder($key);
+    /* Moved, not destroyed. The documents stay on disk until the bin purges
+     * them, because a delete that takes the NRC scans with it immediately
+     * cannot be undone, and the whole point of the 48 hours is that it can. */
+    $removed = null;
+    foreach ($before_rows as $r) {
+        if (($r['_key'] ?? '') === $key) { $removed = $r; break; }
+    }
+    if ($removed !== null) {
+        $removed['_deleted_at'] = time();
+        $removed['_deleted_by'] = (string) (av_user()['username'] ?? '');
+        $bin = loadDeleted();
+        // A second delete of the same key must not leave two copies in the bin.
+        $bin = array_values(array_filter($bin, function ($r) use ($key) {
+            return ($r['_key'] ?? '') !== $key;
+        }));
+        $bin[] = $removed;
+        saveDeleted($bin);
+    }
+    av_audit('record.deleted', $key, ['to' => 'recycle_bin', 'hours' => AV_RECYCLE_HOURS]);
 
     if (saveRecords($records)) {
-        jsonOut(['ok' => true]);
+        jsonOut(['ok' => true, 'recycled' => true, 'hours' => AV_RECYCLE_HOURS]);
     } else {
         jsonOut(['ok' => false, 'error' => 'Failed to save'], 500);
     }
+}
+
+if ($action === 'listDeleted') {
+    requireRole(['admin']);
+    av_purge_expired_deleted();
+    $out = [];
+    foreach (loadDeleted() as $r) {
+        $at = (int) ($r['_deleted_at'] ?? 0);
+        $out[] = [
+            '_key'         => (string) ($r['_key'] ?? ''),
+            'full_name'    => (string) ($r['full_name'] ?? ''),
+            'loan_amount'  => $r['loan_amount'] ?? ($r['loan_amt'] ?? ''),
+            'status'       => (string) ($r['status'] ?? ''),
+            'submitted_at' => (string) ($r['submitted_at'] ?? ''),
+            'deleted_at'   => $at ? date('c', $at) : '',
+            'deleted_by'   => (string) ($r['_deleted_by'] ?? ''),
+            // What the portal shows as "time left"; never negative.
+            'expires_in_minutes' => $at
+                ? max(0, (int) round((($at + AV_RECYCLE_HOURS * 3600) - time()) / 60))
+                : AV_RECYCLE_HOURS * 60,
+        ];
+    }
+    usort($out, function ($a, $b) { return strcmp($b['deleted_at'], $a['deleted_at']); });
+    jsonOut(['ok' => true, 'deleted' => $out, 'hours' => AV_RECYCLE_HOURS]);
+}
+
+if ($action === 'restoreRecord') {
+    requireRole(['admin']);
+    if ($method !== 'POST') jsonOut(['ok' => false, 'error' => 'POST required'], 405);
+    $key = $_POST['key'] ?? '';
+    if (!$key) jsonOut(['ok' => false, 'error' => 'Missing key'], 400);
+
+    av_purge_expired_deleted();
+    av_lock_records();
+    $bin   = loadDeleted();
+    $found = null;
+    $rest  = [];
+    foreach ($bin as $r) {
+        if ($found === null && ($r['_key'] ?? '') === $key) { $found = $r; continue; }
+        $rest[] = $r;
+    }
+    if ($found === null) {
+        jsonOut(['ok' => false,
+            'error' => 'That record is not in the recycle bin. If more than '
+                     . AV_RECYCLE_HOURS . ' hours have passed it has been destroyed.'], 404);
+    }
+    unset($found['_deleted_at'], $found['_deleted_by']);
+
+    $records = loadRecords();
+    foreach ($records as $r) {
+        if (($r['_key'] ?? '') === $key) {
+            jsonOut(['ok' => false, 'error' => 'A record with that key is already in the loan book.'], 409);
+        }
+    }
+    $records[] = $found;
+    if (!saveRecords($records)) {
+        jsonOut(['ok' => false, 'error' => 'Failed to restore'], 500);
+    }
+    saveDeleted($rest);
+    av_audit('record.restored', $key);
+    jsonOut(['ok' => true]);
 }
 
 // ── UPDATE FULL RECORD (used by Edit form in staff/admin) ────────────────────
