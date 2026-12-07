@@ -1016,7 +1016,7 @@ window.avFetchJson = async function (url, opts, ms) {
     </div>
       <div class="topbar-right">
         <input type="text" class="topbar-search" placeholder="🔍 Search applicants…" id="global-search" oninput="globalSearch()">
-        <button onclick="toggleWaPanel()" title="WhatsApp Notifications" style="background:none;border:1.5px solid #ddd;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:11pt;color:#25D366" id="wa-btn">📱</button>
+        <button onclick="toggleWaPanel()" title="Notification settings" aria-label="Notification settings" style="background:none;border:1.5px solid #ddd;border-radius:8px;padding:7px 12px;cursor:pointer;font-size:11pt;color:#163E33" id="wa-btn"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px"><path d="M18 8a6 6 0 1 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"/><path d="M10.3 21a2 2 0 0 0 3.4 0"/></svg></button>
         <span class="topbar-date" id="topbar-date"></span>
         <?php /* The six action items from the old sidebar. A menu rather than
              six more buttons in a row that is already tight on a laptop. */ ?>
@@ -1070,24 +1070,8 @@ window.avFetchJson = async function (url, opts, ms) {
              before opened a mailto: draft in this browser, which only worked
              if an admin already had the portal open. -->
         <div id="ntab-content-email" style="display:none;padding:16px 18px">
-          <div style="background:#e3f2fd;border-radius:7px;padding:10px 12px;margin-bottom:14px;font-size:8pt;color:#0d47a1;line-height:1.7">
-            <strong>Email alerts:</strong> Avesta sends these itself the moment an application
-            is saved — you do not have to be signed in, or have this page open. The message
-            carries the name, amount and reference and nothing else; everything about the
-            applicant stays behind a sign-in.
-          </div>
-          <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="notify-email-input">Send alerts to</label>
-          <input id="notify-email-input" type="text" placeholder="you@gmail.com, desk@avesta.solutions" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:6px;outline:none">
-          <div style="font-size:7.5pt;color:#646464;margin-bottom:10px">Separate several addresses with commas.</div>
-          <label style="display:flex;gap:8px;align-items:center;font-size:8.5pt;margin-bottom:12px;cursor:pointer">
-            <input type="checkbox" id="notify-email-on"> <span>Email me when a new application arrives</span>
-          </label>
-          <button onclick="saveServerNotify()" style="width:100%;background:#163E33;color:white;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer;margin-bottom:8px">💾 Save</button>
-          <button onclick="testServerNotify()" style="width:100%;background:#E3A157;color:#163E33;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">🧪 Send a test now</button>
-          <div id="email-notify-status" style="margin-top:10px;font-size:8pt;color:#646464"></div>
-
-          <!-- How the server signs in to send. Without this, nothing is sent at
-               all: not these alerts and not the borrower sign-in codes. -->
+           <div style="font-size:9pt;font-weight:800;color:#163E33;margin:0 0 10px">Step 1 &middot; Let Avesta send email at all</div>
+           <div style="font-size:8pt;color:#646464;margin:-4px 0 10px">Nothing below works until this one does &mdash; not the alerts, and not the sign-in codes your borrowers need.</div>
           <div style="border-top:1px solid #eee;margin-top:16px;padding-top:14px">
             <div id="mail-transport-status" style="font-size:8pt;margin-bottom:10px;padding:8px 10px;border-radius:6px;background:#f5f5f5;color:#666">Checking how email is sent…</div>
             <div style="background:#fff8ee;border-radius:7px;padding:10px 12px;margin-bottom:12px;font-size:8pt;color:#6b4a16;line-height:1.7">
@@ -1101,11 +1085,29 @@ window.avFetchJson = async function (url, opts, ms) {
             <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="mail-pass-input">Mailbox password for info@avesta.solutions</label>
             <input id="mail-pass-input" type="password" autocomplete="new-password" placeholder="Enter to save on the server" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:10px;outline:none">
             <div style="display:flex;gap:8px">
-              <button onclick="saveMailPassword()" style="flex:1;background:#163E33;color:white;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">💾 Save password</button>
-              <button onclick="testMailTransport()" style="flex:1;background:#E3A157;color:#163E33;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">✉️ Test delivery</button>
+              <button onclick="saveMailPassword()" style="flex:1;background:#163E33;color:white;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">Save password</button>
+              <button onclick="testMailTransport()" style="flex:1;background:#E3A157;color:#163E33;border:none;padding:9px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">Send a test message</button>
             </div>
             <div id="mail-pass-status" style="margin-top:10px;font-size:8pt;color:#646464"></div>
+
+           <div style="border-top:1px solid #eee;margin-top:18px;padding-top:14px">
+           <div style="font-size:9pt;font-weight:800;color:#163E33;margin:0 0 10px">Step 2 &middot; Choose who gets told about new applications</div>
+          <div style="background:#e3f2fd;border-radius:7px;padding:10px 12px;margin-bottom:14px;font-size:8pt;color:#0d47a1;line-height:1.7">
+            <strong>Email alerts:</strong> Avesta sends these itself the moment an application
+            is saved — you do not have to be signed in, or have this page open. The message
+            carries the name, amount and reference and nothing else; everything about the
+            applicant stays behind a sign-in.
           </div>
+          <label style="font-size:7pt;color:#646464;font-weight:700;display:block;margin-bottom:3px;text-transform:uppercase" for="notify-email-input">Send alerts to</label>
+          <input id="notify-email-input" type="text" placeholder="you@gmail.com, desk@avesta.solutions" style="width:100%;padding:9px 11px;border:1.5px solid #ddd;border-radius:6px;font-size:9pt;margin-bottom:6px;outline:none">
+          <div style="font-size:7.5pt;color:#646464;margin-bottom:10px">Separate several addresses with commas.</div>
+          <label style="display:flex;gap:8px;align-items:center;font-size:8.5pt;margin-bottom:12px;cursor:pointer">
+            <input type="checkbox" id="notify-email-on"> <span>Email me when a new application arrives</span>
+          </label>
+          <button onclick="saveServerNotify()" style="width:100%;background:#163E33;color:white;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer;margin-bottom:8px">Save who gets alerted</button>
+          <button onclick="testServerNotify()" style="width:100%;background:#E3A157;color:#163E33;border:none;padding:10px;border-radius:6px;font-size:9pt;font-weight:700;cursor:pointer">Send a test alert to those addresses</button>
+          <div id="email-notify-status" style="margin-top:10px;font-size:8pt;color:#646464"></div>
+           </div>
         </div>
         <div id="ntab-content-browser" style="display:none;padding:16px 18px">
           <div style="background:#f3e5f5;border-radius:7px;padding:10px 12px;margin-bottom:14px;font-size:8pt;color:#4a148c;line-height:1.7">
