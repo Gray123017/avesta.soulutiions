@@ -56,6 +56,7 @@ function av_bundles(): array
                 'showcase.css',
                 'demos.css',
                 'artwork.css',
+                'motion.css',
             ],
             'js' => [
                 'device-layout.js',
@@ -69,6 +70,9 @@ function av_bundles(): array
                    are deliberately NOT here: they are fetched on the first
                    tap, so arriving at the page costs nothing for them. */
                 'demos.js',
+                /* Last: it re-scans after every SPA render, and app.js calls
+                   into it, so it must be defined by then. */
+                'motion.js',
             ],
         ],
 
@@ -83,43 +87,43 @@ function av_bundles(): array
          * The script bundle is deferred and can sit anywhere. */
         'portal-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js', 'schedule.js', 'tour.js'],
+            'js'  => ['device-layout.js', 'schedule.js', 'tour.js', 'motion.js'],
         ],
         'portal-tail' => [
-            'css' => ['responsive.css', 'tour.css'],
+            'css' => ['responsive.css', 'tour.css', 'motion.css'],
         ],
 
         'admin-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js', 'schedule.js'],
+            'js'  => ['device-layout.js', 'schedule.js', 'motion.js'],
         ],
         'admin-tail' => [
-            'css' => ['responsive.css', 'sitewide-motion.css'],
+            'css' => ['responsive.css', 'sitewide-motion.css', 'motion.css'],
         ],
 
         // The software hub. software-hub.css opens with an @import, which is
         // only valid at the top of a stylesheet; the builder hoists it.
         'downloads' => [
-            'css' => ['device-base.css', 'stack-table.css', 'software-hub.css', 'sitewide-motion.css', 'backdrop.css'],
-            'js'  => ['device-layout.js', 'software-tabs.js'],
+            'css' => ['device-base.css', 'stack-table.css', 'software-hub.css', 'sitewide-motion.css', 'backdrop.css', 'motion.css'],
+            'js'  => ['device-layout.js', 'software-tabs.js', 'motion.js'],
         ],
 
         // Sign-in and password recovery.
         'account-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js', 'schedule.js'],
+            'js'  => ['device-layout.js', 'schedule.js', 'motion.js'],
         ],
         'account-tail' => [
-            'css' => ['responsive.css', 'sitewide-motion.css'],
+            'css' => ['responsive.css', 'sitewide-motion.css', 'motion.css'],
         ],
 
         // The legal and rates documents, which carry their own <style>.
         'legal-head' => [
             'css' => ['device-base.css', 'stack-table.css'],
-            'js'  => ['device-layout.js', 'schedule.js'],
+            'js'  => ['device-layout.js', 'schedule.js', 'motion.js'],
         ],
         'legal-tail' => [
-            'css' => ['responsive.css'],
+            'css' => ['responsive.css', 'motion.css'],
         ],
     ];
 }

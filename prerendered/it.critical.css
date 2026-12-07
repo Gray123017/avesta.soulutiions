@@ -109,3 +109,5 @@ html[data-site="it"] .service-tabs [role="tab"][aria-selected="true"], .service-
   0%, 100% { transform: translateY(0px); }
   50% { transform: translateY(-9px); }
 }
+[data-av-tilt] { transition: transform 0.28s cubic-bezier(0.22, 0.8, 0.3, 1), box-shadow 0.28s; transform-style: preserve-3d; will-change: transform; }
+[data-av-tilt]:hover { box-shadow: rgba(14, 40, 32, 0.14) 0px 16px 38px; }
