@@ -3,6 +3,8 @@
 /users.json
 /records_data.php
 /records_data.json
+/records_deleted.php
+/records_deleted.json
 /enquiries.php
 /enquiries.json
 /password_resets.php

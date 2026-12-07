@@ -989,7 +989,7 @@ window.avFetchJson = async function (url, opts, ms) {
 <?= av_bundle_css('admin-tail') ?>
 </head>
 <body>
-<svg class="av-icons" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute"><symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></symbol><symbol id="i-applications" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 16h6"/></symbol><symbol id="i-company" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4zM9 9V6a3 3 0 0 1 6 0v3M9 14h6"/></symbol><symbol id="i-employers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l7-2v18M11 21h9V10h-9M7 8v0M7 12v0M7 16v0M15 13v0M15 17v0"/></symbol><symbol id="i-payroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3zM12 12a2.4 2.4 0 1 0 0-.01M6 10v0M18 14v0"/></symbol><symbol id="i-payouts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18v9H3zM3 11l3-6h12l3 6M12 20v-6M9 17l3 3 3-3"/></symbol><symbol id="i-watchdog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="i-accounts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-currency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/><circle cx="12" cy="12" r="9" opacity=".35"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></symbol></svg>
+<svg class="av-icons" aria-hidden="true" focusable="false" width="0" height="0" style="position:absolute"><symbol id="i-dashboard" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V11M10 20V5M16 20v-6M21 20H3"/></symbol><symbol id="i-applications" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h7l5 5v13H7zM14 3v5h5M10 12h6M10 16h6"/></symbol><symbol id="i-company" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9h16v11H4zM9 9V6a3 3 0 0 1 6 0v3M9 14h6"/></symbol><symbol id="i-employers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5l7-2v18M11 21h9V10h-9M7 8v0M7 12v0M7 16v0M15 13v0M15 17v0"/></symbol><symbol id="i-payroll" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h18v10H3zM12 12a2.4 2.4 0 1 0 0-.01M6 10v0M18 14v0"/></symbol><symbol id="i-payouts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11h18v9H3zM3 11l3-6h12l3 6M12 20v-6M9 17l3 3 3-3"/></symbol><symbol id="i-watchdog" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-6 10-6 10 6 10 6-3.6 6-10 6S2 12 2 12z"/><circle cx="12" cy="12" r="2.6"/></symbol><symbol id="i-accounts" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></symbol><symbol id="i-currency" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h13l-3-3M20 16H7l3 3"/><circle cx="12" cy="12" r="9" opacity=".35"/></symbol><symbol id="i-recycle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V5h6v2M6 7l1 13h10l1-13M10 11v6M14 11v6"/></symbol><symbol id="i-settings" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h8M16 17h4"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="14" cy="17" r="2"/></symbol></svg>
 
 <!-- ═══ APP ═══ -->
 <div id="app">
@@ -1163,6 +1163,10 @@ window.avFetchJson = async function (url, opts, ms) {
         <a class="nav-item" id="nav-accounts" hidden onclick="showPage('accounts')" href="javascript:void(0)">
           <svg class="nav-icon" aria-hidden="true"><use href="#i-accounts"/></svg> Accounts
         </a>
+        <a class="nav-item" id="nav-recycle" hidden onclick="showPage('recycle')" href="javascript:void(0)">
+          <svg class="nav-icon" aria-hidden="true"><use href="#i-recycle"/></svg> Recycle bin
+          <span id="nb-recycle" class="nav-badge" style="background:#6b7a73;display:none"></span>
+        </a>
         <a class="nav-item" onclick="showPage('fx')" href="javascript:void(0)">
           <svg class="nav-icon" aria-hidden="true"><use href="#i-currency"/></svg> Currency
         </a>
@@ -1216,6 +1220,19 @@ window.avFetchJson = async function (url, opts, ms) {
       </div>
 
       <!-- ═══ ACCOUNTS (admins only) ══════════════════════════════════════ -->
+      <div class="page" id="page-recycle">
+        <div class="panel">
+          <h2><svg class="panel-icon" aria-hidden="true"><use href="#i-recycle"/></svg> Recycle bin</h2>
+          <p class="muted" id="recycle-intro">A deleted application waits here for 48 hours with its
+             documents, so a deletion made by mistake can be undone. After that it and the uploaded
+             documents are destroyed for good and cannot be recovered from here.</p>
+          <p class="muted" style="margin-top:6px">The clock is checked whenever an admin opens this
+             screen, so a record is destroyed on the first visit after its 48 hours rather than at
+             the exact minute.</p>
+          <div style="margin:14px 0"><button type="button" class="btn-secondary" id="recycle-refresh">Refresh</button></div>
+          <div id="recycle-list"><p class="muted">Loading&hellip;</p></div>
+        </div>
+      </div>
       <div class="page" id="page-accounts">
         <div class="acct-head">
           <div>
@@ -2110,6 +2127,20 @@ async function fetchRemoteRecords(silent) {
         } catch(e) {}
       }
     });
+    /* Drop anything the server no longer has.
+     *
+     * The merge above only ever adds. So a record deleted by one admin stayed
+     * in every other admin's localStorage indefinitely, showing in their
+     * dashboard and their table as though nothing had happened - the same
+     * "deleted records reappear" complaint, seen from the other side of the
+     * office. This cache is a copy of the server's loan book and nothing is
+     * authored in it, so anything not in the response does not belong here. */
+    const live = new Set(json.records.map(r => r._key));
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith(STORAGE_KEY) && !live.has(k)) localStorage.removeItem(k);
+    }
+
     loadRecords();
     applyFilters();
     renderDashboard();
@@ -2137,22 +2168,55 @@ async function pushStatusToRemote(r) {
     await fetch(url + '?action=updateStatus', {
       method: 'POST', credentials: 'same-origin',
       headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
-      body: new URLSearchParams({key:r._key, status:r.status, submitted_at:r.submitted_at || ''})
+      body: new URLSearchParams({key:avServerKey(r), status:r.status, submitted_at:r.submitted_at || ''})
     });
   } catch(e) { console.warn('Status push failed:', e); }
 }
 
 // Push a delete to the server
+/* Tell the server, and report whether it actually worked.
+ *
+ * This used to swallow every outcome: it did not read the response, so a 403,
+ * a 500 or a dropped connection all looked exactly like success, and the
+ * caller did not await it either. The record went from localStorage, stayed on
+ * the server, and came back on the next sync. That is the whole of the
+ * "deleted records reappear" problem.
+ *
+ * Throws on failure so the caller can leave the record alone. */
 async function pushDeleteToRemote(key, submitted_at) {
   const url = getScriptUrl();
-  if (!url) return;
-  try {
-    await fetch(url + '?action=deleteRecord', {
-      method: 'POST', credentials: 'same-origin',
-      headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
-      body: new URLSearchParams({key:key, submitted_at:submitted_at || ''})
-    });
-  } catch(e) { console.warn('Delete push failed:', e); }
+  if (!url) throw new Error('No server URL configured, so the deletion cannot be saved.');
+  const res = await fetch(url + '?action=deleteRecord', {
+    method: 'POST', credentials: 'same-origin',
+    headers: {'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},
+    body: new URLSearchParams({key:avServerKey(key), submitted_at:submitted_at || ''})
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || data.msg || ('The server refused the deletion (' + res.status + ').'));
+  }
+  return data;
+}
+
+/* The id the SERVER knows a record by.
+ *
+ * The portal re-keys anything whose key does not carry STORAGE_KEY, so that
+ * loadRecords() can find it in localStorage at all. The server still knows it
+ * by its original id, so every call that addresses one record - delete,
+ * restore, status, payment, documents - has to send that one. Sending the
+ * local key instead gets a 404 and, for a delete, used to leave the record on
+ * the server to come back at the next sync.
+ *
+ * For a record that arrived correctly keyed there is no _server_key and this
+ * returns the key unchanged, which is every record on the live site today. */
+function avServerKey(keyOrRecord) {
+  const r = (typeof keyOrRecord === 'string')
+    ? (allRecords || []).find(x => x._key === keyOrRecord)
+    : keyOrRecord;
+  if (r && r._server_key) return r._server_key;
+  if (typeof keyOrRecord === 'string') return keyOrRecord;
+  return (r && r._key) || '';
 }
 
 function saveRecord(r) {
@@ -2274,7 +2338,7 @@ function showToast(msg, color) {
 // ─── NAVIGATION ──────────────────────────────────────────────────────────────
 function showPage(id) {
   if (window.AV_USER && window.AV_USER.role === 'staff'
-      && (id === 'settings' || id === 'accounts' || id === 'watchdog')) {
+      && (id === 'settings' || id === 'accounts' || id === 'watchdog' || id === 'recycle')) {
     avToast('This section is available to administrators only.', 'warn'); id = 'dashboard';
   }
   document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
@@ -2296,6 +2360,7 @@ function showPage(id) {
   if (id === 'settings') { showPage_settings_init(); }
   if (id === 'watchdog' && window.avWatchdogLoad) window.avWatchdogLoad();
   if (id === 'dashboard') renderDashboard();
+  if (id === 'recycle') loadRecycleBin();
   if (id === 'fx') afxInit();
   if (window.innerWidth <= 768) toggleSidebar(true);
 }
@@ -2638,19 +2703,101 @@ async function deleteRecord(key) {
   const rec = allRecords.find(x => x._key === key);
   const who = rec && rec.full_name ? rec.full_name : 'this application';
   const go = await avConfirm('Delete ' + who + '?',
-    'The record and its uploaded documents are removed from the server. This cannot be undone.',
+    'It moves to the recycle bin with its documents and can be restored for 48 hours. After that it and the uploaded documents are destroyed for good.',
     { okText: 'Delete record', cancelText: 'Keep it' });
   if (!go) return;
   const r = allRecords.find(x => x._key === key);
   const submitted_at = r ? r.submitted_at : '';
+
+  /* Server first, and only then locally. Removing it here before the server
+   * agreed is what made a failed delete look like a successful one until the
+   * next sync put the record back. */
+  try {
+    await pushDeleteToRemote(key, submitted_at);
+  } catch (e) {
+    showToast('Not deleted: ' + (e.message || 'the server did not confirm it.'), 'red');
+    return;
+  }
   localStorage.removeItem(key);
   allRecords = allRecords.filter(r => r._key !== key);
   filteredRecords = filteredRecords.filter(r => r._key !== key);
-  pushDeleteToRemote(key, submitted_at); // sync delete to server
+  showToast(who + ' moved to the recycle bin. Restorable for 48 hours.', 'green');
   renderDashboard();
   updateNavBadge();
   renderTable();
 }
+
+/* ─── RECYCLE BIN ──────────────────────────────────────────────────────────
+ * Lists what delete moved aside. Restoring puts the application back in the
+ * loan book with its documents, which are still on disk: deleteRecord no
+ * longer removes them, the purge does, and only once the 48 hours are up. */
+async function loadRecycleBin() {
+  const box = document.getElementById('recycle-list');
+  if (!box) return;
+  box.innerHTML = '<p class="muted">Loading&hellip;</p>';
+  let data;
+  try {
+    data = (await window.avFetchJson(getScriptUrl() + '?action=listDeleted&t=' + Date.now(), {}, 12000)).data;
+    if (!data || data.ok === false) throw new Error(data && data.error ? data.error : 'Could not read the recycle bin.');
+  } catch (e) {
+    box.innerHTML = '<p class="muted">' + escHtml(e.message || 'Could not read the recycle bin.') + '</p>';
+    return;
+  }
+  const rows = data.deleted || [];
+  const badge = document.getElementById('nb-recycle');
+  if (badge) { badge.textContent = rows.length; badge.style.display = rows.length ? '' : 'none'; }
+  if (!rows.length) {
+    box.innerHTML = '<p class="muted">Nothing deleted in the last 48 hours.</p>';
+    return;
+  }
+  const left = mins => {
+    if (mins <= 0) return 'due to be destroyed';
+    const h = Math.floor(mins / 60), m = mins % 60;
+    return h ? (h + 'h ' + m + 'm left') : (m + 'm left');
+  };
+  box.innerHTML = '<table class="data-table"><thead><tr>'
+    + '<th>Applicant</th><th>Amount</th><th>Deleted</th><th>By</th><th>Time left</th><th></th>'
+    + '</tr></thead><tbody>'
+    + rows.map(function (r) {
+        const when = r.deleted_at ? new Date(r.deleted_at).toLocaleString('en-ZM') : '—';
+        return '<tr><td>' + escHtml(r.full_name || '(no name)') + '</td>'
+          + '<td>' + escHtml(fmt(r.loan_amount || 0)) + '</td>'
+          + '<td>' + escHtml(when) + '</td>'
+          + '<td>' + escHtml(r.deleted_by || '—') + '</td>'
+          + '<td>' + escHtml(left(r.expires_in_minutes)) + '</td>'
+          + '<td><button type="button" class="btn-secondary" data-restore="'
+          + escHtml(r._key) + '">Restore</button></td></tr>';
+      }).join('')
+    + '</tbody></table>';
+}
+
+async function restoreRecord(key) {
+  const go = await avConfirm('Restore this application?',
+    'It goes back into the loan book with the documents it was deleted with.',
+    { okText: 'Restore it', cancelText: 'Leave it' });
+  if (!go) return;
+  try {
+    const res = await fetch(getScriptUrl() + '?action=restoreRecord', {
+      method: 'POST', credentials: 'same-origin',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: new URLSearchParams({ key: avServerKey(key) })
+    });
+    let data = {};
+    try { data = await res.json(); } catch (e) {}
+    if (!res.ok || data.ok === false) throw new Error(data.error || 'The server refused the restore.');
+    showToast('Restored to the loan book.', 'green');
+    await fetchRemoteRecords(true);
+    loadRecycleBin();
+  } catch (e) {
+    showToast('Not restored: ' + (e.message || 'unknown error'), 'red');
+  }
+}
+
+document.addEventListener('click', function (ev) {
+  const b = ev.target.closest('[data-restore]');
+  if (b) restoreRecord(b.getAttribute('data-restore'));
+  if (ev.target.id === 'recycle-refresh') loadRecycleBin();
+});
 
 // ─── DETAIL MODAL ─────────────────────────────────────────────────────────────
 function openModal(key) {
@@ -3126,7 +3273,7 @@ function saveWaSettings() {
   localStorage.setItem('avesta_wa_settings', JSON.stringify({number}));
   window.avFetchJson(getScriptUrl() + '?action=notifyKeySave', {
     method: 'POST', headers: {'Content-Type': 'application/json'},
-    body: JSON.stringify({key: key})
+    body: JSON.stringify({key: avServerKey(key)})
   }, 15000).then(function (res) {
     const d = (res && res.data) || {};
     if (!d.ok) { updateWaStatus('⚠️ ' + (d.error || 'The server would not save that key.')); return; }
@@ -4340,7 +4487,7 @@ function afxInit(){
         try {
           got = await window.avFetchJson(getScriptUrl() + '?action=addPayment', {
             method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ key: key, amount: amt, method: 'Cash',
+            body: JSON.stringify({ key: avServerKey(key), amount: amt, method: 'Cash',
                                    request_id: requestId })
           }, 12000);
           break;
@@ -4388,12 +4535,13 @@ function afxInit(){
   // way in and only an admin gets past the server check.
   var role = (window.AV_USER && window.AV_USER.role) || 'staff';
   if (role !== 'admin' && role !== 'super_admin') {
-    ['nav-accounts', 'page-accounts'].forEach(function (id) {
+    ['nav-accounts', 'page-accounts', 'nav-recycle', 'page-recycle'].forEach(function (id) {
       var el = $(id); if (el && el.parentNode) el.parentNode.removeChild(el);
     });
     return;
   }
   $('nav-accounts').hidden = false;
+  if ($('nav-recycle')) $('nav-recycle').hidden = false;
 
   function el(tag, cls, text) {
     var e = document.createElement(tag);

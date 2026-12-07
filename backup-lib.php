@@ -45,6 +45,9 @@ const AV_BACKUP_MIN_INTERVAL = 300;   // seconds between downloads — see av_ba
 function av_backup_allowlist(): array {
     return [
         'records_data.php'  => 'Every loan application ever submitted.',
+        'records_deleted.php' => 'The recycle bin: applications deleted in the last '
+                             . '48 hours, which can still be restored. Their uploaded '
+                             . 'documents are still on disk until the bin purges them.',
         'users.php'         => 'Accounts, roles and password hashes.',
         'enquiries.php'     => 'Enquiries sent through the website.',
         'employers.php'     => 'The employer register: who is signed up, their branches, '
