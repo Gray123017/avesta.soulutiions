@@ -1627,7 +1627,7 @@ window.avFetchJson = async function (url, opts, ms) {
             <div class="card-title">All Loan Applications</div>
             <div class="card-actions">
               <button class="btn btn-primary btn-sm admin-only" onclick="openBackupModal()">📦 Backup / Restore</button>
-              <button class="btn btn-gold btn-sm" onclick="exportRecords('xlsx')">Download Excel</button> <button class="btn btn-sm" onclick="exportRecords('pdf')">PDF</button> <button class="btn btn-sm" onclick="exportRecords('csv')">CSV</button>
+              <button class="btn btn-gold btn-sm" onclick="exportRecords('xlsx')">Download Excel</button> <button class="btn btn-sm" onclick="exportRecords('pdf')">PDF</button> <button class="btn btn-sm" onclick="exportRecords('csv')">CSV</button> <button class="btn btn-sm" onclick="pickImportFile()">Upload Excel</button><input type="file" id="import-file" accept=".xlsx,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" hidden>
               <button class="btn btn-ghost btn-sm" onclick="clearFilters()">Clear Filters</button>
               <span id="app-count" style="font-size:8.5pt;color:#646464"></span>
             </div>
@@ -3157,6 +3157,82 @@ function saveScriptUrl() {
 }
 
 // ─── CSV EXPORT ───────────────────────────────────────────────────────────────
+/* Reading a spreadsheet into the loan book.
+ *
+ * Always two steps. The file is sent once for a preview, which saves nothing
+ * and comes back with what it would do; only after the person has read that
+ * and agreed is it sent again to apply. Nobody should find out what an import
+ * did by discovering it already done.
+ *
+ * The same file is uploaded twice rather than held on the server between the
+ * two calls. That costs a second upload of at most a few hundred kilobytes and
+ * saves keeping a file of applicant data in a temporary directory, waiting for
+ * a confirmation that may never come.
+ */
+function pickImportFile() {
+  const input = document.getElementById('import-file');
+  if (!input) return;
+  input.value = '';
+  input.onchange = () => { if (input.files && input.files[0]) runImport(input.files[0]); };
+  input.click();
+}
+
+async function sendImport(file, mode) {
+  const body = new FormData();
+  body.append('file', file);
+  body.append('mode', mode);
+  const res = await fetch(getScriptUrl() + '?action=importRecords', {
+    method: 'POST', credentials: 'same-origin', body
+  });
+  let data = {};
+  try { data = await res.json(); } catch (e) {}
+  if (!res.ok || data.ok === false) {
+    throw new Error(data.error || ('The server refused the file (' + res.status + ').'));
+  }
+  return data;
+}
+
+async function runImport(file) {
+  let pre;
+  showToast('Reading ' + file.name + '\u2026', 'green');
+  try {
+    pre = await sendImport(file, 'preview');
+  } catch (e) {
+    showToast(e.message || 'That file could not be read.', 'red');
+    return;
+  }
+
+  const bits = [];
+  bits.push(pre.to_add + ' new application' + (pre.to_add === 1 ? '' : 's') + ' would be added.');
+  if (pre.duplicates) bits.push(pre.duplicates + ' row' + (pre.duplicates === 1 ? ' is' : 's are')
+    + ' already in the loan book and will be skipped, not overwritten.');
+  if (pre.problems) bits.push(pre.problems + ' row' + (pre.problems === 1 ? '' : 's')
+    + ' could not be read: ' + (pre.issues || []).filter(i => i.why !== 'already in the loan book')
+        .slice(0, 3).map(i => 'line ' + i.line + ', ' + i.why).join('; ') + '.');
+  if (pre.sample && pre.sample.length) {
+    bits.push('First: ' + pre.sample.map(r => r.full_name + ' (' + fmt(r.loan_amount) + ')').join(', ') + '.');
+  }
+  bits.push('Imported rows arrive with no uploaded documents and are marked as imported, '
+          + 'so nobody approves one thinking an applicant filled it in.');
+
+  if (!pre.to_add) {
+    await avConfirm('Nothing to import', bits.join(' '), { okText: 'Close', cancelText: '' });
+    return;
+  }
+  const go = await avConfirm('Import ' + pre.to_add + ' application'
+      + (pre.to_add === 1 ? '' : 's') + '?', bits.join(' '),
+      { okText: 'Add them', cancelText: 'Cancel' });
+  if (!go) { showToast('Nothing was imported.', 'green'); return; }
+
+  try {
+    const done = await sendImport(file, 'apply');
+    showToast('Added ' + done.added + ' application' + (done.added === 1 ? '' : 's') + '.', 'green');
+    await fetchRemoteRecords(true);
+  } catch (e) {
+    showToast('Not imported: ' + (e.message || 'the server did not confirm it.'), 'red');
+  }
+}
+
 /* Ask the server for the file.
  *
  * The old exportCSV() built the file in the page from allRecords, which is
