@@ -61,28 +61,49 @@ test('the bar links are reachable with a thumb and keep out of the way on a phon
     'the bar is dark, so it needs its own visible focus ring');
 });
 
-/* ───────────────── the division cards ───────────────── */
+/* ───────────────── the home hero ─────────────────
+ *
+ * The two division cards (Lending / IT) were replaced on 13 December 2026 by
+ * the route-first hero: one question, and the three ways to borrow as the
+ * front door. tests/home-routes.test.mjs holds that layout's own rules — the
+ * document lists, the honesty line, the phone stacking. What stays here is
+ * the two things these tests were really protecting, which outlive the
+ * layout: every link goes somewhere, and no card is one giant anchor. */
 
-test('THE ONE THAT MATTERS: every product link on the home page goes somewhere real', () => {
+test('THE ONE THAT MATTERS: every link in the home hero goes somewhere real', () => {
   const known = new Set(['/lending', '/it', '/apply', '/calculator', '/how-it-works',
                          '/currency', '/about', '/contact', '/downloads.php', '/portal']);
-  const block = app.slice(app.indexOf('<article class="choice-card">'), app.indexOf('<div class="trust-row">'));
+  const start = app.indexOf('<section class="hero" data-backdrop="home">');
+  assert.ok(start !== -1, 'the home hero has been renamed or removed');
+  const end = app.indexOf('data-hometab="About"', start);
+  const block = app.slice(start, end);
+
   const hrefs = [...block.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(hrefs.length >= 10, 'expected both cards to list their products; found ' + hrefs.length);
+  assert.ok(hrefs.length >= 2,
+    'the hero links nowhere at all; found ' + hrefs.length);
   for (const href of hrefs) {
-    const path = href.split('#')[0];
+    const path = href.split('#')[0].split('?')[0];   // ?cat= carries the chosen route
     assert.ok(known.has(path), `the home page links to ${href}, which is not a route this site has`);
   }
 });
 
-test('the cards are no longer one enormous link', () => {
-  /* They used to be a single <a> wrapping the heading and all the text, which
-   * a screen reader announces as one link with a paragraph inside it — and
-   * which cannot legally contain the product links at all. */
-  assert.doesNotMatch(app, /<a class="choice-card"/,
-    'the card is an anchor again, so its product links are nested anchors');
-  assert.match(app, /<article class="choice-card">/);
-  assert.match(app, /<h2><a href="\/lending">/, 'the heading should carry the link instead');
+test('no card in the home hero is one enormous link', () => {
+  /* The old division cards were a single <a> wrapping a heading and all the
+   * text, which a screen reader announces as one link with a paragraph
+   * inside it, and which cannot legally contain the links nested in it.
+   *
+   * Scoped to the hero and to card CONTAINERS on purpose. A whole-card
+   * anchor is the right pattern where a card holds no other link — the rate
+   * cards on the lending page are exactly that — so a rule against every
+   * card-shaped anchor everywhere would be wrong, and a first attempt at it
+   * duly failed on the Start button, which ought to be an anchor.
+   *
+   * The \s after <a also matters: without it the pattern matches the "<a"
+   * beginning "<article". */
+  const start = app.indexOf('<section class="hero" data-backdrop="home">');
+  const block = app.slice(start, app.indexOf('data-hometab="About"', start));
+  assert.doesNotMatch(block, /<a\s[^>]*class="[^"]*card/,
+    'a card in the hero is an anchor, so any link inside it is a nested anchor');
 });
 
 /* ───────────────── the updates strip ───────────────── */

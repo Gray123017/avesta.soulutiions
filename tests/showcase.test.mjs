@@ -100,7 +100,7 @@ test('THE ONE THAT MATTERS: with the script never running, every word is still o
   const {w, d} = await boot({run: false});
 
   const hero = d.querySelector('.hero');
-  assert.ok(hero.textContent.includes('A little support'), 'the headline has to be in the markup, not written by the script');
+  assert.ok(hero.textContent.includes('Which one are you'), 'the headline has to be in the markup, not written by the script');
   assert.ok(d.querySelector('main').textContent.length > 600);
 
   // Nothing in the markup may start invisible.
@@ -175,9 +175,11 @@ test('a browser with no IntersectionObserver shows everything at once', async ()
 test('the animated headline still reads as one sentence to a screen reader', async () => {
   const {w, d} = await boot();
   const h1 = d.querySelector('.hero h1');
-  assert.match(h1.textContent.replace(/\s+/g, ' ').trim(), /^A little support\.\s*A lot of possibility\.$/,
+  assert.match(h1.textContent.replace(/\s+/g, ' ').trim(), /^Which one are you\?$/,
     'splitting the headline into animated pieces must not change what is read out');
-  assert.ok(h1.querySelectorAll('.av-word').length >= 6, 'the headline should be split into animatable words');
+  /* Four words since the route-first hero landed, down from six. The count is
+   * here to prove the headline really was split, not to pin a length. */
+  assert.ok(h1.querySelectorAll('.av-word').length >= 4, 'the headline should be split into animatable words');
   for (const word of h1.querySelectorAll('.av-word')) {
     assert.equal(word.getAttribute('aria-hidden'), null, 'the words are the text itself, so they must stay readable');
   }

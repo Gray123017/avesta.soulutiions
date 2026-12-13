@@ -5697,6 +5697,43 @@ function avCategoryRender() {
   });
 
   avCategoryRememberHomes();
+  avCategoryPreselectFromUrl();
+}
+
+/* The route-first home page sends the category the applicant already chose,
+ * as ?cat=<key>. Opening the form on their own document list is the whole
+ * promise of that page: "pick yours and you will see your list before you
+ * start". apply.php has already checked the value against the real category
+ * list, and it is checked again here before it is used, because a query
+ * string is not evidence of anything.
+ *
+ * It only ever preselects. It never submits, and it never overrides a choice
+ * the applicant has already made in this session — somebody who came back to
+ * change their mind should not have it changed back under them. */
+function avCategoryPreselectFromUrl() {
+  if (window.avCategorySelected) return;
+  var cfg = avCategoryConfig();
+  if (!cfg || !cfg.categories) return;
+
+  var key = '';
+  try {
+    key = new URLSearchParams(window.location.search).get('cat') || '';
+  } catch (e) {
+    return;                      // no URLSearchParams: leave the form as it is
+  }
+  if (!key || !Object.prototype.hasOwnProperty.call(cfg.categories, key)) return;
+
+  /* Walk the radios and compare values rather than building a selector:
+   * CSS.escape is missing from older Android WebViews, which is exactly the
+   * browser this site has to work on. */
+  var radios = document.getElementsByName('applicant_category');
+  for (var i = 0; i < radios.length; i++) {
+    if (radios[i].value === key) {
+      radios[i].checked = true;
+      avCategoryChoose(key);
+      return;
+    }
+  }
 }
 
 /* Changing your mind, with the one warning that matters.
