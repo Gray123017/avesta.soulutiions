@@ -35,8 +35,12 @@ function renderRouteCards() {
   const rStart = app.indexOf('const ROUTES = [');
   assert.ok(rStart !== -1, 'the ROUTES table has been renamed or removed');
   const rEnd = app.indexOf('\n];', rStart) + 3;
-  const fStart = app.indexOf('function routeCards(){', rStart);
-  assert.ok(fStart !== -1, 'routeCards has been renamed or removed');
+  /* Matched without its parameter list: routeCards gained a heading-level
+     argument on 13 December when the cards started appearing inside sections
+     that have an h2 of their own, and pinning the old empty-parens signature
+     here broke four tests that had nothing to do with the change. */
+  const fStart = app.search(/function routeCards\s*\(/);
+  assert.ok(fStart !== -1 && fStart > rStart, 'routeCards has been renamed or removed');
   const fEnd = app.indexOf('\n}', fStart) + 2;
   // eslint-disable-next-line no-new-func
   return new Function(app.slice(rStart, rEnd) + app.slice(fStart, fEnd)
