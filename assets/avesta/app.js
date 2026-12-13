@@ -74,7 +74,17 @@ function currentRoute(){return '/'+(new URLSearchParams(location.search).get('pa
 function hostedURL(path){
  const u=new URL(path,location.origin);
  const legacy={'/apply':'/apply.php','/portal':'/login.php','/rates':'/legal.php?p=rates','/privacy':'/legal.php?p=privacy','/terms':'/legal.php?p=terms','/complaints':'/legal.php?p=complaints'};
- if(legacy[u.pathname])return legacy[u.pathname];
+ if(legacy[u.pathname]){
+  /* Carry the query and the hash across. This used to return the bare
+     mapped path, which silently dropped both: the route-first home page
+     links to /apply?cat=<category> so the form can open on the applicant's
+     own document list, and every one of those links arrived as a plain
+     /apply.php with the choice thrown away. Keys the target already has
+     win, so a crafted ?p= cannot rewrite /rates into another legal page. */
+  const t=new URL(legacy[u.pathname],location.origin);
+  u.searchParams.forEach((v,k)=>{if(!t.searchParams.has(k))t.searchParams.set(k,v);});
+  return t.pathname+t.search+u.hash;
+ }
  if(pageTitles[u.pathname])return '/index.php'+(u.pathname==='/'?'':'?page='+encodeURIComponent(u.pathname.slice(1)))+u.hash;
  return path;
 }
@@ -94,10 +104,66 @@ function shell(){
  $('#mobile-nav').hidden=true;$('.menu-toggle').setAttribute('aria-expanded','false');
  $('#subnav').innerHTML=lendingPaths.includes(route)?`<nav class="subnav" aria-label="Lending navigation"><div class="wrap">${[['/lending','Overview'],['/how-it-works','How it works'],['/calculator','Loan calculator'],['/currency','Currency converter'],['/apply','Apply now']].map(([p,label])=>`<a href="${p}" class="${route===p?'active':''}" ${route===p?'aria-current="page"':''}>${label}</a>`).join('')}</div></nav>`:'';
 }
+/* The three ways to borrow, as the home page says them.
+ *
+ * The documents here are the human labels from categories.json's
+ * documentLabels, and tests/home-routes.test.mjs fails the build if this
+ * table and that file ever disagree. They are written out rather than
+ * fetched so they are in the prerendered HTML: an applicant on an expensive
+ * phone connection should see their own list without waiting for a second
+ * request, and a search engine should be able to read it.
+ *
+ * `key` is the category the application will preselect. Nothing here may
+ * name a category that categories.json does not have. */
+const ROUTES = [
+  {
+    key: 'company_employee',
+    n: '01',
+    featured: true,
+    title: 'My employer is signed up with Avesta',
+    blurb: 'Repayments come off your salary before you are paid. Nothing to remember, nothing to transfer.',
+    docs: ['NRC, front', 'NRC, back', 'Your latest payslip'],
+    note: 'No security taken, and no bank statement — your employer confirms the job and deducts at payroll.'
+  },
+  {
+    key: 'employed',
+    n: '02',
+    featured: false,
+    title: 'I have a job, my employer is not',
+    blurb: 'You are formally employed and can show it. You repay Avesta directly, by cash, transfer or mobile money.',
+    docs: ['NRC, front', 'NRC, back', 'Your latest payslip', 'Bank statement, 3 months'],
+    note: 'No security required.'
+  },
+  {
+    key: 'self_employed',
+    n: '03',
+    featured: false,
+    title: 'I work for myself',
+    blurb: 'No payslip to show, so you qualify on what you can put up instead.',
+    docs: ['NRC, front', 'NRC, back', 'Bank statement, 3 months'],
+    note: 'Security required: at least one item, with a description or a photograph.'
+  }
+];
+
+function routeCards(){
+  return ROUTES.map(r => `<article class="route-card${r.featured ? ' featured' : ''}" data-route="${r.key}">`
+    + `<div class="route-top"><span>Route ${r.n}</span></div>`
+    + `<h2>${r.title}</h2>`
+    + `<p class="route-blurb">${r.blurb}</p>`
+    + `<div class="route-docs-label">Bring</div>`
+    + `<ul class="route-docs">${r.docs.map(d => `<li>${d}</li>`).join('')}</ul>`
+    + `<p class="route-note">${r.note}</p>`
+    + `<a class="route-start" href="/apply?cat=${r.key}">Start this route</a>`
+    + `</article>`).join('');
+}
+
 function home(){return `
-<section class="hero" data-backdrop="home"><div class="wrap"><div class="hero-grid">
- <div class="hero-copy"><div class="eyebrow">Ndola roots. Zambia-wide reach.</div><h1>A little support.<br><em>A lot of possibility.</em></h1><p>Finance when you need it. Technology that keeps you moving. Avesta brings straightforward lending and practical IT support to people and businesses across Zambia.</p><div class="actions"><a class="button secondary" href="/lending">Explore our loans</a><a class="link" href="/it">Find IT support</a></div><p class="hero-note"><span></span> One company. Two ways to help you get going.</p></div>
- <div><article class="choice-card"><div class="choice-top"><span>Avesta Lending</span><span class="card-number">01</span></div><h2><a href="/lending">Your next step, funded.</a></h2><p>Short-term finance with the amount, interest and repayments clearly explained.</p><ul class="choice-links"><li><a href="/apply">Apply for a loan</a></li><li><a href="/calculator">Loan calculator</a></li><li><a href="/how-it-works">How lending works</a></li><li><a href="/currency">Currency converter</a></li></ul><div class="choice-bottom"><span>1–8 week terms · ZMW</span><a href="/lending"><strong>Explore lending</strong></a></div></article><article class="choice-card tech"><div class="choice-top"><span>Avesta Consulting</span><span class="card-number">02</span></div><h2><a href="/it">Get back to working.</a></h2><p>Repairs, networks, websites and security. Practical support for the technology you rely on.</p><ul class="choice-links"><li><a href="/it#services">All IT services</a></li><li><a href="/it#help">Try the help guide</a></li><li><a href="/it#enquiry">Request support</a></li><li><a href="/downloads.php">G.I.T software</a></li></ul><div class="choice-bottom"><span>Remote &amp; on-site</span><a href="/it"><strong>Explore IT services</strong></a></div></article></div><div class="trust-row"><div><strong>Clear</strong> Terms and costs up front</div><div><strong>Local</strong> Head office in Kansenshi, Ndola</div><div><strong>Flexible</strong> Support that fits your needs</div></div></div></section>
+<section class="hero" data-backdrop="home"><div class="wrap"><div class="hero-grid stacked">
+ <div class="hero-copy"><div class="eyebrow">Three ways to borrow</div><h1>Which one are you?</h1><p>Each route asks for different papers. Pick yours and you will see your list before you start, so nobody makes the trip twice.</p></div>
+ <div class="route-grid">${routeCards()}</div>
+ <div class="route-foot"><p class="route-cost">Not sure what it costs? <a href="/calculator">Work it out on the calculator</a> — 15% for one week up to 55% for eight, flat, never compounded.</p><p class="route-honest">Starting a route is not approval. A person at Avesta reads every application.</p></div>
+ <div class="trust-row"><div><strong>Clear</strong> Terms and costs up front</div><div><strong>Local</strong> Head office in Kansenshi, Ndola</div><div><strong>Flexible</strong> Support that fits your needs</div></div></div></section>
+<section class="arm-band"><div class="wrap"><div class="arm-inner"><div><div class="eyebrow">Also from Avesta</div><p>IT support for homes and businesses — repairs, networks and Wi-Fi, CCTV, websites, cybersecurity, training.</p></div><a class="button ghost" href="/it">Explore IT services</a></div></div></section>
 <section class="section" data-hometab="About"><div class="wrap"><div class="art-band">${
  artFigure('sculpture','A sculpted letter A in Avesta green with a brushed gold band across it, standing on pale stone',1120,896,
    {badge:artBadge('Flat interest from',lowestRate()+'%'),eager:true})

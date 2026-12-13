@@ -32,6 +32,15 @@
   .mobile-nav a { min-height: 46px; display: flex; align-items: center; }
   .subnav .wrap { width: min(100% - 28px,1184px); }
   .hero-grid { grid-template-columns: minmax(0,1fr); gap: 36px; padding: 52px 0 44px; }
+  /* The route cards stack. This rule has to live here and not in styles.css:
+     responsive.css loads last, so a one-column rule written there is
+     overruled and silently does nothing. */
+  .route-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  .route-card { padding: 18px 18px; }
+  .route-card h2 { font-size: 1.32rem; }
+  .route-foot { gap: 10px; }
+  .arm-inner { flex-direction: column; align-items: flex-start; gap: 14px; }
+  .arm-inner .button.ghost { width: 100%; }
   .steps-grid,.assistant-layout,.about-block,.contact-office,.calculator-layout,.two-col { grid-template-columns: minmax(0,1fr); }
   .card-grid { grid-template-columns: minmax(0,1fr); }
   .about-block,.assistant-layout { gap: 34px; }

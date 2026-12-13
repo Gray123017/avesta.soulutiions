@@ -93,6 +93,45 @@ p{color:var(--muted)}
 .actions{display:flex;gap:14px;flex-wrap:wrap;margin-top:30px;align-items:center}
 .hero-note{font-size:.85rem;margin-top:25px!important;display:flex;gap:12px;align-items:center}
 .hero-note span{width:23px;height:1px;background:var(--gold)}
+/* The route-first home hero. The lending and IT pages keep the two-column
+   .hero-grid; only the home page stacks, so the change is a modifier and not
+   a rewrite of the shared rule. */
+.hero-grid.stacked{grid-template-columns:minmax(0,1fr);gap:30px;align-items:start;padding:54px 0 44px}
+.hero-grid.stacked .hero-copy>p{margin-top:18px;max-width:620px}
+.hero-grid.stacked .eyebrow{margin-bottom:14px}
+.route-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.route-card{border-radius:14px;padding:22px 24px;background:#fff;border:1px solid var(--line);display:flex;flex-direction:column}
+.route-card.featured{background:var(--green);color:#fff;border-color:var(--green)}
+.route-top span{font-size:.73rem;letter-spacing:.14em;font-weight:700;text-transform:uppercase;color:var(--golddeep)}
+.route-card.featured .route-top span{color:var(--goldlight)}
+.route-card h2{font-family:Fraunces,Georgia,serif;font-weight:500;font-size:1.6rem;line-height:1.16;margin:9px 0 7px;color:var(--green)}
+.route-card.featured h2{color:#fff}
+.route-blurb{font-size:.9rem;line-height:1.55;color:var(--muted);margin-bottom:14px}
+.route-card.featured .route-blurb{color:#d0dfd6}
+.route-docs-label{font-size:.72rem;letter-spacing:.1em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:7px}
+.route-card.featured .route-docs-label{color:#bfd1c7}
+.route-docs{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.route-docs li{font-size:.76rem;font-weight:650;padding:5px 11px;border-radius:999px;background:#eef3f0;color:var(--green)}
+.route-card.featured .route-docs li{background:#ffffff1f;color:#fff}
+.route-note{font-size:.83rem;line-height:1.5;color:var(--muted);margin-bottom:16px}
+.route-card.featured .route-note{color:#bfd1c7}
+.route-start{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:48px;padding:11px 18px;border-radius:8px;background:var(--green);color:#fff;font-size:.93rem;font-weight:700}
+.route-card.featured .route-start{background:var(--gold);color:var(--ink)}
+.route-start:hover{box-shadow:0 0 0 2px var(--gold)}
+.route-card.featured .route-start:hover{box-shadow:0 0 0 2px #fff}
+/* Stacked and left-aligned, not justified apart. Pushed to the right it sat
+   underneath the floating assistant launcher, which is fixed to the bottom
+   right — and the one line on this page that must always be readable is the
+   one saying a route is not an approval. */
+.route-foot{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:8px;align-items:flex-start}
+.route-cost{font-size:.9rem;color:var(--muted);max-width:640px}
+.route-honest{font-size:.86rem;color:var(--golddeep);font-weight:650;max-width:640px}
+.arm-band{background:var(--green);color:#fff;padding:22px 0}
+.arm-inner{display:flex;gap:28px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.arm-band .eyebrow{color:var(--goldlight);margin-bottom:6px}
+.arm-inner p{font-size:.95rem;color:#d0dfd6;max-width:640px}
+.button.ghost{background:transparent;border:1px solid var(--goldlight);color:var(--goldlight)}
+.button.ghost:hover{background:#ffffff14}
 .choice-card{border-radius:12px;padding:28px 30px;display:block;background:var(--green);color:#fff;position:relative}
 .choice-card:hover{box-shadow:0 0 0 2px var(--gold)}
 .choice-card+.choice-card{margin-top:16px}
