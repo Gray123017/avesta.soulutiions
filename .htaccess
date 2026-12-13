@@ -85,6 +85,59 @@
 # with itself in search results. PHP reads the file regardless of this rule.
 RedirectMatch 404 ^/(scripts|\.github|tests|desktop|\.git|prerendered)(/|$)
 
+# ── The pretty URLs ───────────────────────────────────────────────────────────
+# The site has two names for every page. app.js talks in /rates, /apply and
+# /calculator; the server has legal.php, apply.php and index.php?page=…
+# hostedURL() translates between them in the browser and build-prerender.mjs
+# bakes the translation into the committed HTML, so every link the site emits
+# already points at a real file. Nothing here is needed for the site to work.
+#
+# It is needed the moment a person types one, or forwards one to somebody. Up
+# to 13 December 2026 avesta.solutions/rates returned 404 — the page a
+# borrower is most likely to be sent, and the one that has to be reachable for
+# the rate disclosure to mean anything. So did /apply, /calculator and /it.
+#
+# tests/pretty-urls.test.mjs reads hostedURL()'s own map and index.php's
+# $av_routes and fails the build if a route is added to either without a rule
+# here. It also fails on the two tempting edits: a single catch-all, which
+# would swallow asset requests, and QSA on the legal rules, which would let
+# /rates?p=terms serve the terms page at the rates URL.
+#
+# THE GUARD IS NOT DECORATION. Without <IfModule>, a host that lacks
+# mod_rewrite answers 500 for every request on the site, not just these paths.
+# RewriteEngine needs AllowOverride FileInfo, which this host grants — proved
+# by RedirectMatch above and the Header lines below, which need the same and
+# are both working in production.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+
+  # Real files to real files. No query string in the substitution, so Apache
+  # passes the incoming one through: /apply?cat=employed has to arrive at
+  # apply.php with the category intact or the applicant loses their route.
+  RewriteRule ^apply/?$  /apply.php [L]
+  RewriteRule ^portal/?$ /login.php [L]
+
+  # The four legal pages are one file told apart by ?p=. The substitution
+  # carries its own query, which makes Apache DISCARD the incoming one — that
+  # is the behaviour we want and why there is no QSA here. With it,
+  # /rates?p=privacy would serve the privacy page under the rates URL.
+  RewriteRule ^rates/?$       /legal.php?p=rates [L]
+  RewriteRule ^privacy/?$     /legal.php?p=privacy [L]
+  RewriteRule ^terms/?$       /legal.php?p=terms [L]
+  RewriteRule ^complaints/?$  /legal.php?p=complaints [L]
+
+  # The single-page app's own pages. The value is written out rather than
+  # captured from the URL: index.php checks it against $av_routes anyway, but
+  # a literal cannot be the thing that gets a crafted value past a later edit.
+  RewriteRule ^lending/?$       /index.php?page=lending [L]
+  RewriteRule ^it/?$            /index.php?page=it [L]
+  RewriteRule ^calculator/?$    /index.php?page=calculator [L]
+  RewriteRule ^how-it-works/?$  /index.php?page=how-it-works [L]
+  RewriteRule ^currency/?$      /index.php?page=currency [L]
+  RewriteRule ^about/?$         /index.php?page=about [L]
+  RewriteRule ^contact/?$       /index.php?page=contact [L]
+</IfModule>
+
 # Compression. Pages are ~373 KB of text and compress to ~92 KB — the single
 # biggest thing you can do for someone on a mobile bundle.
 <IfModule mod_deflate.c>
