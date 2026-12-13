@@ -40,14 +40,34 @@ Redeploy button on the GIT page in hPanel.
 
 AFTER A DEPLOY, CHECK
 
+  node scripts/check-live.mjs
+
+That runs the whole list below against the live site and exits non-zero if
+anything is wrong. Run it every time. It is the only check that sees
+.htaccess at all: the PHP built-in server the CI guards use ignores
+.htaccess completely, so the rewrite rules, the data-file denies and the
+documents/ rule are invisible to every other test in this repository. That
+gap hid thirteen 404s - every pretty URL on the site - until 13 December
+2026, with 611 tests passing the whole time.
+
+What it checks, if you would rather do it by hand:
+
   https://avesta.solutions/                 loads (200)
   https://avesta.solutions/loans.php        loads (200)
-  https://avesta.solutions/it.php           redirects to /index.php?page=it
+  https://avesta.solutions/rates            loads, and is the rates page
+  https://avesta.solutions/apply?cat=employed
+                                            bounces to login with the
+                                            category still in ?next=
+  https://avesta.solutions/rates?p=privacy  MUST still be the rates page
   https://avesta.solutions/documents/       MUST return 403 or 404
 
-The last one matters most. documents/.htaccess is the only thing standing
-between applicants' NRC scans and anyone who guesses the URL, and it is a
-tracked file, so a bad commit can remove it.
+The documents one matters most. documents/.htaccess is the only thing
+standing between applicants' NRC scans and anyone who guesses the URL, and
+it is a tracked file, so a bad commit can remove it.
+
+If a check fails straight after a deploy, revert the merge and let
+Hostinger pull again before investigating. The site is live and people's
+loan applications are behind it; debugging comes second.
 
 Then sign in as an administrator and confirm users, applications and IT
 enquiries are still listed.
@@ -59,7 +79,15 @@ WhatsApp API credential is shipped in this repository. Confirm PHP upload
 limits in hPanel after .user.ini has had time to apply.
 
 Default company email: info@avesta.solutions
-Domain: https://avesta.solutions/  (www has no DNS record)
+Domain: https://avesta.solutions/
+
+www.avesta.solutions resolves since 12 December 2026 (ALIAS to
+avesta.solutions.cdn.hstgr.net) and HTTPS is forced on both. The SSL
+certificate was issued while www did not resolve, so it does not yet cover
+www and https://www. still warns. Reissuing it (hPanel > SSL, or
+hosting_ssl_install) should pick www up now that it resolves - but a failed
+reinstall can leave the site with no HTTPS at all, so do it deliberately
+and check immediately afterwards, not in passing.
 
 BACKUPS
 
