@@ -1916,7 +1916,12 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
     <!-- Rate preview -->
     <div class="rate-preview">
       <h2>Our Interest Rates</h2>
-      <p>Simple, transparent rates — no hidden fees</p>
+      <!-- "no hidden fees" was the old line. The rates below are not the
+           whole of what can be owed: falling behind brings a late charge,
+           published alongside them. Saying there are no hidden fees invites
+           the reading that the figure on the pill is the most you can ever
+           pay, which is not true for anyone who is late. -->
+      <p>Flat interest, applied once and never compounded. Late charges apply if you fall behind, and they are published with the rates.</p>
       <div class="rate-pills">
         <div class="rate-pill" onclick="showTab('calc')">
           <div class="rp-week">1 Week</div>
@@ -1990,14 +1995,17 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
       <div class="center">
         <div class="section-tag">Simple Process</div>
         <h2 class="section-title">How It Works</h2>
-        <p class="section-sub">Get your loan in three easy steps — no complicated paperwork, no hidden fees.</p>
+        <p class="section-sub">Three steps. What you bring depends on your situation, and a person at Avesta reads every application before any decision is made.</p>
       </div>
 
-      <div class="how-illo">
-        <img src="images/how-it-works.webp" alt="" aria-hidden="true"
-             width="1100" height="619" loading="lazy" decoding="async"
-             onerror="this.parentNode.style.display='none'">
-      </div>
+      <!-- The illustration that used to sit here was a cartoon of hands
+           fanning banknotes into a phone, and the notes carried dollar signs
+           on a lender that writes every figure in kwacha. tests/home-chrome
+           already records fanning banknotes as a look this site decided
+           against: it is a poor one for any lender and a worse one while the
+           money-lender's licence is still outstanding. The file stays in the
+           repository - check-build.mjs requires it and the decision is easy
+           to reverse - but nothing renders it. -->
 
       <div class="steps">
         <div class="step">
@@ -2029,7 +2037,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
         <div class="feat"><div class="feat-icon">⚡</div><div class="feat-text"><h4>Quick Disbursement</h4><p>Funds released promptly after agreement signing — cash, bank transfer, or mobile money.</p></div></div>
         <div class="feat"><div class="feat-icon">📋</div><div class="feat-text"><h4>Flexible Repayments</h4><p>Choose weekly, bi-weekly, monthly or lump-sum repayment plans that suit your cash flow.</p></div></div>
         <div class="feat"><div class="feat-icon">🔒</div><div class="feat-text"><h4>Secured Agreement</h4><p>All loans are backed by a formal legal agreement signed by both parties for your protection.</p></div></div>
-        <div class="feat"><div class="feat-icon">💰</div><div class="feat-text"><h4>Transparent Rates</h4><p>Clear interest rates — 15% for 1 week up to 30% for 4 weeks. No hidden charges.</p></div></div>
+        <div class="feat"><div class="feat-icon">💰</div><div class="feat-text"><h4>Transparent Rates</h4><p>Every term is published, flat and applied once — never compounded. The late charges are published beside them.</p></div></div>
         <div class="feat"><div class="feat-icon">🤝</div><div class="feat-text"><h4>Collateral Accepted</h4><p>Secure your loan with personal assets — giving you access to better terms and higher amounts.</p></div></div>
         <div class="feat"><div class="feat-icon">📱</div><div class="feat-text"><h4>Multiple Payment Methods</h4><p>Receive &amp; repay via Cash, Airtel Money, MTN MoMo, Zamtel, ZANACO, FNB, Stanbic and more.</p></div></div>
       </div>
@@ -3313,7 +3321,7 @@ html[data-site="it"] .office-back:hover{background:rgba(91,155,255,.22);border-c
       <div class="about-value">
         <div class="av-icon">🤝</div>
         <h3>Trust &amp; Integrity</h3>
-        <p><span data-copy data-lending="Every loan agreement is clear and honest. No hidden charges, no surprise fees. We believe in building long-term relationships based on trust." data-it="You are told what a job needs and what it costs before work starts. No surprise call-out fees, and no selling you hardware you do not need.">Every loan agreement is clear and honest. No hidden charges, no surprise fees. We believe in building long-term relationships based on trust.</span></p>
+        <p><span data-copy data-lending="Every loan agreement states the amount, the interest, the repayment dates and any security before you sign it, and the late charges are set out in the same document." data-it="You are told what a job needs and what it costs before work starts. No surprise call-out fees, and no selling you hardware you do not need.">Every loan agreement is clear and honest. No hidden charges, no surprise fees. We believe in building long-term relationships based on trust.</span></p>
       </div>
       <div class="about-value">
         <div class="av-icon">⚡</div>
