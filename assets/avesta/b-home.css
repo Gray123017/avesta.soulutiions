@@ -595,6 +595,60 @@ dialog h3{margin:28px 0 14px}
 /* G.I.T assistant mark: readable label and decorative vector icon. */
 .chat-launch{display:inline-flex;align-items:center;gap:10px;padding:10px 16px;max-width:calc(100vw - 32px)}
 .git-assistant-logo{display:block;flex-shrink:0;object-fit:contain}
+
+/* The Ask G.I.T icon, turning over in 3D.
+ *
+ * CSS and not av3d.js, deliberately. The Three.js bundle is 134 KB gzipped —
+ * more than a whole page of this site — and build-3d.mjs only accepts that
+ * cost on the IT page because the canvas loads when it scrolls into view and
+ * never for a visitor saving data. This button is on every public page,
+ * above the fold, always. A 32px icon does not get to be the heaviest thing
+ * on the page. tests/assistant-icon.test.mjs keeps it that way.
+ *
+ * Two faces on one card: the G.I.T bubble, and three dots. It rests on each
+ * face for about four seconds and takes under one to turn, so the corner of
+ * the page is still most of the time. */
+.git-3d{display:block;flex-shrink:0;width:32px;height:32px;perspective:120px}
+.git-3d-inner{position:relative;display:block;width:100%;height:100%;transform-style:preserve-3d}
+.git-3d-face{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:contain;backface-visibility:hidden}
+/* Pushed apart so the card has a front, a back and 3px of something in
+   between. Without the gap the two faces occupy one plane and the icon is
+   a sticker, not an object. */
+.git-3d-face.front{transform:translateZ(1.5px)}
+.git-3d-face.back{transform:rotateY(180deg) translateZ(1.5px)}
+/* The edge. A flat card is invisible seen exactly side-on, and no tilt can
+   avoid that: turning the front to the back moves the face's normal from
+   pointing at the viewer to pointing away, and every continuous path
+   between those two passes through side-on. So the icon blinked out once
+   per turn. This is the card's thickness — side-on to the viewer for most
+   of the rotation, face-on at the moment the two faces vanish. */
+.git-3d-edge{position:absolute;top:1px;bottom:1px;left:50%;width:3px;margin-left:-1.5px;
+  border-radius:2px;background:var(--gold,#D98E3B);transform:rotateY(90deg)}
+
+@media (prefers-reduced-motion: no-preference){
+  .git-3d-inner{animation:git-3d-spin 9s cubic-bezier(.65,0,.35,1) infinite}
+  /* A deliberate turn when somebody reaches for it. */
+  .chat-launch:hover .git-3d-inner,
+  .chat-launch:focus-visible .git-3d-inner{animation-duration:2.4s}
+  /* Once the panel is open the icon has made its point, and the person is
+     reading an answer. Anything still moving beside it is noise. */
+  .chat-launch[aria-expanded="true"] .git-3d-inner{animation:none}
+}
+
+/* The tilt at each quarter-turn is not decoration. A face with no thickness
+   is invisible edge-on, so a pure rotateY makes the icon blink out of
+   existence halfway through every turn — at 32px that reads as a glitch,
+   not as a card. Fourteen degrees off the axis keeps a sliver facing the
+   viewer the whole way round, and tumbles rather than flips.
+   The tilt returns to zero at 0/180/360, which is where the faces' own
+   rotateY(180deg) has to cancel exactly or the back lands crooked. */
+@keyframes git-3d-spin{
+  0%,42%   {transform:rotateX(0)       rotateY(0)}
+  46%      {transform:rotateX(-14deg)  rotateY(90deg)}
+  50%,92%  {transform:rotateX(0)       rotateY(180deg)}
+  96%      {transform:rotateX(14deg)   rotateY(270deg)}
+  100%     {transform:rotateX(0)       rotateY(360deg)}
+}
 .chat-brand{display:flex;align-items:center;gap:12px;min-width:0}
 .chat-brand>div{min-width:0;overflow-wrap:anywhere}
 .chat-header>button{flex-shrink:0}
