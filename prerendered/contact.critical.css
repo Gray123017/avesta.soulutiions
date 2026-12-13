@@ -62,7 +62,20 @@ p { color: var(--muted); }
 .office-address .eyebrow { color: var(--goldlight); }
 .chat-launch { position: fixed; right: 22px; bottom: 22px; z-index: 70; box-shadow: rgba(22, 62, 51, 0.2) 0px 6px 24px; }
 .chat-launch { display: inline-flex; align-items: center; gap: 10px; padding: 10px 16px; max-width: calc(-32px + 100vw); }
-.git-assistant-logo { display: block; flex-shrink: 0; object-fit: contain; }
+.git-3d { display: block; flex-shrink: 0; width: 32px; height: 32px; perspective: 120px; }
+.git-3d-inner { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+.git-3d-face { position: absolute; inset: 0px; display: block; width: 100%; height: 100%; object-fit: contain; backface-visibility: hidden; }
+.git-3d-face.front { transform: translateZ(1.5px); }
+.git-3d-face.back { transform: rotateY(180deg) translateZ(1.5px); }
+.git-3d-edge { position: absolute; top: 1px; bottom: 1px; left: 50%; width: 3px; margin-left: -1.5px; border-radius: 2px; background: var(--gold,#D98E3B); transform: rotateY(90deg); }
+@media (prefers-reduced-motion: no-preference){.git-3d-inner { animation: 9s cubic-bezier(0.65, 0, 0.35, 1) 0s infinite normal none running git-3d-spin; }.chat-launch:hover .git-3d-inner, .chat-launch:focus-visible .git-3d-inner { animation-duration: 2.4s; }}
+@keyframes git-3d-spin { 
+  0%, 42% { transform: rotateX(0deg) rotateY(0deg); }
+  46% { transform: rotateX(-14deg) rotateY(90deg); }
+  50%, 92% { transform: rotateX(0deg) rotateY(180deg); }
+  96% { transform: rotateX(14deg) rotateY(270deg); }
+  100% { transform: rotateX(0deg) rotateY(360deg); }
+}
 .footer-bottom nav a, .footer-bottom a, .footer-grid a, .office-address a, .contact-grid a, .contact-office a { display: inline-flex; align-items: center; min-height: 24px; }
 html[data-site="it"] .service-tabs [role="tab"][aria-selected="true"], .service-tabs [role="tab"][aria-selected="true"].tech { background: var(--green); }
 .service-tabs [role="tab"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
