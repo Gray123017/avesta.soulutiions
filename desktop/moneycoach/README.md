@@ -41,10 +41,10 @@ npm run dist:linux       # .deb + .rpm  (needs rpm and fakeroot)
 npm run dist:win         # Windows installer (run on Windows)
 # On Linux without Wine: build dist/win-unpacked, then use the NSIS fallback
 npx electron-builder --win dir --x64 --publish never
-makensis -DVERSION=1.0.1 build/installer.nsi
+makensis -DVERSION=1.0.1 build/makensis-fallback.nsi
 ```
 
-On Windows, `npm run dist:win` builds the installer with electron-builder (this is what the workflow does). `build/installer.nsi` is a fallback for building the Windows installer on Linux without Wine.
+On Windows, `npm run dist:win` builds the installer with electron-builder (this is what the workflow does). `build/makensis-fallback.nsi` is a fallback for building the Windows installer on Linux without Wine.
 
 ## Layout
 

@@ -1,5 +1,7 @@
-; build/installer.nsi — Windows 64-bit installer for Avesta MoneyCoach
-; Built with makensis directly (no Wine needed): makensis -DVERSION=1.0.0 build/installer.nsi
+; build/makensis-fallback.nsi — Windows 64-bit installer for Avesta MoneyCoach, built on Linux
+; Not named installer.nsi on purpose: electron-builder treats a file with that name
+; as a custom script for its own NSIS build and the Windows CI build then fails.
+; Built with makensis directly (no Wine needed): makensis -DVERSION=1.0.1 build/makensis-fallback.nsi
 Unicode true
 SetCompressor /SOLID lzma
 RequestExecutionLevel user
