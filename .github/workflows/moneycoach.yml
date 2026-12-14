@@ -1,0 +1,103 @@
+name: MoneyCoach desktop packages
+
+# Builds the Windows installer on a real Windows machine and the Linux .deb
+# and .rpm on Ubuntu whenever desktop/moneycoach changes. To publish, run it
+# from the Actions tab with "Publish a release" ticked: the installers then go
+# to the Releases page as moneycoach-v<version>. The installers never go into
+# Git itself; each one is about 100 MB and GitHub refuses files over 100 MiB.
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish a GitHub Release with the installers
+        type: boolean
+        default: false
+  pull_request:
+    paths:
+      - 'desktop/moneycoach/**'
+      - '.github/workflows/moneycoach.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'desktop/moneycoach/**'
+      - '.github/workflows/moneycoach.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build ${{ matrix.artifact }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-24.04
+            script: dist:linux
+            artifact: linux-x64
+          - os: windows-2025
+            script: dist:win
+            artifact: windows-x64
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: desktop/moneycoach
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: desktop/moneycoach/package-lock.json
+      - name: Tools for the Linux packages
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y rpm fakeroot
+      - run: npm ci
+      - run: npm test
+      - run: npm run ${{ matrix.script }}
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+      - uses: actions/upload-artifact@v4
+        with:
+          name: moneycoach-${{ matrix.artifact }}
+          path: |
+            desktop/moneycoach/dist/*.deb
+            desktop/moneycoach/dist/*.rpm
+            desktop/moneycoach/dist/*.exe
+          if-no-files-found: error
+          retention-days: 30
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name == 'workflow_dispatch' && inputs.publish
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: moneycoach-*
+          path: out
+          merge-multiple: true
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          version=$(node -p "require('./desktop/moneycoach/package.json').version")
+          tag="moneycoach-v$version"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "::error::Release $tag already exists. Raise the version in desktop/moneycoach/package.json first."
+            exit 1
+          fi
+          cd out
+          sha256sum *.exe *.deb *.rpm > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          gh release create "$tag" *.exe *.deb *.rpm SHA256SUMS.txt \
+            --title "Avesta MoneyCoach $version" \
+            --notes-file ../desktop/moneycoach/RELEASE_NOTES.md \
+            --target "$GITHUB_SHA" \
+            --latest=false

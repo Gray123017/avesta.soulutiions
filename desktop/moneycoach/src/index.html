@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Avesta MoneyCoach</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 48 48" aria-hidden="true">
+          <circle cx="24" cy="24" r="22" fill="#D98E3B" />
+          <circle cx="24" cy="24" r="17" fill="none" stroke="#0F2E2A" stroke-width="2" opacity=".35" />
+          <path d="M14 31 L21 22 L27 27 L35 15" fill="none" stroke="#0F2E2A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M30 15 H35 V20" fill="none" stroke="#0F2E2A" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <div class="brand-name">MoneyCoach</div>
+          <div class="brand-sub">by Avesta</div>
+        </div>
+      </div>
+      <nav id="nav"></nav>
+      <div class="side-foot">
+        <div class="side-promo" id="sidePromo"></div>
+        <div class="side-note">Analysis, not licensed financial advice.</div>
+      </div>
+    </aside>
+    <main class="main">
+      <header class="topbar">
+        <div>
+          <h1 id="pageTitle">Dashboard</h1>
+          <p id="pageSub" class="sub"></p>
+        </div>
+        <div class="topbar-right">
+          <span id="saveState" class="save-state">Saved</span>
+        </div>
+      </header>
+      <section id="view" class="view"></section>
+    </main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <div id="modal" class="modal hidden" role="dialog" aria-modal="true"></div>
+
+  <script src="engine/util.js"></script>
+  <script src="engine/debt.js"></script>
+  <script src="engine/spending.js"></script>
+  <script src="engine/savings.js"></script>
+  <script src="engine/income.js"></script>
+  <script src="engine/hustle.js"></script>
+  <script src="engine/salary.js"></script>
+  <script src="charts.js"></script>
+  <script src="markdown.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
