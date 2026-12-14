@@ -18,6 +18,15 @@ require_once __DIR__ . '/share-tags.php';
  *                      here. The card asks, rather than pretending.
  *   'in_development' — being written. Says so plainly.
  *
+ * 'server_files' => true moves a product's installers out of Git. The desktop
+ * builds are 90 to 120 MB each and GitHub refuses any file over 100 MiB, so
+ * they are uploaded through hPanel to public_html/downloads/<id>/, where a Git
+ * deploy leaves them alone (and .gitignore keeps them out of commits). The
+ * page then lists what is actually in that folder: one button per platform,
+ * newest file first, and the version on the card read from the file name. An
+ * empty folder shows "On request", never a dead button. See
+ * DEPLOY_TO_HOSTINGER.txt, "Publishing a desktop build".
+ *
  * Nothing here may claim a version, a platform or a feature that does not
  * exist. A test checks every download link against the filesystem.
  */
@@ -48,7 +57,10 @@ $products = [
     'short' => 'Sentinel',
     'icon' => 'AS',
     'badge' => 'Featured',
+    // Server-ready, but kept on request: the builds were made with a company's
+    // own asset records. Publish only a clean build, on purpose.
     'status' => 'on_request',
+    'server_files' => true,
     'description' => 'Inventory operations for teams that need stock, purchasing, orders, requests and reporting in one shared local-network workflow.',
     'meta' => ['WINDOWS X64', 'LOCAL NETWORK', 'OPERATIONS'],
     'features' => [
@@ -63,7 +75,10 @@ $products = [
     'short' => 'Asset Tracker',
     'icon' => 'AT',
     'badge' => 'v1.5.1',
+    // Server-ready, but kept on request until a build without any company's
+    // records is confirmed.
     'status' => 'on_request',
+    'server_files' => true,
     'description' => 'Track computers, printers, networking equipment and other IT assets with searchable records, reporting and backup tools.',
     'meta' => ['WINDOWS', 'INVENTORY', 'REPORTING'],
     'features' => [
@@ -78,7 +93,8 @@ $products = [
     'short' => 'MoneyTrack',
     'icon' => 'MT',
     'badge' => 'v1.2.0',
-    'status' => 'on_request',
+    'status' => 'available',
+    'server_files' => true,
     'description' => 'A personal money tracker in kwacha: income, spending and what is left, kept on your own machine.',
     'meta' => ['WINDOWS X64', 'ZMW', 'PERSONAL FINANCE'],
     'features' => [
@@ -88,12 +104,30 @@ $products = [
     ],
   ],
   [
+    'id' => 'moneycoach',
+    'name' => 'Avesta MoneyCoach',
+    'short' => 'MoneyCoach',
+    'icon' => 'MC',
+    'badge' => 'v1.0.1',
+    'status' => 'available',
+    'server_files' => true,
+    'description' => 'Six money tools in one offline app: debt payoff plans, spending leaks, automatic savings, extra income ideas, side-hustle scoring and salary negotiation scripts.',
+    'meta' => ['WINDOWS X64', 'LINUX .DEB / .RPM', 'PERSONAL FINANCE'],
+    'features' => [
+      'Snowball, avalanche and hybrid debt plans, month by month',
+      'Finds fees, duplicate subscriptions and small repeat buys in a statement',
+      'Salary scripts for a raise, a counter-offer and "no budget"',
+      'Works offline; your data stays on your computer',
+    ],
+  ],
+  [
     'id' => 'subscription-desk',
     'name' => 'Subscription Desk',
     'short' => 'Subscriptions',
     'icon' => 'SD',
     'badge' => 'v1.4.0',
-    'status' => 'on_request',
+    'status' => 'available',
+    'server_files' => true,
     'description' => 'Connects to your Gmail or Outlook mailbox, finds the subscriptions you are paying for, and shows what falls due and when.',
     'meta' => ['WINDOWS X64', 'LINUX .DEB', 'EMAIL'],
     'features' => [
@@ -153,7 +187,10 @@ $products = [
     'short' => 'BizPOS',
     'icon' => 'BP',
     'badge' => 'v1.4.0',
+    // Server-ready, but kept on request: the build carries the client's
+    // business profile. Publish only a build with that removed.
     'status' => 'on_request',
+    'server_files' => true,
     'description' => 'Point of sale for a retail counter, with ZRA item-wise reporting, payment methods, till float and a full activity log. Built for a Zambian trading business.',
     'meta' => ['WINDOWS', 'RETAIL', 'ZRA REPORTING'],
     'features' => [
@@ -171,6 +208,103 @@ const AV_STATUS = [
   'in_development' => ['label' => 'In development', 'tone' => 'soon'],
 ];
 
+/* ── Installers kept on the server ──────────────────────────────────────────
+ * Only these extensions are ever offered, and only from the product's own
+ * folder. Source archives, notes other than README/SHA256SUMS, dotfiles,
+ * symlinks and anything under 1 KB are ignored. */
+const AV_BUILD_ORDER = ['win', 'msi', 'win-portable', 'zip', 'deb', 'rpm', 'appimage', 'apk'];
+const AV_BUILD_NOTES = ['README.txt' => 'Read setup notes', 'SHA256SUMS.txt' => 'Checksums (SHA-256)'];
+
+function av_build_platform(string $file): ?array
+{
+    $f = strtolower($file);
+    if (str_ends_with($f, '.exe')) {
+        return str_contains($f, 'portable') ? ['win-portable', 'Windows portable (.exe)'] : ['win', 'Windows installer (.exe)'];
+    }
+    if (str_ends_with($f, '.msi')) return ['msi', 'Windows installer (.msi)'];
+    if (str_ends_with($f, '.zip')) return ['zip', str_contains($f, 'win') ? 'Windows (.zip)' : 'Zip package'];
+    if (str_ends_with($f, '.deb')) return ['deb', 'Ubuntu, Debian, Kali (.deb)'];
+    if (str_ends_with($f, '.rpm')) return ['rpm', 'Fedora (.rpm)'];
+    if (str_ends_with($f, '.appimage')) return ['appimage', 'Other Linux (AppImage)'];
+    if (str_ends_with($f, '.apk')) return ['apk', 'Android (.apk)'];
+    return null;
+}
+
+/* The product's folder under downloads/, or null. The id is checked against a
+ * strict pattern so no product definition can point outside downloads/. */
+function av_server_dir(array $p, ?string $root = null): ?string
+{
+    $id = (string) ($p['id'] ?? '');
+    if (empty($p['server_files']) || !preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $id)) return null;
+    $dir = ($root ?? __DIR__) . '/downloads/' . $id;
+    return is_dir($dir) && !is_link($dir) ? $dir : null;
+}
+
+function av_server_builds(array $p, ?string $root = null): array
+{
+    static $seen = [];
+    $out = ['builds' => [], 'notes' => []];
+    $dir = av_server_dir($p, $root);
+    if ($dir === null) return $out;
+    if (isset($seen[$dir])) return $seen[$dir];
+
+    $best = [];
+    foreach (scandir($dir) ?: [] as $file) {
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9 ._()+-]*$/', $file)) continue;
+        $path = $dir . '/' . $file;
+        if (is_link($path) || !is_file($path)) continue;
+        $href = '/downloads/' . $p['id'] . '/' . rawurlencode($file);
+        if (isset(AV_BUILD_NOTES[$file])) {
+            $out['notes'][] = ['file' => $file, 'href' => $href, 'label' => AV_BUILD_NOTES[$file]];
+            continue;
+        }
+        if (stripos($file, 'source') !== false) continue;
+        $type = av_build_platform($file);
+        $size = (int) filesize($path);
+        if ($type === null || $size < 1024) continue;
+        [$platform, $label] = $type;
+        $mtime = (int) filemtime($path);
+        $old = $best[$platform] ?? null;
+        if ($old === null || $mtime > $old['mtime'] || ($mtime === $old['mtime'] && strnatcmp($file, $old['file']) > 0)) {
+            $best[$platform] = compact('platform', 'label', 'file', 'href', 'size', 'mtime');
+        }
+    }
+    foreach (AV_BUILD_ORDER as $platform) {
+        if (isset($best[$platform])) $out['builds'][] = $best[$platform];
+    }
+    return $seen[$dir] = $out;
+}
+
+function av_size(int $bytes): string
+{
+    return $bytes >= 1048576 ? round($bytes / 1048576) . ' MB' : max(1, round($bytes / 1024)) . ' KB';
+}
+
+/* What the card should claim right now: 'available' only if something can
+ * actually be downloaded, whatever the product definition says. */
+function av_effective_status(array $p, ?string $root = null): string
+{
+    $status = (string) ($p['status'] ?? 'on_request');
+    if ($status !== 'available') return $status;
+    if (!empty($p['server_files'])) {
+        return av_server_builds($p, $root)['builds'] ? 'available' : 'on_request';
+    }
+    $href = (string) ($p['primary_href'] ?? '');
+    return $href !== '' && is_file(($root ?? __DIR__) . '/' . ltrim($href, '/')) ? 'available' : 'on_request';
+}
+
+/* The version shown on the card. For a server-hosted product it comes from
+ * the newest file's name, so the card cannot claim a version nobody uploaded. */
+function av_product_badge(array $p, ?string $root = null): string
+{
+    if (!empty($p['server_files'])) {
+        $builds = av_server_builds($p, $root)['builds'];
+        usort($builds, fn($a, $b) => $b['mtime'] <=> $a['mtime']);
+        if ($builds && preg_match('/(\d+\.\d+\.\d+)/', $builds[0]['file'], $m)) return 'v' . $m[1];
+    }
+    return (string) ($p['badge'] ?? '');
+}
+
 /**
  * What a product's card offers.
  *
@@ -179,10 +313,25 @@ const AV_STATUS = [
  * status left on 'available' after a build is removed would otherwise put a
  * 404 in front of a visitor again, which is the exact bug this replaces.
  */
-function av_product_actions(array $p): array
+function av_product_actions(array $p, ?string $root = null): array
 {
+    if (($p['status'] ?? '') === 'available' && !empty($p['server_files'])) {
+        $found = av_server_builds($p, $root);
+        if ($found['builds']) {
+            $actions = [];
+            foreach ($found['builds'] as $i => $b) {
+                $actions[] = ['label' => $b['label'] . ' · ' . av_size($b['size']), 'href' => $b['href'],
+                              'download' => true, 'kind' => $i === 0 ? 'primary' : 'secondary'];
+            }
+            foreach ($found['notes'] as $n) {
+                $actions[] = ['label' => $n['label'], 'href' => $n['href'], 'download' => false, 'kind' => 'secondary'];
+            }
+            return $actions;
+        }
+    }
+
     $href = (string) ($p['primary_href'] ?? '');
-    $real = $href !== '' && is_file(__DIR__ . '/' . ltrim($href, '/'));
+    $real = $href !== '' && empty($p['server_files']) && is_file(($root ?? __DIR__) . '/' . ltrim($href, '/'));
     $subject = rawurlencode('Avesta Software — ' . $p['name']);
 
     if (($p['status'] ?? '') === 'available' && $real) {
@@ -283,7 +432,7 @@ function av_product_actions(array $p): array
           aria-controls="<?= htmlspecialchars($product['id']) ?>"
           aria-haspopup="dialog">
           <span class="hub-tab-icon"><?= htmlspecialchars($product['icon']) ?></span>
-          <span class="hub-tab-copy"><strong><?= htmlspecialchars($product['short']) ?></strong><small><?= htmlspecialchars($product['badge']) ?></small></span>
+          <span class="hub-tab-copy"><strong><?= htmlspecialchars($product['short']) ?></strong><small><?= htmlspecialchars(av_product_badge($product)) ?></small></span>
         </button>
       </li>
       <?php endforeach; ?>
@@ -305,8 +454,8 @@ function av_product_actions(array $p): array
         <div class="hub-product-panel-main">
           <div class="hub-product-top">
             <div class="hub-product-icon"><?= htmlspecialchars($product['icon']) ?></div>
-            <span class="hub-chip"><?= htmlspecialchars($product['badge']) ?></span>
-            <?php $av_s = AV_STATUS[$product['status']] ?? AV_STATUS['on_request']; ?>
+            <span class="hub-chip"><?= htmlspecialchars(av_product_badge($product)) ?></span>
+            <?php $av_eff = av_effective_status($product); $av_s = AV_STATUS[$av_eff] ?? AV_STATUS['on_request']; ?>
             <span class="hub-status" data-tone="<?= $av_s['tone'] ?>"><?= htmlspecialchars($av_s['label']) ?></span>
           </div>
           <h3><?= htmlspecialchars($product['name']) ?></h3>
@@ -323,8 +472,8 @@ function av_product_actions(array $p): array
             <?php foreach (av_product_actions($product) as $av_a): ?>
             <a class="hub-button <?= $av_a['kind'] ?>" href="<?= htmlspecialchars($av_a['href'], ENT_QUOTES) ?>"<?= !empty($av_a['download']) ? ' download' : '' ?><?= str_starts_with($av_a['href'], 'http') ? ' target="_blank" rel="noopener noreferrer"' : '' ?>><?= htmlspecialchars($av_a['label']) ?></a>
             <?php endforeach; ?>
-            <?php if (($product['status'] ?? '') !== 'available'): ?>
-            <p class="hub-note"><?= $product['status'] === 'in_development'
+            <?php if ($av_eff !== 'available'): ?>
+            <p class="hub-note"><?= $av_eff === 'in_development'
               ? 'Not finished yet, so there is nothing to download.'
               : 'Working, but the build is not published here yet.' ?></p>
             <?php endif; ?>

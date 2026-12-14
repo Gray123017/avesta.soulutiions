@@ -102,6 +102,32 @@ console.log('\nA crafted query cannot choose the legal page');
   line(/rates/i.test(t) && !/privacy/i.test(t), '/rates?p=privacy', t || String(r.status));
 }
 
+console.log('\nEvery Download button on the software page really downloads');
+{
+  /* Installers for server-hosted products are uploaded through hPanel, never
+     through Git, so no test in this repository can see them. This is the one
+     place they are checked: the page only lists files it finds on disk, and
+     here each one has to come back as a real binary. A range request keeps
+     this to a kilobyte per file instead of hundreds of megabytes. */
+  const r = await hit('/downloads.php', {redirect: 'follow'});
+  const html = r.status === 200 ? await r.res.text() : '';
+  const links = [...html.matchAll(/<a[^>]*\bhref="(\/downloads\/[^"]+)"[^>]*\bdownload\b/g)].map(m => m[1]);
+  line(links.length >= 1, '/downloads.php', `${links.length} download link(s)`);
+  for (const href of links) {
+    const ctl = AbortSignal.timeout(TIMEOUT);
+    try {
+      const res = await fetch(HOST + href, {headers: {Range: 'bytes=0-1023'}, signal: ctl});
+      const type = res.headers.get('content-type') || '';
+      const total = (res.headers.get('content-range') || '').split('/')[1] || res.headers.get('content-length') || '?';
+      await res.body?.cancel().catch(() => {});
+      line([200, 206].includes(res.status) && !/text\/html/i.test(type), decodeURIComponent(href).slice(0, 26),
+        `${res.status} ${type || '(no type)'} ${total} bytes`);
+    } catch (err) {
+      line(false, href, String(err));
+    }
+  }
+}
+
 console.log('\nNothing that must stay shut has opened');
 for (const path of MUST_REFUSE) {
   const r = await hit(path, {redirect: 'follow'});

@@ -33,9 +33,12 @@ CI also starts `php -S` and runs `scripts/check-php.mjs` for public routes and t
 - State-changing calls use POST.
 - Do not replace `assets/avesta/app.js` or overwrite the JSON data files when adding 3D or visual features; keep them optional with an off switch and `prefers-reduced-motion` respected.
 
+- Desktop installers live on the server, not in Git: `downloads/<product id>/` is gitignored (except `downloads/g-it/`), uploaded through hPanel, and listed by `downloads.php` for products with `'server_files' => true`. The page offers only files it finds on disk. See "Publishing a desktop build" in `DEPLOY_TO_HOSTINGER.txt`.
+
 ## Open issues
 - Internal docs were previously servable from the web root; `.htaccess` rule added in the PR that introduced this file. Verify on the live site after merge that `/README.md` returns 403.
 - Live-host testing (HTTPS, permissions, notification delivery, backups, upload limits, session behaviour, recovery) is still listed as pending in `DEPLOY_TO_HOSTINGER.txt`.
 
 ## Session log
 - 2026-10-17: Added `.htaccess` rule blocking `.md` files and `DEPLOY_TO_HOSTINGER.txt`; added this file.
+- 2026-12-14: Software page lists server-hosted installers per platform (`server_files`); added Avesta MoneyCoach; MoneyTrack and Subscription Desk set to available (they show On request until their builds are uploaded); Sentinel, asset tracker and BizPOS held on request; installer MIME types in `.htaccess`; live check now downloads the first KB of every offered file.
