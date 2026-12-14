@@ -54,3 +54,10 @@
 *.gz
 *.bak
 *.sql
+
+# Desktop installers kept on the server, not in Git (downloads.php, server_files).
+# They are 90 to 120 MB each and GitHub refuses files over 100 MiB. Uploaded
+# through hPanel to public_html/downloads/<product id>/. G.I.T Device Health is
+# small and stays tracked.
+/downloads/*
+!/downloads/g-it/

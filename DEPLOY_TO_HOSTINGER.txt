@@ -19,8 +19,10 @@ data safe:
   left alone (gitignored)   users.php, records_data.php, audit_log.php,
                             enquiries.php, password_resets.php, rate-limit
                             files, documents/* (the uploaded NRC scans),
-                            avesta-secrets.php, downloads/* installers
+                            avesta-secrets.php, the installers in
+                            downloads/<product>/ (all but downloads/g-it/)
   reset on every deploy     everything else, including documents/.htaccess
+                            and downloads/g-it/
 
 Never replace this with an FTP sync that deletes files missing from the source.
 It would erase the applicant records, the uploaded documents and the installers
@@ -71,6 +73,34 @@ loan applications are behind it; debugging comes second.
 
 Then sign in as an administrator and confirm users, applications and IT
 enquiries are still listed.
+
+PUBLISHING A DESKTOP BUILD
+
+Desktop installers do not go through Git. They are 90 to 120 MB each, GitHub
+refuses any file over 100 MiB, and .gitignore keeps downloads/<product>/ out of
+commits. Upload them straight to the server instead:
+
+  1. hPanel > Websites > avesta.solutions > File Manager > public_html/downloads
+  2. Open (or create) the folder named after the product id:
+       moneycoach  moneytrack  subscription-desk
+       sentinel  asset-tracker  bizpos        (these three stay "On request")
+  3. Upload the installers. Put the version in each file name, for example
+     Avesta-MoneyCoach-Setup-1.0.1-x64.exe. Optional: README.txt and
+     SHA256SUMS.txt, which show as "Read setup notes" and "Checksums".
+  4. Open https://avesta.solutions/downloads.php: the product shows one
+     button per platform (.exe, .msi, .zip, .deb, .rpm, AppImage, .apk), the
+     newest file of each kind, and the version read from its name.
+  5. Run node scripts/check-live.mjs. It downloads the first kilobyte of every
+     file the page offers and fails on anything that is not a real binary.
+
+A folder with nothing in it shows "On request", never a dead button. Uploading
+a build does not publish a product that is still marked on_request in
+downloads.php; changing that status is a code change and goes through a pull
+request like any other. Sentinel, the asset tracker and BizPOS are held back
+on purpose: their builds were made with a company's or a client's own data.
+
+Files whose names contain "source" are never offered. If the File Manager
+refuses a large upload, use FTP into the same folder.
 
 OTHER SETUP
 

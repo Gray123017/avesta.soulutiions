@@ -82,6 +82,19 @@ test('THE ONE THAT MATTERS: every download link on the page really downloads',
 test('THE ONE THAT MATTERS: a product with no file never shows a Download button',
   {skip: !hasPhp}, () => {
   for (const p of products()) {
+    if (p.server_files) {
+      /* Installers kept on the server are listed from their folder at render
+       * time, so there is no name here to check. What must hold in the
+       * repository is that the card offers nothing, because the folder is not
+       * in Git. tests/server-downloads.test.mjs covers the listing itself. */
+      const actions = JSON.parse(execFileSync(php, ['-r',
+        'ob_start(); include "downloads.php"; ob_end_clean();'
+        + 'foreach ($products as $q) if ($q["id"] === ' + JSON.stringify(p.id) + ')'
+        + ' echo json_encode(av_product_actions($q));'], {encoding: 'utf8'}));
+      assert.ok(!actions.some(a => a.download),
+        `"${p.name}" is server-hosted but offers a download from the repository`);
+      continue;
+    }
     const href = p.primary_href || '';
     const onDisk = href !== '' && existsSync('.' + href);
     if (p.status === 'available') {

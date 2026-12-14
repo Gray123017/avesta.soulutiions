@@ -151,6 +151,14 @@ RedirectMatch 404 ^/(scripts|\.github|tests|desktop|\.git|prerendered)(/|$)
 <IfModule mod_mime.c>
   AddType application/manifest+json .webmanifest
 </IfModule>
+
+# Desktop installers under /downloads/. Without a type, a .deb, .rpm or
+# AppImage can arrive as text, and with nosniff set below the browser then
+# shows bytes instead of saving the file when someone opens the link directly.
+<IfModule mod_mime.c>
+  AddType application/octet-stream .exe .msi .deb .rpm .AppImage
+  AddType application/vnd.android.package-archive .apk
+</IfModule>
 <FilesMatch "^(manifest\.json|sw\.js)$">
   <IfModule mod_headers.c>
     Header set Cache-Control "public, max-age=0, must-revalidate"
