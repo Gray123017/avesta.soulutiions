@@ -441,6 +441,20 @@ dialog h3{margin:28px 0 14px}
   padding-bottom: 2px;
 }
 .service-tabs::-webkit-scrollbar { display: none; }
+
+/* What the open area covers, under the strip.
+ * The four tabs were bare labels — "Repairs & setup", "Networks & CCTV" —
+ * so a visitor had to click each one to learn whether Avesta does the thing
+ * they came for, and most people try one tab, not four. One line, changing
+ * with the tab, costs a single row and answers it.
+ * max-width keeps it to roughly two rows at the longest line the test
+ * allows, so the cards do not get pushed down the page by the very thing
+ * meant to stop the scrolling. */
+.service-note {
+  margin: 10px 0 2px; max-width: 62ch;
+  font-size: .92rem; line-height: 1.45; color: var(--muted);
+}
+.service-note:empty { display: none; }
 .service-tabs [role="tab"] {
   flex: none; cursor: pointer; white-space: nowrap;
   min-height: 44px; padding: 0 18px;

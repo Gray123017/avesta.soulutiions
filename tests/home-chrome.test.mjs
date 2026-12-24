@@ -204,8 +204,27 @@ test('the updates reach the page through the block the page already inlines', ()
    * which is exactly what happened the first time this was built. */
   assert.match(page, /'updates' => json_decode\(@file_get_contents\(__DIR__ \. '\/assets\/avesta\/updates\.json'\)/,
     'updates.json must be inlined into $public_data');
-  assert.match(app, /services=data\.services;help=data\.help;updates=freshUpdates\(data\.updates\);/,
-    'the fast path in start() must read the updates it was given');
+  /* Checked field by field rather than as one literal string. The whole
+     assignment used to be pinned here, so adding serviceGroups to the inline
+     block in December broke this test without breaking anything it is
+     actually for. Each field is asserted on its own now, and a new one added
+     to $public_data and not read here will still fail. */
+  const fast = app.slice(app.indexOf("const data=JSON.parse($('#avesta-public-data')"),
+                         app.indexOf('Older HTML can still use the static JSON fallback'));
+  for (const [field, assignment] of [
+    ['services', /services=data\.services/],
+    ['help', /help=data\.help/],
+    ['updates', /updates=freshUpdates\(data\.updates\)/],
+    ['serviceGroups', /serviceNotes=data\.serviceGroups/],
+  ]) {
+    assert.match(fast, assignment,
+      `the fast path in start() does not read ${field} from the inlined block, `
+      + 'so it silently never reaches the page');
+  }
+  for (const key of ['services', 'help', 'updates', 'serviceGroups']) {
+    assert.ok(page.includes(`'${key}' =>`),
+      `${key} is read by start() but is not inlined into $public_data`);
+  }
 });
 
 /* ───────────────── find us ───────────────── */

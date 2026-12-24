@@ -1,0 +1,7 @@
+{
+  "_note": "One line per area, shown under the tab strip on /it so the four labels say what they cover instead of only naming a drawer. Keys must match the group values in services.json exactly: tests/service-groups.test.mjs fails the build if they drift. Keep each line under 150 characters and say what gets done, not what Avesta is.",
+  "Repairs & setup": "Machines that have stopped, and machines being set up properly the first time. Computers, printers, scanners, Windows and the software on top of it.",
+  "Networks & CCTV": "Getting a building connected and keeping an eye on it. Routers, switches, Wi-Fi that reaches the far room, cameras you can check from your phone.",
+  "Data & websites": "Your information made useful and your business findable. Records organised and searchable, and sites built for the phones your customers actually use.",
+  "Security & training": "Keeping what you have, and knowing what to do. Firewalls and endpoint protection, backups that are tested, and training your staff can follow."
+}

@@ -27,6 +27,9 @@ $me = av_user();
 $public_data = json_encode([
     'services' => json_decode(file_get_contents(__DIR__ . '/assets/avesta/services.json'), true),
     'help' => json_decode(file_get_contents(__DIR__ . '/assets/avesta/help.json'), true),
+    // Same reason as 'updates' below: start() reads this block and returns,
+    // so a file wired only into the fetch fallback never reaches the page.
+    'serviceGroups' => json_decode(file_get_contents(__DIR__ . '/assets/avesta/service-groups.json'), true),
     // Inlined here rather than fetched: start() reads this block and returns
     // before it ever reaches the static-JSON fallback, so anything added only
     // to that fallback silently never appears.
