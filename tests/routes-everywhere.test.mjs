@@ -38,7 +38,13 @@ function page(name) {
   return app.slice(start, end === -1 ? app.length : end);
 }
 
-const LEADS_TO_THE_FORM = ['home', 'lending', 'how'];
+/* 'home' was here until 13 December. Gray's call, and the right one: the
+   front page serves both arms now, and "which kind of borrower are you?"
+   assumes the visitor came to borrow. The routes moved to /lending, where
+   that assumption is already true. Everything else this file guards is
+   unchanged — the routes still have to reach every page that leads to the
+   form, and no page may type a document list by hand. */
+const LEADS_TO_THE_FORM = ['lending', 'how'];
 
 test('every page that leads to the form shows the routes', () => {
   for (const name of LEADS_TO_THE_FORM) {
@@ -127,7 +133,7 @@ test('the honesty line travels with the cards', () => {
      for every page that uses it, so the source of those pages does not
      contain the words — and a test that looked for them there would pass on
      a page where the section had been dropped entirely. */
-  for (const file of ['home', 'lending', 'how-it-works']) {
+  for (const file of ['lending', 'how-it-works']) {
     const html = readFileSync(`prerendered/${file}.html`, 'utf8');
     assert.match(html, /class="route-card/,
       `the rendered ${file} page has no route cards on it.`);

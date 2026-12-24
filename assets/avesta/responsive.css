@@ -33,6 +33,12 @@
      responsive.css loads last, so a one-column rule written there is
      overruled and silently does nothing. */
   .route-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  /* The two arms stack. Same reason as the routes below: this rule has to
+     live here, because responsive.css loads after styles.css and a
+     one-column rule written there is silently overruled. */
+  .arm-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .arm-card { padding: 22px 20px; }
+  .arm-card h2 { font-size: 1.34rem; }
   .route-card { padding: 18px 18px; }
   .route-card h2 { font-size: 1.32rem; }
   .route-foot { gap: 10px; }

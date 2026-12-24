@@ -36,20 +36,28 @@ function loadFreshUpdates() {
 
 /* ───────────────── the contact bar ───────────────── */
 
-test('THE ONE THAT MATTERS: the numbers in the bar are the real ones', () => {
+test('THE ONE THAT MATTERS: the numbers on the site are the real ones', () => {
+  /* Rewritten 13 December 2026. This used to assert that the utility bar
+     carried both numbers and the mailbox, in order. Gray asked for them off
+     the top of every page that day - four contact items strung along the top
+     read as clutter, and one of those numbers is his own - so the bar now
+     holds the hours, the location and WhatsApp.
+
+     What the test is for has not changed: the contact details on this site
+     must be the real ones and must exist somewhere a person can find. It
+     checks the footer now, which is where they went. */
   const bar = page.slice(page.indexOf('<div class="utility-bar">'), page.indexOf('<div class="header-inner">'));
   assert.ok(bar.length > 100, 'the utility bar is missing from index.php');
+  assert.match(bar, /href="https:\/\/wa\.me\/260971013108"/,
+    'WhatsApp is the one contact route left in the bar');
 
-  // Both numbers appear elsewhere on the site; the bar must not invent a third.
-  for (const num of ['+260971013108', '+260769974200']) {
-    assert.ok(app.includes(num) || page.includes(num), num + ' is not used anywhere else on the site');
-  }
-  const tels = [...bar.matchAll(/href="tel:([^"]+)"/g)].map(m => m[1]);
-  assert.deepEqual(tels, ['+260971013108', '+260769974200']);
-  assert.match(bar, /href="https:\/\/wa\.me\/260971013108"/);
-  assert.match(bar, /href="mailto:info@avesta\.solutions"/,
+  const footer = page.slice(page.indexOf('footer-grid'));
+  const tels = [...new Set([...footer.matchAll(/href="tel:([^"]+)"/g)].map(m => m[1]))];
+  assert.deepEqual(tels, ['+260971013108', '+260769974200'],
+    'the footer must carry both real numbers, and no invented third');
+  assert.match(footer, /href="mailto:info@avesta\.solutions"/,
     'info@ is the only mailbox on the domain; any other address would bounce');
-  assert.doesNotMatch(bar, /no-reply@/i);
+  assert.doesNotMatch(page, /no-reply@/i);
 });
 
 test('the bar links are reachable with a thumb and keep out of the way on a phone', () => {
@@ -73,17 +81,32 @@ test('the bar links are reachable with a thumb and keep out of the way on a phon
 test('THE ONE THAT MATTERS: every link in the home hero goes somewhere real', () => {
   const known = new Set(['/lending', '/it', '/apply', '/calculator', '/how-it-works',
                          '/currency', '/about', '/contact', '/downloads.php', '/portal']);
-  const start = app.indexOf('<section class="hero" data-backdrop="home">');
+  /* Read from the rendered page, not from app.js. The hero's links come out
+     of the ARMS table now, so the source holds a function call and a test
+     that scanned it found one href and concluded the hero linked nowhere.
+     The rendered file is also the honest subject: it is what a visitor with
+     no JavaScript is served, and hostedURL has already mapped the pretty
+     paths to real files in it. */
+  const html = readFileSync('prerendered/home.html', 'utf8');
+  const start = html.indexOf('class="hero"');
   assert.ok(start !== -1, 'the home hero has been renamed or removed');
-  const end = app.indexOf('data-hometab="About"', start);
-  const block = app.slice(start, end);
+  const block = html.slice(start, html.indexOf('</section>', start));
 
   const hrefs = [...block.matchAll(/href="([^"]+)"/g)].map(m => m[1]);
-  assert.ok(hrefs.length >= 2,
-    'the hero links nowhere at all; found ' + hrefs.length);
+  assert.ok(hrefs.length >= 3,
+    'the hero should link to both arms and the calculator; found ' + hrefs.length);
   for (const href of hrefs) {
-    const path = href.split('#')[0].split('?')[0];   // ?cat= carries the chosen route
-    assert.ok(known.has(path), `the home page links to ${href}, which is not a route this site has`);
+    const path = href.split('#')[0].split('?')[0];
+    const page = href.match(/[?&]page=([a-z-]+)/);
+    const pretty = page ? '/' + page[1] : path;
+    assert.ok(known.has(pretty) || known.has(path),
+      `the home page links to ${href}, which is not a route this site has`);
+  }
+  /* Both arms must be reachable from the hero. This is the check that would
+     have caught IT being demoted to a band below it. */
+  for (const arm of ['lending', 'it']) {
+    assert.ok(hrefs.some(h => h.includes(arm)),
+      `nothing in the home hero links to the ${arm} arm`);
   }
 });
 
