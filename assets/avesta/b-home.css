@@ -398,6 +398,31 @@ p{color:var(--muted)}
    .hero-grid; only the home page stacks, so the change is a modifier and not
    a rewrite of the shared rule. */
 .hero-grid.stacked{grid-template-columns:minmax(0,1fr);gap:30px;align-items:start;padding:54px 0 44px}
+
+/* The two arms of the business, side by side on the front page.
+ *
+ * Two equal columns, and a test holds them equal. The failure this guards
+ * against is not a crash: it is one card quietly getting wider than the
+ * other over a few edits until the front page is a lending page again with
+ * IT in the margin, which is the arrangement this replaced. */
+.arm-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.arm-card{display:flex;flex-direction:column;padding:28px 30px;border-radius:16px;
+  background:#fff;border:1px solid var(--line)}
+.arm-card h2{font-size:1.52rem;line-height:1.22;margin:10px 0 0}
+.arm-blurb{margin:14px 0 0;color:var(--muted)}
+.arm-points{list-style:none;margin:18px 0 0;padding:0;display:grid;gap:9px}
+.arm-points li{position:relative;padding-left:22px;font-size:.92rem;line-height:1.45}
+.arm-points li::before{content:"";position:absolute;left:0;top:.5em;width:9px;height:9px;
+  border-radius:50%;background:var(--goldlight)}
+.arm-go{margin-top:auto;padding-top:22px;display:inline-flex;align-items:center;
+  gap:8px;min-height:28px;font-weight:650;color:var(--green);text-decoration:none}
+.arm-go::after{content:"→";transition:transform .18s ease}
+.arm-go:hover::after,.arm-go:focus-visible::after{transform:translateX(4px)}
+
+/* The lending card leads, because most people arrive to borrow — but it
+   leads by a tint, not by size. Both cards are the same width and the same
+   height, and either one can be read first. */
+.arm-card[data-arm="lending"]{background:var(--cream,#F7F3EC);border-color:var(--goldlight)}
 .hero-grid.stacked .hero-copy>p{margin-top:18px;max-width:620px}
 .hero-grid.stacked .eyebrow{margin-bottom:14px}
 .route-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
@@ -717,6 +742,20 @@ dialog h3{margin:28px 0 14px}
   padding-bottom: 2px;
 }
 .service-tabs::-webkit-scrollbar { display: none; }
+
+/* What the open area covers, under the strip.
+ * The four tabs were bare labels — "Repairs & setup", "Networks & CCTV" —
+ * so a visitor had to click each one to learn whether Avesta does the thing
+ * they came for, and most people try one tab, not four. One line, changing
+ * with the tab, costs a single row and answers it.
+ * max-width keeps it to roughly two rows at the longest line the test
+ * allows, so the cards do not get pushed down the page by the very thing
+ * meant to stop the scrolling. */
+.service-note {
+  margin: 10px 0 2px; max-width: 62ch;
+  font-size: .92rem; line-height: 1.45; color: var(--muted);
+}
+.service-note:empty { display: none; }
 .service-tabs [role="tab"] {
   flex: none; cursor: pointer; white-space: nowrap;
   min-height: 44px; padding: 0 18px;
@@ -861,6 +900,12 @@ html[data-site="it"] .service-tabs [role="tab"][aria-selected="true"],
      responsive.css loads last, so a one-column rule written there is
      overruled and silently does nothing. */
   .route-grid { grid-template-columns: minmax(0,1fr); gap: 12px; }
+  /* The two arms stack. Same reason as the routes below: this rule has to
+     live here, because responsive.css loads after styles.css and a
+     one-column rule written there is silently overruled. */
+  .arm-grid { grid-template-columns: minmax(0,1fr); gap: 14px; }
+  .arm-card { padding: 22px 20px; }
+  .arm-card h2 { font-size: 1.34rem; }
   .route-card { padding: 18px 18px; }
   .route-card h2 { font-size: 1.32rem; }
   .route-foot { gap: 10px; }

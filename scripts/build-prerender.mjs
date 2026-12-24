@@ -68,6 +68,7 @@ export const SOURCES = [
   'assets/avesta/rates.json',
   'assets/avesta/categories.json',
   'assets/avesta/services.json',
+  'assets/avesta/service-groups.json',
   /* And the stylesheets the critical CSS is cut from. Without these the
    * guard would watch only half of what it produces: edit styles.css, and
    * the inlined rules keep the old values while the full sheet that arrives

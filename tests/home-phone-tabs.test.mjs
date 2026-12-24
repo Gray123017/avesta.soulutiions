@@ -119,13 +119,21 @@ test('the committed front page keeps every section visible', () => {
     'a section is hidden in the prerendered front page; every section must be visible there');
 
   const tagged = (home.match(/data-hometab="[^"]+"/g) || []).length;
-  assert.ok(tagged >= 4,
-    `the prerendered front page has ${tagged} tagged sections; expected at least 4 `
-    + '(the data-av-fresh one is stripped on purpose)');
+  /* Was >= 4 until 13 December, when the loan walkthrough moved to /lending
+     and the front page went from four tagged sections to three. The number
+     is a proxy for "the sections are all still here"; the strip itself only
+     needs two to be worth drawing, and homeTabs() builds it only on '/'. */
+  assert.ok(tagged >= 3,
+    `the prerendered front page has ${tagged} tagged sections; expected at least 3`);
 
   // And the prose itself is still there to be read and indexed.
-  for (const h of ['Built in Ndola', 'Good decisions start', 'How borrowing from Avesta',
-                   'See what the work involves']) {
+  /* 'How borrowing from Avesta' was in this list until 13 December, when the
+     walkthrough moved to /lending with the rest of the lending detail. The
+     two arm headings replace it: they are the front page's actual subject
+     now, and asserting them here means a build that drops either arm from
+     the committed HTML fails rather than shipping. */
+  for (const h of ['Built in Ndola', 'Good decisions start', 'See what the work involves',
+                   'Short-term money', 'Technology fixed']) {
     assert.ok(home.includes(h), `"${h}" is missing from the prerendered front page`);
   }
 });

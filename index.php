@@ -27,6 +27,9 @@ $me = av_user();
 $public_data = json_encode([
     'services' => json_decode(file_get_contents(__DIR__ . '/assets/avesta/services.json'), true),
     'help' => json_decode(file_get_contents(__DIR__ . '/assets/avesta/help.json'), true),
+    // Same reason as 'updates' below: start() reads this block and returns,
+    // so a file wired only into the fetch fallback never reaches the page.
+    'serviceGroups' => json_decode(file_get_contents(__DIR__ . '/assets/avesta/service-groups.json'), true),
     // Inlined here rather than fetched: start() reads this block and returns
     // before it ever reaches the static-JSON fallback, so anything added only
     // to that fallback silently never appears.
@@ -93,11 +96,16 @@ echo $av_crit === '' ? av_bundle_css('home') : av_bundle_css_async('home');
  <div class="utility-bar">
   <div class="utility-inner">
    <span class="utility-hours">Mon–Sat, 08:00–17:00 · Kansenshi, Ndola</span>
+   <?php /* The two numbers and the mailbox used to sit here, on every page.
+      Gray asked for them off on 13 December: four contact items strung along
+      the top of every page read as clutter, and one of those numbers is his
+      own. They have not left the site — the footer carries all three and so
+      does /contact, which is where somebody goes to look for them on purpose
+      rather than having them follow the page around. WhatsApp stays: it is
+      one tap, it shows no number, and it is how most people here would
+      rather start. */ ?>
    <span class="utility-links">
-    <a href="tel:+260971013108"><span aria-hidden="true">📞</span> 0971 013 108 <span class="utility-for">Lending</span></a>
-    <a href="tel:+260769974200"><span aria-hidden="true">📞</span> 0769 974 200 <span class="utility-for">IT</span></a>
-    <a href="https://wa.me/260971013108" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">💬</span> WhatsApp</a>
-    <a href="mailto:info@avesta.solutions"><span aria-hidden="true">✉️</span> info@avesta.solutions</a>
+    <a href="https://wa.me/260971013108" target="_blank" rel="noopener noreferrer"><span aria-hidden="true">💬</span> Message us on WhatsApp</a>
    </span>
   </div>
  </div>
