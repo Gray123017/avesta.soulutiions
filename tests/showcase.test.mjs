@@ -92,6 +92,21 @@ async function boot({page = '', reduce = false, width = 1024, observer = true, r
   return {w, d: w.document, calls};
 }
 
+/* The home headline, read from app.js rather than typed here.
+ * It was pinned as a literal in two assertions below and broke both of them
+ * twice in two days - once when the hero became route-first and once when it
+ * became two-arm. Neither change had anything to do with what these tests are
+ * for, which is that the words survive with the script switched off and that
+ * splitting them into animated spans does not change what is read aloud.
+ * Those hold whatever the sentence says. */
+function headline() {
+  const src = readFileSync('assets/avesta/app.js', 'utf8');
+  const home = src.slice(src.indexOf('function home(){'));
+  const m = home.match(/<h1>([^<]+)<\/h1>/);
+  assert.ok(m, 'the home page has no plain h1 in its hero');
+  return m[1].trim();
+}
+
 /* ───────────────────────── it must never hide the page ───────────────────────── */
 
 test('THE ONE THAT MATTERS: with the script never running, every word is still on screen', async () => {
@@ -100,7 +115,8 @@ test('THE ONE THAT MATTERS: with the script never running, every word is still o
   const {w, d} = await boot({run: false});
 
   const hero = d.querySelector('.hero');
-  assert.ok(hero.textContent.includes('Which one are you'), 'the headline has to be in the markup, not written by the script');
+  assert.ok(hero.textContent.includes(headline()),
+    'the headline has to be in the markup, not written by the script');
   assert.ok(d.querySelector('main').textContent.length > 600);
 
   // Nothing in the markup may start invisible.
@@ -138,8 +154,16 @@ test('THE ONE THAT MATTERS: with the script never running, every word is still o
   assert.ok(hidingKeyframes.size > 0 || !/@keyframes/.test(css),
     'the scan above only means something if it actually parsed the keyframes');
 
-  // The explainer is a picture, so the thing that must survive without a
-  // script is its words.
+  // The explainer moved to /lending on 13 December, so its transcript is
+  // checked in its own test below, on the page that now carries it.
+  await w.happyDOM.close();
+});
+
+test('without a script, the lending walkthrough is still readable as words', async () => {
+  /* Split out of the home-page no-JS test when the explainer moved to
+     /lending. The explainer is a picture; the thing that has to survive a
+     blocked script is its transcript. */
+  const {w, d} = await boot({page: 'lending', run: false});
   const transcript = d.querySelector('[data-av-transcript]');
   assert.ok(transcript, 'the explainer needs a written transcript');
   assert.equal(transcript.hidden, false, 'and it must be readable before any script runs');
@@ -150,8 +174,9 @@ test('THE ONE THAT MATTERS: with the script never running, every word is still o
   assert.doesNotMatch(showcaseCss.replace(/\/\*[\s\S]*?\*\//g, ''),
     /\.av-transcript(?!\[hidden\])[^{]*\{[^}]*display: *none/,
     'the transcript may only be hidden by the script, once it has taken over');
-  await w.happyDOM.close();
+    await w.happyDOM.close();
 });
+
 
 test('the reveal is skipped entirely when the phone asks for reduced motion', async () => {
   const {w, d} = await boot({reduce: true});
@@ -175,7 +200,7 @@ test('a browser with no IntersectionObserver shows everything at once', async ()
 test('the animated headline still reads as one sentence to a screen reader', async () => {
   const {w, d} = await boot();
   const h1 = d.querySelector('.hero h1');
-  assert.match(h1.textContent.replace(/\s+/g, ' ').trim(), /^Which one are you\?$/,
+  assert.equal(h1.textContent.replace(/\s+/g, ' ').trim(), headline(),
     'splitting the headline into animated pieces must not change what is read out');
   /* Four words since the route-first hero landed, down from six. The count is
    * here to prove the headline really was split, not to pin a length. */
@@ -239,9 +264,14 @@ test('with reduced motion the advert stops rotating and offers the choice as pla
 /* ───────────────────────── the explainer ───────────────────────── */
 
 test('the explainer never plays by itself and costs nothing until tapped', async () => {
-  const {w, d, calls} = await boot();
+  /* Booted on /lending since 13 December. The walkthrough animates a loan
+     application, and the front page now serves both arms of the business,
+     so it moved to the arm whose business it is. What the test checks is
+     unchanged: it must not start on its own and must cost nothing until
+     somebody taps it. */
+  const {w, d, calls} = await boot({page: 'lending'});
   const player = d.querySelector('[data-av-explainer]');
-  assert.ok(player, 'the home page should carry the explainer');
+  assert.ok(player, 'the lending page should carry the explainer');
   assert.equal(player.getAttribute('data-av-playing'), null, 'it must be still until somebody asks for it');
   assert.equal(d.querySelectorAll('video[autoplay], audio[autoplay]').length, 0, 'nothing may autoplay');
   assert.equal(calls.length, 0, 'and nothing may be fetched for it');
@@ -260,8 +290,10 @@ test('the explainer never plays by itself and costs nothing until tapped', async
 });
 
 test('the explainer says the same published rates as the rest of the site', async () => {
-  const {w, d} = await boot();
-  const text = d.querySelector('[data-av-explainer]').textContent;
+  const {w, d} = await boot({page: 'lending'});
+  const node = d.querySelector('[data-av-explainer]');
+  assert.ok(node, 'the explainer is not on the lending page');
+  const text = node.textContent;
   const published = JSON.parse(readFileSync('assets/avesta/rates.json', 'utf8')).terms;
   const quoted = text.match(/\d+%/g) || [];
   for (const q of quoted) {

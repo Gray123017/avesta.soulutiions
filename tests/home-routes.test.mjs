@@ -145,13 +145,23 @@ test('a route card is not one enormous link', () => {
     'each route should be an article carrying its category');
 });
 
-test('the IT arm keeps a way in from the home page', () => {
-  /* It lost the hero, which was the point. It must not lose the page. */
+test('the IT arm is in the home hero, not in a strip below it', () => {
+  /* This test used to check the opposite. When the hero went route-first it
+     read: "It lost the hero, which was the point. It must not lose the
+     page" - and it watched a thin green band underneath for the one link
+     out to IT Consulting.
+     Gray overruled that on 13 December, and he was right: Avesta Consulting
+     is half the business, not a footnote to the lending half. The band is
+     gone and both arms are in the hero as equals. The test now guards the
+     arrangement that replaced it. */
+  assert.doesNotMatch(app, /class="arm-band"/,
+    'the thin IT band is back. Both arms belong in the hero.');
   const block = hero();
-  const band = app.slice(app.indexOf('class="arm-band"'));
-  assert.ok(band.length > 0, 'the IT band has gone from the home page entirely');
-  assert.match(band.slice(0, 900), /href="\/it"/,
-    'the IT band does not link to the IT page');
+  assert.match(block, /armCards\(\)/,
+    'the home hero does not render the two arm cards');
+  const arms = app.slice(app.indexOf('const ARMS = ['), app.indexOf('\n];', app.indexOf('const ARMS = [')));
+  assert.match(arms, /key:\s*'it'/, 'there is no IT arm in the ARMS table');
+  assert.match(arms, /href:\s*'\/it'/, 'the IT arm does not link to the IT page');
 });
 
 /* ───────────────── honesty ───────────────── */
